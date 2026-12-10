@@ -118,6 +118,18 @@
   .due-tag.soon { color: #b23c0c; }
   .due-tag.late { color: #fff; background: var(--rescue); justify-self: start; padding: 0 6px; border-radius: 3px; }
 
+  /* Due-soon box: overdue, today and tomorrow, grouped by day */
+  #soon {
+    border: 2px solid var(--ink); background: #fff;
+    padding: 18px 22px 8px; margin-bottom: 28px;
+  }
+  #soon h2 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 800; }
+  #soon .group + .group { margin-top: 14px; }
+  #soon h2.late { color: var(--rescue); }
+  #soon ul { padding: 0 0 6px; }
+  #soon li { grid-template-columns: 22px 1fr auto; }
+  #soon .sec { grid-column: 2; font-size: .88rem; color: var(--muted); }
+
   footer { margin-top: 40px; color: var(--muted); font-size: .9rem; }
   footer code { font-size: .85rem; background: var(--panel); padding: 1px 5px; border-radius: 3px; }
   .err { background: #fff1ec; border-left: 6px solid var(--rescue); padding: 16px 20px; }
@@ -151,6 +163,8 @@
     <p class="counts" id="counts"></p>
   </div>
 
+  <aside id="soon" hidden></aside>
+
   <main id="sections"></main>
 
   <footer id="foot"></footer>
@@ -161,6 +175,37 @@ const LABEL = { todo: "To do", doing: "In progress", done: "Done" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // Due dates are calendar days in Beirut time ("YYYY-MM-DD").
 const beirutToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Beirut" });
+function renderSoon(data) {
+  const today = Date.parse(beirutToday());
+  const fmt = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const groups = { late: [], today: [], tomorrow: [] };
+  data.sections.forEach(sec => sec.tasks.forEach(t => {
+    if (!t.due || t.status === "done") return;
+    const days = Math.round((Date.parse(t.due) - today) / 864e5);
+    const key = days < 0 ? "late" : days === 0 ? "today" : days === 1 ? "tomorrow" : null;
+    if (key) groups[key].push({ t, sec });
+  }));
+  const iso = ms => new Date(ms).toISOString().slice(0, 10);
+  const heads = {
+    late: "Overdue",
+    today: `Due today, ${fmt(iso(today))}`,
+    tomorrow: `Due tomorrow, ${fmt(iso(today + 864e5))}`
+  };
+  const html = Object.entries(groups).filter(([, g]) => g.length).map(([k, g]) => `
+    <div class="group">
+      <h2 class="${k === "late" ? "late" : ""}">${heads[k]}</h2>
+      <ul>${g.map(({ t, sec }) => `
+        <li class="${esc(t.status)}">
+          <span class="box" aria-hidden="true"></span>
+          <span class="title">${esc(t.title)}</span>
+          <span class="tag">${t.owner ? `<span class="owner">${esc(t.owner)}</span>, ` : ""}${LABEL[t.status] || esc(t.status)}</span>
+          <span class="sec">${esc(sec.title)}${k === "late" ? `, was due ${fmt(t.due)}` : ""}</span>
+        </li>`).join("")}</ul>
+    </div>`).join("");
+  const box = document.getElementById("soon");
+  box.innerHTML = html;
+  box.hidden = !html;
+}
 function dueText(t) {
   if (!t.due || t.status === "done") return "";
   const days = Math.round((Date.parse(t.due) - Date.parse(beirutToday())) / 864e5);
@@ -205,6 +250,8 @@ function render(data) {
   document.getElementById("bar").setAttribute("aria-valuenow", pct);
   document.getElementById("counts").textContent =
     `${n("done")} done, ${n("doing")} in progress, ${n("todo")} to do (${all.length} tasks)`;
+
+  renderSoon(data);
 
   document.getElementById("sections").innerHTML = data.sections.map(sec => {
     const done = sec.tasks.filter(t => t.status === "done").length;
