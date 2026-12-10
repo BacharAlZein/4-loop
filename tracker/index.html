@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morphobot FYP2 tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --steel: #e6eaee;
+    --panel: #f7f9fa;
+    --ink: #17202c;
+    --muted: #5d6877;
+    --line: #c9d1d9;
+    --rescue: #ff5a1f;
+    --done: #12806f;
+    --doing: #d99a00;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--steel); }
+  body {
+    margin: 0;
+    font-family: "Archivo", system-ui, sans-serif;
+    font-variation-settings: "wdth" 100;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* Hero: the countdown is the memorable element */
+  header h1 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  header h1 strong { color: var(--ink); font-weight: 800; }
+  .clock {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: 0 28px; margin: 14px 0 4px;
+  }
+  .unit { display: flex; align-items: baseline; gap: 6px; }
+  .num {
+    font-size: clamp(3.4rem, 11vw, 7.5rem);
+    font-weight: 900;
+    font-variation-settings: "wdth" 125;
+    line-height: .95;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit:first-child .num { color: var(--rescue); }
+  .lbl { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .due { margin: 6px 0 0; color: var(--muted); }
+  .due b { color: var(--ink); }
+  .clock.over .num { color: var(--muted); }
+
+  /* Overall progress: a hazard-striped track */
+  .overall { margin: 44px 0 40px; }
+  .overall-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .overall-top h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
+  .pct { font-size: 1.6rem; font-weight: 900; font-variation-settings: "wdth" 125; }
+  .track {
+    height: 22px; border: 2px solid var(--ink); border-radius: 3px;
+    background: repeating-linear-gradient(135deg, var(--panel) 0 10px, #dfe4e9 10px 20px);
+    overflow: hidden;
+  }
+  .fill { height: 100%; background: var(--ink); width: 0; transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  .counts { margin: 8px 0 0; color: var(--muted); font-size: .95rem; }
+
+  /* Sections */
+  section {
+    background: var(--panel);
+    border-left: 6px solid var(--ink);
+    margin-bottom: 18px;
+  }
+  section.complete { border-left-color: var(--done); }
+  summary {
+    list-style: none; cursor: pointer;
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 16px;
+    padding: 18px 22px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible, a:focus-visible { outline: 3px solid var(--rescue); outline-offset: 2px; }
+  summary h3 { margin: 0; font-size: 1.5rem; font-weight: 800; font-variation-settings: "wdth" 112; }
+  summary .frac { font-weight: 700; color: var(--muted); align-self: center; font-variant-numeric: tabular-nums; }
+  summary .mini { grid-column: 1 / -1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  summary .mini span { display: block; height: 100%; background: var(--ink); width: 0; transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  section.complete summary .mini span { background: var(--done); }
+  summary h3::after { content: "+"; display: inline-block; margin-left: 10px; color: var(--muted); font-weight: 600; transition: transform .2s; }
+  details[open] summary h3::after { transform: rotate(45deg); }
+
+  ul { list-style: none; margin: 0; padding: 0 22px 14px; }
+  li {
+    display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 12px;
+    padding: 11px 0; border-top: 1px solid var(--line);
+  }
+  .box {
+    width: 18px; height: 18px; margin-top: 2px;
+    border: 2px solid var(--ink); border-radius: 3px; position: relative;
+  }
+  li.done .box { background: var(--done); border-color: var(--done); }
+  li.done .box::after {
+    content: ""; position: absolute; left: 4px; top: 0px; width: 5px; height: 10px;
+    border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  li.doing .box { border-color: var(--doing); background: linear-gradient(90deg, var(--doing) 50%, transparent 50%); }
+  li.done .title { color: var(--muted); }
+  .note { grid-column: 2; font-size: .88rem; color: var(--muted); }
+  .tag { font-size: .85rem; font-weight: 700; white-space: nowrap; color: var(--muted); }
+  li.doing .tag { color: #8a6200; }
+  .owner { font-weight: 600; color: var(--ink); }
+
+  footer { margin-top: 40px; color: var(--muted); font-size: .9rem; }
+  footer code { font-size: .85rem; background: var(--panel); padding: 1px 5px; border-radius: 3px; }
+  .err { background: #fff1ec; border-left: 6px solid var(--rescue); padding: 16px 20px; }
+
+  @media (max-width: 560px) {
+    .wrap { padding-top: 32px; }
+    li { grid-template-columns: 22px 1fr; }
+    .tag { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fill, summary .mini span, summary h3::after { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><strong>Multi-Modal Morphobot</strong> FYP2 tracker</h1>
+    <div class="clock" id="clock" aria-live="off">
+      <div class="unit"><span class="num" id="d">–</span><span class="lbl">days</span></div>
+      <div class="unit"><span class="num" id="h">–</span><span class="lbl">hours</span></div>
+      <div class="unit"><span class="num" id="m">–</span><span class="lbl">min</span></div>
+      <div class="unit"><span class="num" id="s">–</span><span class="lbl">sec</span></div>
+    </div>
+    <p class="due" id="due">Loading deadline…</p>
+  </header>
+
+  <div class="overall">
+    <div class="overall-top"><h2>Overall progress</h2><span class="pct" id="pct">0%</span></div>
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><div class="fill" id="fill"></div></div>
+    <p class="counts" id="counts"></p>
+  </div>
+
+  <main id="sections"></main>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const LABEL = { todo: "To do", doing: "In progress", done: "Done" };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const score = t => t.status === "done" ? 1 : t.status === "doing" ? 0.5 : 0;
+
+function startClock(deadline) {
+  const end = new Date(deadline).getTime();
+  const pad = n => String(n).padStart(2, "0");
+  document.getElementById("due").innerHTML =
+    "until the deadline, <b>" + new Date(end).toLocaleString("en-GB", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Beirut" }) + "</b> Beirut time";
+  const tick = () => {
+    let left = Math.max(0, end - Date.now());
+    const d = Math.floor(left / 864e5); left -= d * 864e5;
+    const h = Math.floor(left / 36e5); left -= h * 36e5;
+    const m = Math.floor(left / 6e4); left -= m * 6e4;
+    const s = Math.floor(left / 1e3);
+    document.getElementById("d").textContent = d;
+    document.getElementById("h").textContent = pad(h);
+    document.getElementById("m").textContent = pad(m);
+    document.getElementById("s").textContent = pad(s);
+    if (end <= Date.now()) {
+      document.getElementById("clock").classList.add("over");
+      document.getElementById("due").innerHTML = "<b>The deadline has passed.</b>";
+      return;
+    }
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  };
+  tick();
+}
+
+function render(data) {
+  startClock(data.deadline);
+  const all = data.sections.flatMap(s => s.tasks);
+  const pct = all.length ? Math.round(all.reduce((a, t) => a + score(t), 0) / all.length * 100) : 0;
+  const n = st => all.filter(t => t.status === st).length;
+  document.getElementById("pct").textContent = pct + "%";
+  document.getElementById("bar").setAttribute("aria-valuenow", pct);
+  document.getElementById("counts").textContent =
+    `${n("done")} done, ${n("doing")} in progress, ${n("todo")} to do (${all.length} tasks)`;
+
+  document.getElementById("sections").innerHTML = data.sections.map(sec => {
+    const done = sec.tasks.filter(t => t.status === "done").length;
+    const p = sec.tasks.length ? sec.tasks.reduce((a, t) => a + score(t), 0) / sec.tasks.length * 100 : 0;
+    const complete = sec.tasks.length && done === sec.tasks.length;
+    const items = sec.tasks.length ? sec.tasks.map(t => `
+      <li class="${esc(t.status)}">
+        <span class="box" aria-hidden="true"></span>
+        <span class="title">${esc(t.title)}</span>
+        <span class="tag">${t.owner ? `<span class="owner">${esc(t.owner)}</span>, ` : ""}${LABEL[t.status] || esc(t.status)}</span>
+        ${t.note ? `<span class="note">${esc(t.note)}</span>` : ""}
+      </li>`).join("") : `<li><span></span><span class="note">No tasks yet. Ask your agent to add one.</span></li>`;
+    return `
+      <section class="${complete ? "complete" : ""}">
+        <details open>
+          <summary>
+            <h3>${esc(sec.title)}</h3>
+            <span class="frac">${done} / ${sec.tasks.length}</span>
+            <span class="mini"><span data-w="${p}"></span></span>
+          </summary>
+          <ul>${items}</ul>
+        </details>
+      </section>`;
+  }).join("");
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.getElementById("fill").style.width = pct + "%";
+    document.querySelectorAll("[data-w]").forEach(el => el.style.width = el.dataset.w + "%");
+  }));
+
+  document.getElementById("foot").innerHTML =
+    `Last updated ${esc(data.updated)}${data.updated_by ? " by " + esc(data.updated_by) : ""}. ` +
+    `To change a task, edit <code>tracker/tasks.json</code> and push to main.`;
+}
+
+fetch("tasks.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(render)
+  .catch(e => {
+    document.getElementById("sections").innerHTML =
+      `<div class="err"><b>Couldn't load tasks.json (${esc(e.message)}).</b> Check that the file is valid JSON. If you opened this page from disk, serve it with a local server instead.</div>`;
+  });
+</script>
+</body>
+</html>
