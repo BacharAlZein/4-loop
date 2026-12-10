@@ -59,6 +59,7 @@ Ask the user which teammate they are (Ahmad, Ali, Bashar or Mohammad) if you don
 - `status`: exactly one of `"todo"`, `"doing"`, `"done"`.
 - `owner`: a teammate's first name, or `""`.
 - `note`: optional short context (one line).
+- `due`: optional due date as `"YYYY-MM-DD"` (Beirut time). The page shows "due tomorrow" or "overdue" next to the task. Leave the field out if there's no due date.
 - Every time you edit the file, also set the top-level `"updated"` (YYYY-MM-DD) and `"updated_by"` (teammate name).
 - Don't delete tasks that are `done`. Only delete a task if the user asks.
 - To add a new big section, add an object to `sections` with a new `id`, a `title` and a `tasks` array. Check with the user first.

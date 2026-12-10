@@ -114,6 +114,9 @@
   .tag { font-size: .85rem; font-weight: 700; white-space: nowrap; color: var(--muted); }
   li.doing .tag { color: #8a6200; }
   .owner { font-weight: 600; color: var(--ink); }
+  .due-tag { grid-column: 2; font-size: .88rem; font-weight: 700; color: var(--muted); }
+  .due-tag.soon { color: #b23c0c; }
+  .due-tag.late { color: #fff; background: var(--rescue); justify-self: start; padding: 0 6px; border-radius: 3px; }
 
   footer { margin-top: 40px; color: var(--muted); font-size: .9rem; }
   footer code { font-size: .85rem; background: var(--panel); padding: 1px 5px; border-radius: 3px; }
@@ -156,7 +159,17 @@
 <script>
 const LABEL = { todo: "To do", doing: "In progress", done: "Done" };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const score = t => t.status === "done" ? 1 : t.status === "doing" ? 0.5 : 0;
+// Due dates are calendar days in Beirut time ("YYYY-MM-DD").
+const beirutToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Beirut" });
+function dueText(t) {
+  if (!t.due || t.status === "done") return "";
+  const days = Math.round((Date.parse(t.due) - Date.parse(beirutToday())) / 864e5);
+  const date = new Date(t.due + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const when = days < 0 ? `overdue since ${date}` : days === 0 ? "due today" : days === 1 ? `due tomorrow, ${date}` : `due ${date}`;
+  const cls = days < 0 ? "late" : days <= 1 ? "soon" : "";
+  return `<span class="due-tag ${cls}">${when}</span>`;
+}
+const score = t =>t.status === "done" ? 1 : t.status === "doing" ? 0.5 : 0;
 
 function startClock(deadline) {
   const end = new Date(deadline).getTime();
@@ -202,6 +215,7 @@ function render(data) {
         <span class="box" aria-hidden="true"></span>
         <span class="title">${esc(t.title)}</span>
         <span class="tag">${t.owner ? `<span class="owner">${esc(t.owner)}</span>, ` : ""}${LABEL[t.status] || esc(t.status)}</span>
+        ${dueText(t)}
         ${t.note ? `<span class="note">${esc(t.note)}</span>` : ""}
       </li>`).join("") : `<li><span></span><span class="note">No tasks yet. Ask your agent to add one.</span></li>`;
     return `

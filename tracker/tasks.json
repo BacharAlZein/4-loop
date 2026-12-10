@@ -13,7 +13,8 @@
         { "id": "ai-2", "title": "Fix dataset labels: \"floors\" appear in both classes", "status": "todo", "owner": "", "note": "" },
         { "id": "ai-3", "title": "Run the classifier on the Jetson Nano with the camera", "status": "todo", "owner": "", "note": "" },
         { "id": "ai-4", "title": "Person detector, stop and alert at 80 % or more", "status": "todo", "owner": "", "note": "FYP2 addition" },
-        { "id": "ai-5", "title": "Connect the 85 % impassable rule to the Pi 5 state machine", "status": "todo", "owner": "", "note": "" }
+        { "id": "ai-5", "title": "Connect the 85 % impassable rule to the Pi 5 state machine", "status": "todo", "owner": "", "note": "" },
+        { "id": "ai-6", "title": "New AI model", "status": "todo", "owner": "Ali", "note": "", "due": "2026-12-11" }
       ]
     },
     {
@@ -35,7 +36,8 @@
         { "id": "sim-13", "title": "v3.1: radio link loss per wall/floor, store-and-forward reports", "status": "done", "owner": "Bashar", "note": "" },
         { "id": "sim-14", "title": "v3.1: victim evidence bar (camera, thermal, CO2, mic)", "status": "done", "owner": "Bashar", "note": "thermal / CO2 / mic = proposed hardware" },
         { "id": "sim-15", "title": "v3.1: final report in INSARAG marking style", "status": "done", "owner": "Bashar", "note": "" },
-        { "id": "sim-16", "title": "v3.1: Run 100 trials batch mode (success rate, Wilson 95 % bound)", "status": "done", "owner": "Bashar", "note": "Most important for the defence. 100/100, Wilson 95 % lower bound 96.3 % (seeds 5-104)" }
+        { "id": "sim-16", "title": "v3.1: Run 100 trials batch mode (success rate, Wilson 95 % bound)", "status": "done", "owner": "Bashar", "note": "Most important for the defence. 100/100, Wilson 95 % lower bound 96.3 % (seeds 5-104)" },
+        { "id": "sim-17", "title": "New simulation", "status": "todo", "owner": "Bashar", "note": "", "due": "2026-12-11" }
       ]
     },
     {
@@ -45,7 +47,8 @@
         { "id": "elec-1", "title": "Motor thrust test: MAD 5010 370KV, 14\" props, 6S", "status": "todo", "owner": "", "note": "Thrust-to-weight never checked" },
         { "id": "elec-2", "title": "Confirm flight controller: SpeedyBee H7 or F7", "status": "todo", "owner": "", "note": "" },
         { "id": "elec-3", "title": "Confirm AI hardware: Jetson Nano or Pi 5 + Hailo-8", "status": "todo", "owner": "", "note": "" },
-        { "id": "elec-4", "title": "Fix the budget: add Pi 5 and camera, 4 N20 motors not 2", "status": "todo", "owner": "", "note": "" }
+        { "id": "elec-4", "title": "Fix the budget: add Pi 5 and camera, 4 N20 motors not 2", "status": "todo", "owner": "", "note": "" },
+        { "id": "elec-5", "title": "New board", "status": "todo", "owner": "Ahmad", "note": "", "due": "2026-12-11" }
       ]
     },
     {
@@ -55,7 +58,8 @@
         { "id": "design-1", "title": "Main arm CAD (arm-wheel 1.2): macro and STEP file", "status": "done", "owner": "", "note": "" },
         { "id": "design-2", "title": "Wheel CAD: fit 6808 bearing, stem and N20 pinion", "status": "todo", "owner": "", "note": "Next CAD part" },
         { "id": "design-3", "title": "Print the 13 parts in PETG / CF-PLA", "status": "todo", "owner": "", "note": "" },
-        { "id": "design-4", "title": "Assemble the robot", "status": "todo", "owner": "", "note": "" }
+        { "id": "design-4", "title": "Assemble the robot", "status": "todo", "owner": "", "note": "" },
+        { "id": "design-5", "title": "All project files", "status": "todo", "owner": "Mohammad", "note": "", "due": "2026-12-11" }
       ]
     }
   ]
