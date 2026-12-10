@@ -1,0 +1,22 @@
+# YDLIDAR T-mini Plus parameters for ydlidar_ros2_driver (https://github.com/YDLIDAR/ydlidar_ros2_driver)
+# Values follow the vendor's Tmini.yaml; port / frame_id are set per unit in the launch file.
+/**:
+  ros__parameters:
+    baudrate: 230400
+    lidar_type: 1            # TYPE_TRIANGLE
+    device_type: 0           # serial
+    sample_rate: 4
+    abnormal_check_count: 4
+    fixed_resolution: true
+    reversion: false
+    inverted: true
+    auto_reconnect: true
+    isSingleChannel: false
+    intensity: false
+    support_motor_dtr: false
+    angle_max: 180.0
+    angle_min: -180.0
+    range_max: 12.0
+    range_min: 0.05
+    frequency: 10.0
+    invalid_range_is_inf: true

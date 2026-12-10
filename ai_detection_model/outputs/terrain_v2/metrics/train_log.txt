@@ -1,0 +1,25 @@
+TerrainNet v2 -- training on cpu
+train images: 2160, val images: 270
+trainable parameters: 1,528,642
+Epoch  1/15 | train_loss=0.5217 train_acc=0.7551 | val_loss=0.2975 val_acc=0.8815 | lr=1.0e-03 | 80.5s
+  -> new best, saved to C:\Users\Ali\Desktop\ZERO\Study\Academic Studies\BAU\Fall 2026-2027\fyp2\ai_detection_model\outputs\terrain_v2\checkpoints\best_model.pt
+Epoch  2/15 | train_loss=0.4151 train_acc=0.8468 | val_loss=0.3169 val_acc=0.8556 | lr=9.9e-04 | 73.1s
+Epoch  3/15 | train_loss=0.3626 train_acc=0.8745 | val_loss=0.3007 val_acc=0.8852 | lr=9.6e-04 | 73.2s
+Epoch  4/15 | train_loss=0.3607 train_acc=0.8685 | val_loss=0.3195 val_acc=0.8593 | lr=9.0e-04 | 72.9s
+Epoch  5/15 | train_loss=0.3289 train_acc=0.8917 | val_loss=0.2666 val_acc=0.8926 | lr=8.3e-04 | 70.0s
+  -> new best, saved to C:\Users\Ali\Desktop\ZERO\Study\Academic Studies\BAU\Fall 2026-2027\fyp2\ai_detection_model\outputs\terrain_v2\checkpoints\best_model.pt
+Epoch  6/15 | train_loss=0.3110 train_acc=0.9023 | val_loss=0.2595 val_acc=0.8889 | lr=7.5e-04 | 69.4s
+  -> new best, saved to C:\Users\Ali\Desktop\ZERO\Study\Academic Studies\BAU\Fall 2026-2027\fyp2\ai_detection_model\outputs\terrain_v2\checkpoints\best_model.pt
+Epoch  7/15 | train_loss=0.3002 train_acc=0.9171 | val_loss=0.3016 val_acc=0.8815 | lr=6.5e-04 | 69.0s
+Epoch  8/15 | train_loss=0.2861 train_acc=0.9255 | val_loss=0.2976 val_acc=0.8704 | lr=5.5e-04 | 70.8s
+Epoch  9/15 | train_loss=0.2790 train_acc=0.9259 | val_loss=0.2509 val_acc=0.8926 | lr=4.5e-04 | 69.8s
+  -> new best, saved to C:\Users\Ali\Desktop\ZERO\Study\Academic Studies\BAU\Fall 2026-2027\fyp2\ai_detection_model\outputs\terrain_v2\checkpoints\best_model.pt
+Epoch 10/15 | train_loss=0.2752 train_acc=0.9250 | val_loss=0.2779 val_acc=0.8815 | lr=3.5e-04 | 70.4s
+Epoch 11/15 | train_loss=0.2378 train_acc=0.9486 | val_loss=0.2862 val_acc=0.8815 | lr=2.5e-04 | 72.0s
+Epoch 12/15 | train_loss=0.2365 train_acc=0.9463 | val_loss=0.2907 val_acc=0.8741 | lr=1.7e-04 | 74.5s
+Epoch 13/15 | train_loss=0.2423 train_acc=0.9449 | val_loss=0.2789 val_acc=0.8815 | lr=9.5e-05 | 73.3s
+Epoch 14/15 | train_loss=0.2398 train_acc=0.9440 | val_loss=0.2792 val_acc=0.8815 | lr=4.3e-05 | 70.8s
+Early stopping: no improvement for 5 epochs
+Saved training curves to C:\Users\Ali\Desktop\ZERO\Study\Academic Studies\BAU\Fall 2026-2027\fyp2\ai_detection_model\outputs\terrain_v2\plots\accuracy_curve.png
+
+Best epoch: 9  checkpoint: C:\Users\Ali\Desktop\ZERO\Study\Academic Studies\BAU\Fall 2026-2027\fyp2\ai_detection_model\outputs\terrain_v2\checkpoints\best_model.pt

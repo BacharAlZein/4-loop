@@ -1,0 +1,21 @@
+# camera models (src/)
+torch
+torchvision
+pillow
+numpy
+matplotlib
+scikit-learn
+onnx
+onnxscript
+onnxruntime
+tqdm
+# autonomy stack (morphobot/, scripts/)
+scipy
+pyyaml
+# tests
+pytest
+# optional: opencv-python (video input to src/infer_demo.py)
+# FYP2 tooling (optional): dataset capture + automated sim tests, report generation
+# playwright          (uses the installed Google Chrome / Microsoft Edge; no browser download needed)
+# python-docx         (scripts/build_fyp2_report.py; Microsoft Word for scripts/finish_report.ps1)
+# pymupdf             (report page previews)

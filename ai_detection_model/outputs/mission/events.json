@@ -1,0 +1,158 @@
+[
+ [
+  4.3,
+  "street",
+  "enter",
+  "doorway: GNSS lost, ODOMETRY + LIDAR"
+ ],
+ [
+  8.8,
+  "enter",
+  "overhang",
+  "gap 0.488 m"
+ ],
+ [
+  9.2,
+  "overhang",
+  "scan3d",
+  "3-D scan: +-40 deg yaw sweep"
+ ],
+ [
+  15.8,
+  "scan3d",
+  "overhang_go",
+  "3-D scan done"
+ ],
+ [
+  15.9,
+  "overhang_go",
+  "crouch",
+  "CROUCH: body -10 cm"
+ ],
+ [
+  24.8,
+  "crouch",
+  "stand",
+  "overhead clear: stand up"
+ ],
+ [
+  25.9,
+  "stand",
+  "rough",
+  "obstacle 0.102 m"
+ ],
+ [
+  26.0,
+  "rough",
+  "scan3d",
+  "3-D scan: +-40 deg yaw sweep"
+ ],
+ [
+  32.6,
+  "scan3d",
+  "rough_go",
+  "3-D scan done"
+ ],
+ [
+  32.7,
+  "rough_go",
+  "crawl",
+  "CRAWL: wheels locked, creep gait"
+ ],
+ [
+  67.7,
+  "crawl",
+  "wheels",
+  "ground flat again: back to wheels"
+ ],
+ [
+  71.9,
+  "wheels",
+  "blocked",
+  "P(imp) gate passed, opening 1.48 m"
+ ],
+ [
+  73.4,
+  "blocked",
+  "scan3d",
+  "3-D scan: +-40 deg yaw sweep"
+ ],
+ [
+  80.0,
+  "scan3d",
+  "align_plan",
+  "3-D scan done"
+ ],
+ [
+  80.1,
+  "align_plan",
+  "align",
+  "align under opening centre x=-1.24"
+ ],
+ [
+  80.2,
+  "align",
+  "preflight",
+  "safety checks before transformation"
+ ],
+ [
+  80.3,
+  "preflight",
+  "lift",
+  "all safety checks PASS: transform + climb"
+ ],
+ [
+  95.0,
+  "lift",
+  "scan3d",
+  "3-D scan: 360 deg yaw sweep"
+ ],
+ [
+  103.0,
+  "scan3d",
+  "cross",
+  "3-D scan done"
+ ],
+ [
+  106.8,
+  "cross",
+  "cross",
+  "floor 1 flat: landing at x=0.04"
+ ],
+ [
+  107.9,
+  "cross",
+  "land",
+  "LAND on floor 1 (barometer +3 m)"
+ ],
+ [
+  116.9,
+  "land",
+  "search",
+  "landed: search floor 1"
+ ],
+ [
+  123.5,
+  "search",
+  "scout0",
+  "tall obstacle, no opening, low ceiling"
+ ],
+ [
+  123.9,
+  "scout0",
+  "scout",
+  "WHEELIE: camera raised to look over"
+ ],
+ [
+  126.8,
+  "scout",
+  "found",
+  "person detector >= 80 %"
+ ],
+ [
+  128.3,
+  "found",
+  "report",
+  "REPORT: {'victim_seen_from': [1.93, -0.0], 'floor': 1, 't': 128.3}"
+ ]
+]
