@@ -147,6 +147,65 @@
   - Modes: `R` rescue · `D` `U` `C` `W` `F` manual modes in the test bay.
   - Views: `1`–`6`.
   - Toggles: `Y` rays · `V` onboard camera · `L` labels · `E` exploded · `X` X-ray · `A` auto camera · `Space` pause.
+- **v3.1 realism (FYP2, Dec 2026, Bashar; tracker sim-6…sim-16):** source `morphobot-v3.1/` (a copy of the v3.0 source; v3.0 left untouched), built file `teardown-out/dist/morphobot-v3.1.html`. Adds section 1 of `SIM_REALISM_PLAN.md`:
+  - `N` realism on/off, `G` new seed, `?seed=N` / `?realism=0` in the URL. Fixed 60 Hz sim step and seeded random streams: the same seed gives the same run, tick for tick (trajectory hash), live or headless.
+  - LiDAR range noise + smoke dropout (median filter, robust heights), GNSS only outdoors / at the façade openings, EKF dead reckoning indoors with a 95 % ellipse and ± on every victim, 6S battery V = OCV − I·R with a land-now reserve, façade wind gusts with a window-frame clearance check, ground effect, one seeded person-detector false positive rejected by a second look, Wi-Fi link loss per wall/floor (COST 231) with store-and-forward, a victim evidence bar (camera + thermal + CO2 + mic; the last three are **proposed hardware**), an INSARAG-style final report, and `T` = **Run 100 trials** (headless, Web Workers): success rate, Wilson 95 % lower bound, mean time, mean Wh, failures by cause. `I` lists every number below.
+  - The decision layer and the camera detector now run at the LiDAR scan rate (10 Hz) instead of every 60 Hz tick.
+  - Fixed on the way (v3.0 bugs): the hole-opening length was measured at the slab underside (hole B read ~1.20 m for 1.40 m, 1 cm from failing); the partial LiDAR sweep ignored the noise model; a BLOCKED decision could never be "near".
+  - **Batch result (10/12/2026, seeds 5–104, realism ON, 15 workers, 551 s):** 100 / 100 success, **Wilson 95 % lower bound 96.3 %**, mean 179.4 s and 12.68 Wh; ~2 link losses per run; the one seeded false positive rejected in every run. The building and victim positions are fixed: only noise, gusts, battery, link fading and the decoy change between seeds, so the bound is for this scenario only. In every run the last report (V3 / final) stays queued: the floor-3 closet has no link to the street (store-and-forward until the robot comes out or a relay is dropped).
+  - **New numbers** ([S] = from a source, [A] = assumption until a test or datasheet replaces it):
+
+| Key | Value | Tag | What | Source |
+|---|---|---|---|---|
+| `lidarSigma` | 0.02 m | [A] | LiDAR range noise σ (Gaussian) | sim-to-real LiDAR study, arXiv 2303.01899 (σ = 2 cm); to be replaced by the YDLIDAR T-mini Plus datasheet accuracy |
+| `lidarDrop0` | 0.01 | [A] | LiDAR beam dropout in clear air | assumed |
+| `lidarDropK` | 0.6 | [A] | extra dropout per unit smoke density (p = p0 + k·smoke) | shape from ALDUS / LiDAR-in-smoke work, arXiv 2105.04193; value assumed |
+| `lidarMedian` | 5 beams | [S] | median filter on the front scan before the rules | ROS laser_filters LaserScanMedianFilter (standard scan pre-filter) |
+| `slowScan` | 0.8 | [A] | valid-return fraction below which the robot slows to 0.5 m/s | assumed |
+| `gnssCep` | 1.5 m | [A] | GNSS horizontal σ per unit HDOP (M10-class receiver in the open) | u-blox M10 class CEP ≈ 1.5 m; HGLRC M100-5883 datasheet to confirm |
+| `windowReach` | 1.2 m | [A] | indoor distance from a window / doorway where a degraded fix survives | assumed |
+| `odoWalk` | 0.1 m/√m | [A] | wheel-odometry random walk, σ = k·√distance (slip on dust and rubble) | assumed |
+| `gyroWalk` | 0.5 °/√s | [A] | heading random walk without a compass fix (steel and rebar indoors) | assumed |
+| `frameFix` | 0.05 m | [A] | position σ after the LiDAR passes the doorway / window frame (the report origin) | assumed |
+| `wallFix` | 0.05 m | [A] | cross-track σ when the top LiDAR sees both corridor walls | assumed |
+| `flightDrift` | 0.04 m/s | [A] | along-track σ growth in flight (IMU + LiDAR, no wheel odometry) | assumed |
+| `capMah` | 5000 mAh | [A] | 6S pack capacity | assumed (pack size ≈155×48×50 mm from the report fits a 6S 5000 mAh); confirm with the pack label |
+| `rInt` | 0.02 Ω | [A] | pack internal resistance (6 cells × ≈3 mΩ + leads) | assumed until the thrust/battery test (elec-1) |
+| `reserve` | 0.2 SoC | [A] | land-now reserve | assumed (common LiPo practice: land with 20 % or more) |
+| `socStart` | 0.9 … 1 SoC | [A] | charge at dispatch (random per trial) | assumed |
+| `health` | 0.9 … 1 | [A] | pack state of health: capacity factor (random per trial) | assumed |
+| `ocv` | table V/cell | [A] | OCV(SoC): generic LiPo resting-voltage table, 3.27 V (0 %) … 4.20 V (100 %) | generic hobby LiPo table; Thevenin model V = OCV − I·R: arXiv 2109.04741 |
+| `windMean` | 3 m/s | [A] | steady wind across the façade | assumed (light breeze) |
+| `windSigma` | 1.5 m/s | [A] | gust σ (first-order low-pass filtered white noise) | Dryden-style shaping filter (MathWorks / Wikipedia); for hover only "filtered gust noise" |
+| `windTau` | 2 s | [A] | gust filter time constant | assumed |
+| `cdA` | 0.12 m² | [A] | side drag area × Cd (body + 4 wheel rings edge-on) | assumed from the CAD envelope |
+| `kpLat` | 2 1/s² | [A] | lateral position loop gain (P), with D = 2.8 1/s and I = 0.6 1/s³ | assumed |
+| `tiltMax` | 25 ° | [A] | max tilt the position loop may command | assumed (typical multirotor limit) |
+| `sillMargin` | 0.05 m | [A] | clearance needed to the window frame and the sill when crossing it | assumed |
+| `geClamp` | 1.33 | [A] | cap on T_IGE/T_OGE (the formula is not valid below z ≈ R/2) | Cheeseman–Bennett T_IGE/T_OGE = 1/(1 − (R/4z)²) [S]; cap assumed |
+| `fpConf` | 0.82 | [A] | person-detector score on the decoy (coat on rubble) | scenario value (one false positive per run) |
+| `txDbm` | 19 dBm | [A] | Pi 5 Wi-Fi transmit power (2.4 GHz) | assumed, CYW43455 class |
+| `antDbi` | 7 dBi | [A] | antenna gains, robot + base together | assumed |
+| `rxMin` | -85 dBm | [A] | link threshold (lowest usable rate) | assumed |
+| `wallDb` | 6.9 dB | [S] | loss per heavy wall / rubble crossed | COST 231 multi-wall model (heavy wall 6.9 dB, fitted at 1.8 GHz; used here at 2.4 GHz) |
+| `floorDb` | 18.3 dB | [S] | loss for the first floor crossed, then ×n^((n+2)/(n+1) − 0.46) for n floors | COST 231 multi-wall model (Lf = 18.3 dB, b = 0.46) |
+| `basePos` | -15.5 … 2 … -3 m | [A] | base station (operator) on a 2 m mast in the street, 8 m out from the door, 3 m to the side | assumed |
+| `shadowDb` | 4 dB | [A] | slow fading σ (realism ON) | assumed (indoor log-normal shadowing is 3–8 dB) |
+| `co2Gate` | 2000 ppm | [S] | CO2 level that counts as a breathing person nearby | RoboCup Rescue threshold (Warwick Mobile Robotics); CO2 + thermal + mic under rubble: PMC5877370 |
+| `bodyDT` | 8 K | [A] | skin-to-ambient contrast a thermal camera sees (less near the fire) | assumed |
+| `thermSigma` | 1 K | [A] | thermal reading noise on the body-to-background contrast | assumed (small LWIR module, e.g. 80×60 class) |
+| `co2Rise` | V1 1900, V2 2400, V3 3300, FP 0 ppm | [A] | CO2 above 420 ppm background next to each victim (more in a closed pocket) | assumed from the scene: V1 in a rubble pocket, V2 behind a wall, V3 in a closed closet |
+| `co2Fire` | 1500 ppm | [A] | extra CO2 from the fire, × local smoke density (a confounder) | assumed |
+| `co2Acc` | 40 … 0.05 ppm, of reading | [S] | CO2 sensor accuracy ±(40 ppm + 5 %), used as 1 σ | Sensirion SCD41 datasheet (proposed part) |
+| `voiceDb` | 60 dB SPL @1 m | [A] | a conscious victim calling / tapping | assumed (normal speech ≈ 60 dB at 1 m) |
+| `noiseDb` | 35 … 55 dB SPL | [A] | background noise at the robot: quiet rubble … next to the fire | assumed |
+| `evWeights` | cam 0.4, therm 0.25, co2 0.2, mic 0.15 | [A] | weights of camera / thermal / CO2 / mic in the evidence score | assumed |
+| `evGate` | 0.6 | [A] | evidence score that confirms a person | assumed |
+| `dispatchClock` | 840 min | [A] | local time the robot is dispatched (14:00) | scenario value |
+| `dispatchDate` | 15/12 | [A] | date shown on the INSARAG-style report | scenario value (defence day) |
+| `trials` | 100 | [A] | trials per batch (seed, seed+1, …) | Wilson score interval, 95 %: standard reliability reporting |
+| `timeLimit` | 900 s | [A] | mission time limit per trial | assumed |
+
 - **Planned scenarios:** flooded / disaster zone (fly over water and debris, maybe drop a supply), and burning building (navigate through smoke with LiDAR, gas and heat sensors).
 
 ## 7. SolidWorks
