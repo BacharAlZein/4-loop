@@ -25,17 +25,17 @@
         { "id": "sim-3", "title": "v2.0: collapsed-building rescue scenario", "status": "done", "owner": "", "note": "0 mm scrub, 20.7 kg·cm peak" },
         { "id": "sim-4", "title": "Flooded / disaster zone scenario", "status": "todo", "owner": "", "note": "" },
         { "id": "sim-5", "title": "Burning building scenario (smoke, gas, heat)", "status": "todo", "owner": "", "note": "" },
-        { "id": "sim-6", "title": "v3.1: N key realism toggle, seeded noise (same seed = same run)", "status": "doing", "owner": "Bashar", "note": "SIM_REALISM_PLAN item 1" },
-        { "id": "sim-7", "title": "v3.1: LiDAR range noise and smoke-scaled beam dropout", "status": "todo", "owner": "Bashar", "note": "sigma [A] until T-mini Plus datasheet check" },
-        { "id": "sim-8", "title": "v3.1: GNSS only outdoors / near windows, EKF odometry + uncertainty ellipse indoors", "status": "todo", "owner": "Bashar", "note": "victim positions reported with ± error" },
-        { "id": "sim-9", "title": "v3.1: 6S battery voltage sag V = OCV(SoC) - I·R_int, land-now reserve", "status": "todo", "owner": "Bashar", "note": "R_int, capacity, reserve [A] until elec-1" },
-        { "id": "sim-10", "title": "v3.1: wind gusts at the facade, drift + correction, sill landing check", "status": "todo", "owner": "Bashar", "note": "" },
-        { "id": "sim-11", "title": "v3.1: ground effect at take-off and landing", "status": "todo", "owner": "Bashar", "note": "Cheeseman-Bennett" },
-        { "id": "sim-12", "title": "v3.1: one seeded person-detector false positive, rejected on second look", "status": "todo", "owner": "Bashar", "note": "82 %" },
-        { "id": "sim-13", "title": "v3.1: radio link loss per wall/floor, store-and-forward reports", "status": "todo", "owner": "Bashar", "note": "" },
-        { "id": "sim-14", "title": "v3.1: victim evidence bar (camera, thermal, CO2, mic)", "status": "todo", "owner": "Bashar", "note": "thermal / CO2 / mic = proposed hardware" },
-        { "id": "sim-15", "title": "v3.1: final report in INSARAG marking style", "status": "todo", "owner": "Bashar", "note": "" },
-        { "id": "sim-16", "title": "v3.1: Run 100 trials batch mode (success rate, Wilson 95 % bound)", "status": "todo", "owner": "Bashar", "note": "Most important for the defence" }
+        { "id": "sim-6", "title": "v3.1: N key realism toggle, seeded noise (same seed = same run)", "status": "done", "owner": "Bashar", "note": "SIM_REALISM_PLAN item 1" },
+        { "id": "sim-7", "title": "v3.1: LiDAR range noise and smoke-scaled beam dropout", "status": "done", "owner": "Bashar", "note": "sigma [A] until T-mini Plus datasheet check" },
+        { "id": "sim-8", "title": "v3.1: GNSS only outdoors / near windows, EKF odometry + uncertainty ellipse indoors", "status": "done", "owner": "Bashar", "note": "victim positions reported with ± error" },
+        { "id": "sim-9", "title": "v3.1: 6S battery voltage sag V = OCV(SoC) - I·R_int, land-now reserve", "status": "done", "owner": "Bashar", "note": "R_int, capacity, reserve [A] until elec-1" },
+        { "id": "sim-10", "title": "v3.1: wind gusts at the facade, drift + correction, sill landing check", "status": "done", "owner": "Bashar", "note": "" },
+        { "id": "sim-11", "title": "v3.1: ground effect at take-off and landing", "status": "done", "owner": "Bashar", "note": "Cheeseman-Bennett" },
+        { "id": "sim-12", "title": "v3.1: one seeded person-detector false positive, rejected on second look", "status": "done", "owner": "Bashar", "note": "82 %" },
+        { "id": "sim-13", "title": "v3.1: radio link loss per wall/floor, store-and-forward reports", "status": "done", "owner": "Bashar", "note": "" },
+        { "id": "sim-14", "title": "v3.1: victim evidence bar (camera, thermal, CO2, mic)", "status": "done", "owner": "Bashar", "note": "thermal / CO2 / mic = proposed hardware" },
+        { "id": "sim-15", "title": "v3.1: final report in INSARAG marking style", "status": "done", "owner": "Bashar", "note": "" },
+        { "id": "sim-16", "title": "v3.1: Run 100 trials batch mode (success rate, Wilson 95 % bound)", "status": "done", "owner": "Bashar", "note": "Most important for the defence. 100/100, Wilson 95 % lower bound 96.3 % (seeds 5-104)" }
       ]
     },
     {
