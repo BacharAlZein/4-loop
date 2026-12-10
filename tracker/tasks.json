@@ -1,0 +1,62 @@
+{
+  "project": "Multi-Modal Morphobot",
+  "deadline": "2026-12-15T23:59:00+02:00",
+  "updated": "2026-12-10",
+  "updated_by": "Bashar",
+  "team": ["Ahmad", "Ali", "Bashar", "Mohammad"],
+  "sections": [
+    {
+      "id": "ai",
+      "title": "AI model",
+      "tasks": [
+        { "id": "ai-1", "title": "Train MobileNetV2 terrain classifier (driveable vs impassable)", "status": "done", "owner": "", "note": "FYP1: curves show no overfitting" },
+        { "id": "ai-2", "title": "Fix dataset labels: \"floors\" appear in both classes", "status": "todo", "owner": "", "note": "" },
+        { "id": "ai-3", "title": "Run the classifier on the Jetson Nano with the camera", "status": "todo", "owner": "", "note": "" },
+        { "id": "ai-4", "title": "Person detector, stop and alert at 80 % or more", "status": "todo", "owner": "", "note": "FYP2 addition" },
+        { "id": "ai-5", "title": "Connect the 85 % impassable rule to the Pi 5 state machine", "status": "todo", "owner": "", "note": "" }
+      ]
+    },
+    {
+      "id": "sim",
+      "title": "Simulation",
+      "tasks": [
+        { "id": "sim-1", "title": "v1.6: kneel and flip, crouch, perpendicular LiDARs", "status": "done", "owner": "", "note": "" },
+        { "id": "sim-2", "title": "arm-wheel 1.2: single-leg teardown", "status": "done", "owner": "", "note": "" },
+        { "id": "sim-3", "title": "v2.0: collapsed-building rescue scenario", "status": "done", "owner": "", "note": "0 mm scrub, 20.7 kg·cm peak" },
+        { "id": "sim-4", "title": "Flooded / disaster zone scenario", "status": "todo", "owner": "", "note": "" },
+        { "id": "sim-5", "title": "Burning building scenario (smoke, gas, heat)", "status": "todo", "owner": "", "note": "" },
+        { "id": "sim-6", "title": "v3.1: N key realism toggle, seeded noise (same seed = same run)", "status": "doing", "owner": "Bashar", "note": "SIM_REALISM_PLAN item 1" },
+        { "id": "sim-7", "title": "v3.1: LiDAR range noise and smoke-scaled beam dropout", "status": "todo", "owner": "Bashar", "note": "sigma [A] until T-mini Plus datasheet check" },
+        { "id": "sim-8", "title": "v3.1: GNSS only outdoors / near windows, EKF odometry + uncertainty ellipse indoors", "status": "todo", "owner": "Bashar", "note": "victim positions reported with ± error" },
+        { "id": "sim-9", "title": "v3.1: 6S battery voltage sag V = OCV(SoC) - I·R_int, land-now reserve", "status": "todo", "owner": "Bashar", "note": "R_int, capacity, reserve [A] until elec-1" },
+        { "id": "sim-10", "title": "v3.1: wind gusts at the facade, drift + correction, sill landing check", "status": "todo", "owner": "Bashar", "note": "" },
+        { "id": "sim-11", "title": "v3.1: ground effect at take-off and landing", "status": "todo", "owner": "Bashar", "note": "Cheeseman-Bennett" },
+        { "id": "sim-12", "title": "v3.1: one seeded person-detector false positive, rejected on second look", "status": "todo", "owner": "Bashar", "note": "82 %" },
+        { "id": "sim-13", "title": "v3.1: radio link loss per wall/floor, store-and-forward reports", "status": "todo", "owner": "Bashar", "note": "" },
+        { "id": "sim-14", "title": "v3.1: victim evidence bar (camera, thermal, CO2, mic)", "status": "todo", "owner": "Bashar", "note": "thermal / CO2 / mic = proposed hardware" },
+        { "id": "sim-15", "title": "v3.1: final report in INSARAG marking style", "status": "todo", "owner": "Bashar", "note": "" },
+        { "id": "sim-16", "title": "v3.1: Run 100 trials batch mode (success rate, Wilson 95 % bound)", "status": "todo", "owner": "Bashar", "note": "Most important for the defence" }
+      ]
+    },
+    {
+      "id": "elec",
+      "title": "Electric components",
+      "tasks": [
+        { "id": "elec-1", "title": "Motor thrust test: MAD 5010 370KV, 14\" props, 6S", "status": "todo", "owner": "", "note": "Thrust-to-weight never checked" },
+        { "id": "elec-2", "title": "Confirm flight controller: SpeedyBee H7 or F7", "status": "todo", "owner": "", "note": "" },
+        { "id": "elec-3", "title": "Confirm AI hardware: Jetson Nano or Pi 5 + Hailo-8", "status": "todo", "owner": "", "note": "" },
+        { "id": "elec-4", "title": "Fix the budget: add Pi 5 and camera, 4 N20 motors not 2", "status": "todo", "owner": "", "note": "" }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Design",
+      "tasks": [
+        { "id": "design-1", "title": "Main arm CAD (arm-wheel 1.2): macro and STEP file", "status": "done", "owner": "", "note": "" },
+        { "id": "design-2", "title": "Wheel CAD: fit 6808 bearing, stem and N20 pinion", "status": "todo", "owner": "", "note": "Next CAD part" },
+        { "id": "design-3", "title": "Print the 13 parts in PETG / CF-PLA", "status": "todo", "owner": "", "note": "" },
+        { "id": "design-4", "title": "Assemble the robot", "status": "todo", "owner": "", "note": "" }
+      ]
+    }
+  ]
+}
