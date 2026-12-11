@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the morphobot AI works</title>
+<meta name="claude:search" content="Presentation explainer for a search-and-rescue robot's AI: a bullet-point talk script, a flowchart of the full sense-decide-move loop, and drawn architectures of the person detector, LiDAR fusion, ground-classification U-Net and search brain. Also shows how the Gazebo simulation is used for training data, testing and live missions, plus a prioritised list of next improvements. Reads like an illustrated technical poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#545b69,#a0a8b6);
+--pan:light-dark(#f3f5f8,#171b22);--line:light-dark(#d3d8e0,#2c323d);
+--c:light-dark(#c1121f,#ff6670);--p:light-dark(#0b4f8a,#79b6ff);--pl:light-dark(#e6eff8,#13263a);--cl:light-dark(#fbe9ea,#3a1519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Literata,Georgia,serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.w{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:22px;margin-top:1.4em}
+p{max-width:72ch}
+.lead{font-size:19px;color:var(--mut);max-width:70ch;margin:0 0 1.2em}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:8px;flex-wrap:nowrap;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;background:var(--pan);font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--pl);outline:2px solid var(--p);outline-offset:1px}
+figure{margin:0 0 8px}
+figure svg{display:block;width:100%;height:auto;color:var(--ink)}
+.fig{overflow-x:auto;background:var(--pan);border-radius:14px;padding:clamp(10px,2vw,22px)}
+.fig svg{min-width:760px}
+figcaption{color:var(--mut);font-size:15px;margin-top:10px;max-width:90ch}
+.alt{background:var(--pan)}.alt .fig{background:var(--bg)}
+.blue{background:var(--p);color:#fff}.blue h2{color:#fff}.blue .lead{color:#dbe8f7}
+/* script */
+.script{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.beat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.beat h3{margin:0 0 .5em;font-size:20px}
+.beat .t{color:var(--mut);font-size:14px;margin:0 0 .4em}
+.beat ul{margin:0;padding-left:1.1em}.beat li{margin:.3em 0}
+.beat.key{border-color:var(--c);box-shadow:inset 4px 0 0 var(--c)}
+b.k{color:var(--c);font-weight:600}
+/* arch */
+.arch{display:grid;grid-template-columns:minmax(0,1fr);gap:34px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;align-items:start}
+ol.ladder{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.ladder li{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+ol.ladder li b{display:block}
+/* bars */
+.bars{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.bars h3{margin:0 0 10px;font-size:18px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.trk{background:var(--pan);border-radius:6px;height:26px;overflow:hidden}
+.alt .trk{background:var(--bg)}
+.bar{height:100%;background:var(--mut);border-radius:6px}
+.bar.ai{background:var(--c)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:22px 0}
+.stat{border-top:3px solid var(--p);padding-top:8px}
+.stat .n{font-size:34px;font-weight:600;line-height:1.1}
+.stat .d{color:var(--mut);font-size:15px}
+/* steps */
+.steps{display:grid;gap:14px;counter-reset:s}
+.step{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:2.4em;height:2.4em;border-radius:50%;background:var(--p);color:#fff;font-weight:600}
+.step h3{margin:0 0 .3em;font-size:20px}
+.step p{margin:.25em 0}
+.step .m{color:var(--mut);font-size:15px}
+.tag{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;background:var(--pl);color:var(--p);margin-right:6px}
+.tag.c{background:var(--cl);color:var(--c)}
+footer{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="band">
+<div class="w">
+<h1>How the morphobot AI works</h1>
+<p class="lead">Every half metre the robot looks, works out where people and hazards are, and picks the move that clears the most "someone could still be here" per second. With no building plan, it works out the building, the opening between floors and its own position from its sensors. In Gazebo it found 97% of survivors in 40 buildings it had never seen; classic exploration found 84–90%.</p>
+<figure class="fig">
+<svg viewBox="0 0 1200 500" role="img" aria-label="The AI loop: camera and two LiDARs feed PersonNet and TravNet; detections are located in 3D and confirmed; the search brain chooses the next goal; the planner drives only on known-safe ground; the robot moves and senses again every 0.5 m.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Literata,Georgia,serif" font-size="15" text-anchor="middle" fill="currentColor">
+<text x="105" y="22" fill="var(--mut)" font-size="13">SENSE</text><text x="345" y="22" fill="var(--mut)" font-size="13">PERCEIVE</text><text x="595" y="22" fill="var(--mut)" font-size="13">UNDERSTAND</text><text x="850" y="22" fill="var(--mut)" font-size="13">DECIDE</text><text x="1090" y="22" fill="var(--mut)" font-size="13">ACT</text>
+<g stroke="currentColor" stroke-width="1.4" fill="var(--bg)">
+<rect x="20" y="40" width="170" height="64" rx="10"/><rect x="20" y="210" width="170" height="64" rx="10"/><rect x="20" y="300" width="170" height="64" rx="10"/>
+<rect x="250" y="40" width="190" height="64" rx="10" fill="var(--pl)" stroke="var(--p)" stroke-width="2"/><rect x="250" y="250" width="190" height="64" rx="10" fill="var(--pl)" stroke="var(--p)" stroke-width="2"/>
+<rect x="500" y="40" width="190" height="64" rx="10"/><rect x="500" y="250" width="190" height="64" rx="10"/>
+<rect x="750" y="40" width="200" height="64" rx="10"/><rect x="750" y="146" width="200" height="84" rx="10" fill="var(--cl)" stroke="var(--c)" stroke-width="2.4"/><rect x="750" y="270" width="200" height="64" rx="10"/>
+<rect x="1000" y="40" width="180" height="64" rx="10"/><rect x="1000" y="270" width="180" height="64" rx="10"/>
+</g>
+<text x="105" y="67" font-weight="600">Front camera</text><text x="105" y="88" font-size="13" fill="var(--mut)">RGB, 640 × 360</text>
+<text x="105" y="237" font-weight="600">Airy LiDAR, top</text><text x="105" y="258" font-size="13" fill="var(--mut)">upper half-sphere</text>
+<text x="105" y="327" font-weight="600">Airy LiDAR, bottom</text><text x="105" y="348" font-size="13" fill="var(--mut)">lower half-sphere</text>
+<text x="345" y="67" font-weight="600" fill="var(--p)">PersonNet</text><text x="345" y="88" font-size="13">a box on every person</text>
+<text x="345" y="277" font-weight="600" fill="var(--p)">TravNet</text><text x="345" y="298" font-size="13">free · crouch · blocked · drop</text>
+<text x="595" y="67" font-weight="600">Locate</text><text x="595" y="88" font-size="13" fill="var(--mut)">box + LiDAR → x, y, floor</text>
+<text x="595" y="277" font-weight="600">Robot's own map</text><text x="595" y="298" font-size="13" fill="var(--mut)">10 cm cells, 2 floors</text>
+<text x="850" y="67" font-weight="600">Confirm</text><text x="850" y="88" font-size="13" fill="var(--mut)">3 sightings, 2 viewpoints</text>
+<text x="850" y="180" font-weight="600" fill="var(--c)">Search brain</text><text x="850" y="201" font-size="13">where could someone still be?</text><text x="850" y="219" font-size="13">→ best next move</text>
+<text x="850" y="297" font-weight="600">Path planner</text><text x="850" y="318" font-size="13" fill="var(--mut)">known-safe cells, 35 cm margin</text>
+<text x="1090" y="67" font-weight="600">Survivor report</text><text x="1090" y="88" font-size="13" fill="var(--mut)">position, floor, time</text>
+<text x="1090" y="297" font-weight="600">Move</text><text x="1090" y="318" font-size="13" fill="var(--mut)">drive · crouch · fly</text>
+<g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#a)">
+<line x1="190" y1="72" x2="248" y2="72"/>
+<path d="M190,242 C220,242 222,272 248,274"/><path d="M190,332 C220,332 222,296 248,292"/>
+<path d="M220,300 V150 H595 V106" stroke-dasharray="5 4"/>
+<line x1="440" y1="72" x2="498" y2="72"/><line x1="690" y1="72" x2="748" y2="72"/><line x1="950" y1="72" x2="998" y2="72"/>
+<line x1="850" y1="104" x2="850" y2="144"/><line x1="440" y1="282" x2="498" y2="282"/>
+<path d="M690,268 C720,268 722,200 748,198"/><path d="M690,296 C720,296 722,302 748,302"/>
+<line x1="850" y1="230" x2="850" y2="268"/><line x1="950" y1="302" x2="998" y2="302"/>
+<path d="M1090,334 V440 H105 V366" stroke="var(--c)" stroke-width="2"/>
+</g>
+<g font-size="13" fill="var(--mut)">
+<text x="470" y="64">box</text><text x="420" y="142">LiDAR points</text><text x="974" y="64">confirmed</text><text x="880" y="128">sightings</text>
+<text x="470" y="274">labels</text><text x="712" y="222" text-anchor="start">what's</text><text x="712" y="238" text-anchor="start">explored</text><text x="874" y="254">goal</text><text x="974" y="294">path</text>
+</g>
+<text x="600" y="466" font-size="14" fill="var(--c)">new camera frame + both LiDAR scans every 0.5 m (8 frames during a 360° scan)</text>
+</g>
+</svg>
+<figcaption>The whole loop, as it runs on the robot and in the simulation. Blue boxes are the two trained networks; red is the decision-maker. The dashed line is the LiDAR points that turn a 2-D box into a 3-D position.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#script">Talk script</a><a href="#flow">The four jobs, drawn</a><a href="#sim">How the simulation is used</a><a href="#results">Results</a><a href="#next">Steps to improve now</a>
+</nav>
+
+<section class="band alt" id="script">
+<div class="w">
+<h2>Talk script, start to finish</h2>
+<p class="lead">About five minutes. Each card is one moment of the talk; say the bullets in your own words. The red cards are the moments to slow down on.</p>
+<div class="script">
+<div class="beat"><p class="t">Opening · 30 s</p><h3>The problem</h3><ul>
+<li>After a building collapses, rescuers must know fast: is anyone inside, and where?</li>
+<li>Sending people in first is dangerous: floors can give way, debris can fall.</li>
+<li>Our morphobot goes in first. It can drive, crouch under debris, rear up on its wheels (wheelie), and fly between floors.</li>
+<li>The AI is what decides, on its own, where to go and who it has found.</li></ul></div>
+<div class="beat"><p class="t">30 s</p><h3>The robot's senses</h3><ul>
+<li>A front camera, to see people.</li>
+<li>Two RoboSense Airy 3-D LiDARs, one on top, one underneath. Each sees half a sphere; together they measure the full 3-D shape of the rubble around the robot.</li>
+<li>A Jetson computer on board runs everything; no internet needed inside the building.</li></ul></div>
+<div class="beat"><p class="t">20 s</p><h3>Four jobs, every half metre</h3><ul>
+<li><b>See</b>: is there a person in the camera image?</li>
+<li><b>Locate</b>: exactly where is that person?</li>
+<li><b>Understand the ground</b>: where can I drive, crouch, or not go?</li>
+<li><b>Decide</b>: where should I look next?</li></ul></div>
+<div class="beat"><p class="t">Job 1 · 40 s</p><h3>See: PersonNet</h3><ul>
+<li>A small neural network draws a box around every person in the image and gives a confidence score.</li>
+<li>It is fast: 41 ms per image, even without a graphics card.</li>
+<li>Off-the-shelf detectors are trained on people standing in the street. Survivors are lying, twisted, half buried.</li>
+<li>We retrained it on 9,600 simulated views of survivors: its score rose from 0.20 to <b class="k">0.87</b>, with almost no false alarms (0.4% of empty frames).</li></ul></div>
+<div class="beat"><p class="t">Job 2 · 30 s</p><h3>Locate: camera + LiDAR</h3><ul>
+<li>A box in an image says "someone is there", not how far.</li>
+<li>We take the LiDAR points that fall inside the box and pick the nearest group: that is the person's body.</li>
+<li>Result: a position on the map, typically within 33 cm.</li></ul></div>
+<div class="beat"><p class="t">Job 3 · 40 s</p><h3>Understand the ground: TravNet</h3><ul>
+<li>Both LiDAR scans become a top-down 8 × 8 m picture around the robot, in 10 cm squares.</li>
+<li>A second network labels every square: free, crouch only, blocked, or drop.</li>
+<li>A simple height rule missed half the hazards; TravNet misses about 3% near the robot.</li>
+<li>The labels build the robot's own map, one floor at a time.</li></ul></div>
+<div class="beat key"><p class="t">Job 4 · 60 s · the heart of it</p><h3>Decide: the search brain</h3><ul>
+<li>The robot keeps a "heat map" of where a survivor could still be. At the start, the whole building is hot.</li>
+<li>Every time the camera looks at an area and sees nobody, that area cools, by how reliable the detector is at that distance.</li>
+<li>Each decision, it picks the move that cools the most heat per second:
+ check a possible sighting from a new angle, go to the best next viewpoint, or fly to the other floor.</li>
+<li>When almost no heat is left, it stops and reports.</li></ul></div>
+<div class="beat key"><p class="t">30 s</p><h3>Trust and safety</h3><ul>
+<li>A survivor is reported only after 3 sightings from 2 different viewpoints, so one glitch never sends rescuers to an empty spot.</li>
+<li>A sighting must also be inside the building as the robot has mapped it, and the detector's average confidence must be high (0.8 or more), so a beam or a window never becomes a "survivor".</li>
+<li>It drives only on ground it has seen and judged safe, 35 cm from any hazard, plus extra room for its position uncertainty.</li>
+<li>The path it already drove is always a way back out.</li></ul></div>
+<div class="beat key"><p class="t">40 s</p><h3>No map given: it works it out</h3><ul>
+<li><b>Where the building is</b>: the top LiDAR looks up. Under a ceiling means inside, so that becomes the search area; outdoors, the beams return nothing.</li>
+<li><b>The opening to the next floor</b>: a robot-sized gap in the ceiling, surrounded by ceiling. Found within 10 cm on real scans.</li>
+<li><b>Where it is</b>: wheel odometry drifts metres over a mission, so every half metre it matches its LiDAR scan to the walls it has already mapped. Error stays around 10–20 cm.</li>
+<li><b>Where to land</b>: it scans the new floor while hovering in the opening, then picks a safe spot.</li></ul></div>
+<div class="beat key"><p class="t">60 s</p><h3>Why simulation</h3><ul>
+<li>We cannot collapse real buildings to train and test a robot.</li>
+<li>Gazebo, a robotics simulator, builds random two-storey collapsed buildings with rubble, textures, and five human models lying in different poses.</li>
+<li><b>It is our data factory</b>: 40 buildings × 300 views = 12,000 images and scans, labelled automatically, because the simulator knows where every person and wall is.</li>
+<li><b>It is our exam</b>: the AI is graded on buildings it never saw in training.</li>
+<li><b>It is our rehearsal</b>: the exact model files that will run on the Jetson drive the simulated robot live.</li></ul></div>
+<div class="beat key"><p class="t">40 s</p><h3>Results</h3><ul>
+<li>Across 40 new buildings, with no plan given, the AI search found <b class="k">97%</b> of survivors; classic exploration found 84–90%.</li>
+<li>When we made the camera much worse, like smoke or darkness, the AI still found 97%; the others dropped to 63–74%.</li>
+<li>Live in Gazebo, all 4 test buildings: <b class="k">9 of 9</b> survivors, 0 false reports. Each time it found the opening itself, flew up, and later flew back down to re-check.</li></ul></div>
+<div class="beat"><p class="t">Closing · 30 s</p><h3>Honest limits, and what's next</h3><ul>
+<li>People more than 4 m away are still hard to see (32% at 4–6 m), so the robot moves closer to make sure.</li>
+<li>The ground model has only seen building interiors, so the robot starts just inside the door; and a 19–41 cm height band between the two LiDARs is not measured directly.</li>
+<li>Movement in the simulation is still animated, not physical.</li>
+<li>Next: sharper long-range vision, outdoor ground training, a sensor tilt to close the gap, the real robot body from CAD, then the hardware.</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="flow">
+<div class="w">
+<h2>The four jobs, drawn</h2>
+<p class="lead">What happens inside each box of the loop above. Sizes are the real ones used in the project.</p>
+<div class="arch">
+
+<figure>
+<h3>1 · See: PersonNet (SSDLite-MobileNetV3)</h3>
+<div class="fig"><svg viewBox="0 0 1000 250" role="img" aria-label="PersonNet: the 640 by 360 camera image is resized to 320 by 320, passed through a MobileNetV3 backbone into feature maps at six scales, scored at 3,234 anchor boxes, and filtered by non-maximum suppression and a 0.5 confidence gate.">
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Literata,Georgia,serif" font-size="14" fill="currentColor" text-anchor="middle">
+<rect x="10" y="70" width="150" height="85" rx="6" fill="var(--pan)" stroke="currentColor"/>
+<ellipse cx="85" cy="128" rx="38" ry="9" fill="var(--mut)"/><circle cx="125" cy="124" r="8" fill="var(--mut)"/>
+<rect x="38" y="108" width="100" height="32" fill="none" stroke="var(--c)" stroke-width="2"/>
+<text x="85" y="180">camera, 640 × 360</text>
+<line x1="165" y1="112" x2="203" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#b)"/><text x="184" y="100" font-size="12" fill="var(--mut)">resize</text>
+<rect x="208" y="72" width="80" height="80" rx="4" fill="var(--pan)" stroke="currentColor"/><text x="248" y="180">320 × 320</text>
+<line x1="292" y1="112" x2="318" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#b)"/>
+<g fill="var(--pl)" stroke="var(--p)" stroke-width="1.5">
+<rect x="322" y="62" width="24" height="100" rx="3"/><rect x="352" y="70" width="24" height="84" rx="3"/><rect x="382" y="78" width="24" height="68" rx="3"/><rect x="412" y="86" width="24" height="52" rx="3"/><rect x="442" y="92" width="24" height="40" rx="3"/></g>
+<text x="394" y="50" fill="var(--p)" font-weight="600">MobileNetV3 backbone</text><text x="394" y="180" font-size="12" fill="var(--mut)">light convolutions; started from</text><text x="394" y="196" font-size="12" fill="var(--mut)">COCO, retrained on survivors</text>
+<line x1="470" y1="112" x2="500" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#b)"/>
+<g fill="var(--bg)" stroke="currentColor"><rect x="505" y="72" width="60" height="60"/><rect x="575" y="87" width="34" height="34"/><rect x="619" y="94" width="20" height="20"/><rect x="649" y="98" width="13" height="13"/><rect x="672" y="100" width="9" height="9"/><rect x="691" y="102" width="5" height="5"/></g>
+<text x="600" y="58" font-weight="600">feature maps at 6 scales</text><text x="600" y="160" font-size="12" fill="var(--mut)">20×20 · 10×10 · 5×5 · 3×3 · 2×2 · 1×1</text><text x="600" y="176" font-size="12" fill="var(--mut)">big maps catch small, far people</text>
+<line x1="702" y1="112" x2="730" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#b)"/>
+<rect x="735" y="78" width="120" height="68" rx="8" fill="var(--bg)" stroke="currentColor"/><text x="795" y="102" font-weight="600">SSDLite heads</text><text x="795" y="120" font-size="12">3,234 anchor boxes:</text><text x="795" y="136" font-size="12">person score + shift</text>
+<line x1="858" y1="112" x2="884" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#b)"/>
+<rect x="888" y="78" width="104" height="68" rx="8" fill="var(--cl)" stroke="var(--c)" stroke-width="2"/><text x="940" y="102" font-weight="600" fill="var(--c)">keep ≥ 0.5</text><text x="940" y="120" font-size="12">merge overlaps</text><text x="940" y="136" font-size="12">(NMS)</text>
+<text x="500" y="232" font-size="13" fill="var(--mut)">41 ms per frame on a laptop CPU · exported to ONNX (+ INT8 copy) for the Jetson</text>
+</g></svg></div>
+<figcaption>The image is shrunk to 320 × 320, which is why a person far away becomes only a few pixels tall: recall is 98% under 2 m, 81% at 2–4 m and 32% at 4–6 m. Every anchor box is a guess at "a person could be here, about this size"; the heads score each one and nudge it to fit.</figcaption>
+</figure>
+
+<figure>
+<h3>2 · Locate: from a 2-D box to a 3-D position</h3>
+<div class="fig"><svg viewBox="0 0 1000 250" role="img" aria-label="LiDAR points are projected into the camera image; the points inside the person's box are sorted by distance; the nearest cluster is the body and gives the survivor's position; if there are no points, a ray through the box bottom meets the floor.">
+<defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Literata,Georgia,serif" font-size="14" fill="currentColor" text-anchor="middle">
+<rect x="10" y="40" width="250" height="150" rx="6" fill="var(--pan)" stroke="currentColor"/>
+<ellipse cx="135" cy="140" rx="55" ry="12" fill="var(--mut)"/><circle cx="192" cy="134" r="10" fill="var(--mut)"/>
+<rect x="72" y="112" width="138" height="46" fill="none" stroke="var(--c)" stroke-width="2"/>
+<g fill="var(--p)"><circle cx="90" cy="135" r="3"/><circle cx="110" cy="138" r="3"/><circle cx="130" cy="136" r="3"/><circle cx="150" cy="140" r="3"/><circle cx="175" cy="135" r="3"/><circle cx="196" cy="133" r="3"/><circle cx="100" cy="120" r="3" fill="var(--mut)"/><circle cx="165" cy="119" r="3" fill="var(--mut)"/><circle cx="40" cy="80" r="3" fill="var(--mut)"/><circle cx="230" cy="70" r="3" fill="var(--mut)"/></g>
+<text x="135" y="214">LiDAR points drawn into the image</text>
+<line x1="266" y1="115" x2="320" y2="115" stroke="currentColor" stroke-width="1.5" marker-end="url(#c2)"/><text x="293" y="103" font-size="12" fill="var(--mut)">inside box</text>
+<line x1="340" y1="150" x2="680" y2="150" stroke="currentColor"/>
+<g fill="var(--p)"><circle cx="420" cy="140" r="5"/><circle cx="430" cy="140" r="5"/><circle cx="438" cy="130" r="5"/><circle cx="447" cy="140" r="5"/><circle cx="456" cy="130" r="5"/><circle cx="440" cy="120" r="5"/></g>
+<g fill="var(--mut)"><circle cx="600" cy="140" r="5"/><circle cx="612" cy="140" r="5"/><circle cx="606" cy="130" r="5"/></g>
+<text x="440" y="176">3.1 m: the body</text><text x="606" y="176" fill="var(--mut)">5.8 m: wall behind</text><text x="510" y="70" font-weight="600">distance of those points</text><text x="510" y="90" font-size="12" fill="var(--mut)">take the nearest group (gaps over 35 cm split groups)</text>
+<line x1="690" y1="115" x2="740" y2="115" stroke="currentColor" stroke-width="1.5" marker-end="url(#c2)"/>
+<rect x="745" y="70" width="245" height="90" rx="8" fill="var(--cl)" stroke="var(--c)" stroke-width="2"/><text x="867" y="98" font-weight="600" fill="var(--c)">survivor at x, y, floor</text><text x="867" y="120" font-size="12">median error 0.33 m</text><text x="867" y="138" font-size="12">91% within 1 m</text>
+<text x="867" y="200" font-size="12" fill="var(--mut)">no points in the box (11% of cases):</text><text x="867" y="216" font-size="12" fill="var(--mut)">a ray through the box bottom meets the floor</text>
+</g></svg></div>
+<figcaption>The camera knows the direction, the LiDAR knows the distance. Points from the wall behind the person also fall inside the box, so only the nearest group counts.</figcaption>
+</figure>
+
+<figure>
+<h3>3 · Understand the ground: TravNet (a small U-Net)</h3>
+<div class="fig"><svg viewBox="0 0 1000 330" role="img" aria-label="TravNet: both LiDAR clouds become a 12-channel 80 by 80 bird's-eye grid; a U-Net encoder shrinks it to 10 by 10 with 32, 64 and 128 channels, a decoder grows it back with skip connections, and a final layer labels every 10 cm cell free, crouch, blocked or drop.">
+<defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Literata,Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+<g fill="var(--bg)" stroke="currentColor"><rect x="30" y="40" width="80" height="80"/><rect x="24" y="46" width="80" height="80"/><rect x="18" y="52" width="80" height="80"/></g>
+<text x="64" y="152" font-weight="600">top-down grid</text><text x="64" y="168" font-size="12" fill="var(--mut)">80 × 80 cells, 12 layers:</text><text x="64" y="184" font-size="12" fill="var(--mut)">points per height band,</text><text x="64" y="200" font-size="12" fill="var(--mut)">tallest / lowest point,</text><text x="64" y="216" font-size="12" fill="var(--mut)">where beams passed freely</text>
+<line x1="116" y1="86" x2="150" y2="86" stroke="currentColor" stroke-width="1.5" marker-end="url(#d)"/>
+<g fill="var(--pl)" stroke="var(--p)" stroke-width="1.5">
+<rect x="155" y="46" width="40" height="80" rx="3"/><rect x="235" y="126" width="50" height="50" rx="3"/><rect x="320" y="196" width="56" height="34" rx="3"/><rect x="420" y="252" width="56" height="24" rx="3"/>
+<rect x="520" y="196" width="56" height="34" rx="3"/><rect x="615" y="126" width="50" height="50" rx="3"/><rect x="705" y="46" width="40" height="80" rx="3"/></g>
+<text x="175" y="36">80×80 · 32</text><text x="260" y="116">40×40 · 64</text><text x="348" y="186">20×20 · 128</text><text x="448" y="296">10×10 · 128</text><text x="448" y="312" font-size="12" fill="var(--mut)">widest view</text>
+<text x="548" y="186">20×20 · 128</text><text x="640" y="116">40×40 · 64</text><text x="725" y="36">80×80 · 32</text>
+<g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#d)"><path d="M190,126 L232,150"/><path d="M285,176 L318,205"/><path d="M376,230 L418,258"/><path d="M476,258 L518,230"/><path d="M576,205 L612,176"/><path d="M665,150 L703,126"/></g>
+<g stroke="var(--p)" stroke-width="1.4" stroke-dasharray="6 4" fill="none" marker-end="url(#d)"><line x1="197" y1="86" x2="702" y2="86"/><line x1="287" y1="151" x2="612" y2="151"/><line x1="378" y1="213" x2="517" y2="213"/></g>
+<text x="448" y="80" font-size="12" fill="var(--p)">skip: keeps the fine 10 cm detail</text>
+<text x="200" y="250" font-size="12" fill="var(--mut)">encoder: halve size,</text><text x="200" y="266" font-size="12" fill="var(--mut)">add channels</text><text x="700" y="250" font-size="12" fill="var(--mut)">decoder: back to full size</text>
+<line x1="750" y1="86" x2="790" y2="86" stroke="currentColor" stroke-width="1.5" marker-end="url(#d)"/>
+<g stroke="var(--bg)" stroke-width="2">
+<rect x="795" y="46" width="20" height="20" fill="#c9d1d9"/><rect x="815" y="46" width="20" height="20" fill="#c9d1d9"/><rect x="835" y="46" width="20" height="20" fill="#58739b"/><rect x="855" y="46" width="20" height="20" fill="#58739b"/>
+<rect x="795" y="66" width="20" height="20" fill="#c9d1d9"/><rect x="815" y="66" width="20" height="20" fill="#d29922"/><rect x="835" y="66" width="20" height="20" fill="#d29922"/><rect x="855" y="66" width="20" height="20" fill="#58739b"/>
+<rect x="795" y="86" width="20" height="20" fill="#c9d1d9"/><rect x="815" y="86" width="20" height="20" fill="#c9d1d9"/><rect x="835" y="86" width="20" height="20" fill="#c9d1d9"/><rect x="855" y="86" width="20" height="20" fill="#a371f7"/>
+<rect x="795" y="106" width="20" height="20" fill="#c9d1d9"/><rect x="815" y="106" width="20" height="20" fill="#c9d1d9"/><rect x="835" y="106" width="20" height="20" fill="#a371f7"/><rect x="855" y="106" width="20" height="20" fill="#a371f7"/></g>
+<g text-anchor="start" font-size="12"><rect x="890" y="48" width="12" height="12" fill="#c9d1d9"/><text x="908" y="59">free</text><rect x="890" y="68" width="12" height="12" fill="#d29922"/><text x="908" y="79">crouch only</text><rect x="890" y="88" width="12" height="12" fill="#58739b"/><text x="908" y="99">blocked</text><rect x="890" y="108" width="12" height="12" fill="#a371f7"/><text x="908" y="119">drop</text></g>
+<text x="880" y="152" font-weight="600">label for every cell</text><text x="880" y="170" font-size="12" fill="var(--mut)">1.2 M weights · 13 ms per scan</text>
+</g></svg></div>
+<figcaption>The encoder sees more and more of the area at once (is this a wall or a low step?); the decoder and the skip links put that judgement back onto each 10 cm cell. Trained on labels taken from the exact building geometry, so it learned the 19–41 cm band that neither LiDAR measures directly.</figcaption>
+</figure>
+
+<figure>
+<h3>4 · Decide: the search brain</h3>
+<div class="two">
+<div class="fig"><svg viewBox="0 0 460 300" role="img" aria-label="The belief map: the building starts hot everywhere; areas the camera has looked at go dark; the robot heads for the viewpoint that sees the most remaining heat per second.">
+<defs><linearGradient id="h" x1="0" x2="1"><stop offset="0" stop-color="#2b0a3d"/><stop offset="1" stop-color="#f6c343"/></linearGradient>
+<marker id="e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Literata,Georgia,serif" font-size="13" fill="currentColor">
+<rect x="20" y="30" width="420" height="200" fill="#f6c343"/>
+<path d="M20,30 H220 V230 H20 Z" fill="#2b0a3d"/>
+<path d="M220,130 L330,70 L330,190 Z" fill="#6a1b4d" opacity=".85"/>
+<rect x="215" y="30" width="10" height="120" fill="#58739b"/><rect x="215" y="180" width="10" height="50" fill="#58739b"/>
+<polygon points="200,130 182,121 186,130 182,139" fill="#39c5cf" stroke="#fff"/>
+<path d="M120,200 Q160,170 196,134" stroke="#39c5cf" stroke-width="2.5" fill="none"/>
+<circle cx="370" cy="110" r="14" fill="none" stroke="var(--c)" stroke-width="3"/><path d="M206,128 Q290,100 352,108" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#e)"/>
+<text x="120" y="60" fill="#e8d7f0" text-anchor="middle">searched: cold</text><text x="380" y="60" fill="#2b0a3d" text-anchor="middle">not seen yet: hot</text>
+<text x="370" y="148" fill="#2b0a3d" text-anchor="middle">best next view</text>
+<rect x="20" y="252" width="200" height="12" fill="url(#h)"/><text x="20" y="284">0%</text><text x="220" y="284" text-anchor="end">100% chance someone is here</text>
+</g></svg></div>
+<ol class="ladder">
+<li><b>1. Verify first</b>A possible person seen once? Drive 1.5–3.5 m away at a new angle and look again. Report only after 3 sightings from 2 viewpoints.</li>
+<li><b>2. Best next view</b>Score about 160 reachable spots: heat the camera would see there (weighted by detector recall at that distance) plus unexplored space, divided by travel time. Go to the best; do a 360° scan if that pays more.</li>
+<li><b>3. Change floor</b>If the other floor promises more per second, fly through the opening the top LiDAR found, scan while hovering, and land on a safe spot (and back down later to re-check).</li>
+<li><b>4. Stop</b>Under 3% of the heat left, or nothing worth the time: report.</li>
+<li class="m" style="border-style:dashed"><b>Rules that keep it honest</b>Looking again from the same spot counts once (the detector would repeat its mistake). A sighting within 1.5 m of a confirmed survivor is the same person. It never reads the true survivor positions.</li>
+</ol>
+</div>
+<figcaption>"Heat" is the probability that an unseen survivor is still in a cell. A frame that sees nobody multiplies the heat in its view by (1 − detector recall at that distance), so a far glance barely cools an area and the robot moves closer.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="sim">
+<div class="w">
+<h2>How the simulation is used</h2>
+<p class="lead">Gazebo Harmonic runs inside WSL (Linux on Windows) and renders on the laptop's graphics card. It plays three roles.</p>
+<figure class="fig">
+<svg viewBox="0 0 1200 430" role="img" aria-label="Three uses of Gazebo: a data factory that captures 12,000 auto-labelled views from 40 buildings to train PersonNet and TravNet; an exam on held-out buildings and 40 new buildings; and a live closed loop where Gazebo renders sensors, a bridge sends them to the AI brain, and the brain sends back the next pose.">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Literata,Georgia,serif" font-size="14" fill="currentColor" text-anchor="middle">
+<text x="20" y="28" text-anchor="start" font-weight="600" font-size="17">A · Data factory</text>
+<g stroke="currentColor" fill="var(--bg)" stroke-width="1.4">
+<rect x="20" y="44" width="200" height="70" rx="10"/><rect x="270" y="44" width="200" height="70" rx="10"/><rect x="520" y="44" width="200" height="70" rx="10"/><rect x="770" y="44" width="200" height="70" rx="10" fill="var(--pl)" stroke="var(--p)" stroke-width="2"/><rect x="1020" y="44" width="160" height="70" rx="10"/></g>
+<text x="120" y="72" font-weight="600">random building</text><text x="120" y="92" font-size="12" fill="var(--mut)">2 floors, rubble, 2–4 survivors</text>
+<text x="370" y="72" font-weight="600">300 robot poses each</text><text x="370" y="92" font-size="12" fill="var(--mut)">image + top + bottom LiDAR</text>
+<text x="620" y="72" font-weight="600">automatic labels</text><text x="620" y="92" font-size="12" fill="var(--mut)">person boxes, ground classes</text>
+<text x="870" y="72" font-weight="600" fill="var(--p)">train both networks</text><text x="870" y="92" font-size="12" fill="var(--mut)">32 buildings train, 4 tune</text>
+<text x="1100" y="72" font-weight="600">ONNX files</text><text x="1100" y="92" font-size="12" fill="var(--mut)">same files → Jetson</text>
+<g stroke="currentColor" stroke-width="1.5" marker-end="url(#f)"><line x1="220" y1="79" x2="268" y2="79"/><line x1="470" y1="79" x2="518" y2="79"/><line x1="720" y1="79" x2="768" y2="79"/><line x1="970" y1="79" x2="1018" y2="79"/></g>
+<text x="370" y="134" font-size="12" fill="var(--mut)">× 40 buildings = 12,000 views, 3.2 GB</text>
+
+<text x="20" y="178" text-anchor="start" font-weight="600" font-size="17">B · Exam</text>
+<g stroke="currentColor" fill="var(--bg)" stroke-width="1.4"><rect x="20" y="194" width="360" height="62" rx="10"/><rect x="420" y="194" width="360" height="62" rx="10"/></g>
+<text x="200" y="220" font-weight="600">networks: 4 buildings never trained on</text><text x="200" y="240" font-size="12" fill="var(--mut)">1,200 views: accuracy, misses, false alarms</text>
+<text x="600" y="220" font-weight="600">search brain: 40 new buildings</text><text x="600" y="240" font-size="12" fill="var(--mut)">fast replay using the measured error rates</text>
+
+<text x="20" y="300" text-anchor="start" font-weight="600" font-size="17">C · Live rehearsal (closed loop)</text>
+<rect x="20" y="316" width="330" height="96" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+<text x="185" y="344" font-weight="600">Gazebo (Linux, WSL)</text><text x="185" y="364" font-size="12" fill="var(--mut)">renders camera + both LiDARs</text><text x="185" y="382" font-size="12" fill="var(--mut)">on the RX 5500M; moves the robot;</text><text x="185" y="400" font-size="12" fill="var(--mut)">a follow camera films it</text>
+<rect x="455" y="330" width="200" height="68" rx="12" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/><text x="555" y="358" font-weight="600">sensor bridge</text><text x="555" y="378" font-size="12" fill="var(--mut)">TCP port 5599</text>
+<rect x="760" y="316" width="420" height="96" rx="12" fill="var(--cl)" stroke="var(--c)" stroke-width="2"/>
+<text x="970" y="344" font-weight="600" fill="var(--c)">AI brain (Windows)</text><text x="970" y="364" font-size="12">PersonNet + TravNet + locate + search brain</text><text x="970" y="382" font-size="12">→ dashboard window and MP4 video</text><text x="970" y="400" font-size="12" fill="var(--mut)">true positions used only to score at the end</text>
+<g stroke="currentColor" stroke-width="1.5" fill="none"><line x1="352" y1="352" x2="452" y2="352" marker-end="url(#f)"/><line x1="452" y1="378" x2="352" y2="378" marker-end="url(#f)"/><line x1="657" y1="352" x2="757" y2="352" marker-end="url(#f)"/><line x1="757" y1="378" x2="657" y2="378" marker-end="url(#f)"/></g>
+<text x="402" y="344" font-size="12">image + scans</text><text x="402" y="396" font-size="12">next pose</text><text x="707" y="344" font-size="12">image + scans</text><text x="707" y="396" font-size="12">next pose</text>
+</g></svg>
+<figcaption>A and B happen offline; C is the end-to-end test. In C the robot is moved step by step along the planned path (animated, not physics-driven) with simulated odometry drift; the AI only ever uses its own position estimate (odometry corrected by LiDAR scan matching). The building plan is used only to render the sensors and to score the mission.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="results">
+<div class="w">
+<h2>Results: the AI search finds almost everyone</h2>
+<div class="bars" id="bars"></div>
+<div class="stats">
+<div class="stat"><div class="n">0.87</div><div class="d">PersonNet v4 accuracy (AP), up from 0.20</div></div>
+<div class="stat"><div class="n">9–23 cm</div><div class="d">robot's own position error, live (odometry alone: 5–7 m)</div></div>
+<div class="stat"><div class="n">3%</div><div class="d">hazards TravNet misses within 2 m (height rule: 51%)</div></div>
+<div class="stat"><div class="n">9 of 9</div><div class="d">survivors in 4 live Gazebo missions, 0 false reports, no plan given</div></div>
+</div>
+<p class="lead" style="font-size:15px">Search results: 40 buildings never used in training, 15-minute budget, no building plan, using the networks' measured error rates. "Poor visibility" cuts detector recall to 40%. Unsafe moves: AI search 5 (normal) and 3 (poor visibility) over 40 buildings, baselines 0; live, 8 over 4 missions, counted where the robot really drove.</p>
+</div>
+</section>
+
+<section class="band blue" id="next">
+<div class="w">
+<h2>Steps to improve now</h2>
+<p class="lead">Done now: the robot no longer gets any help from the simulation. It finds the building, the opening and its own position from its sensors (live: 9 of 9 survivors, 0 false reports). Next, in order: each step is a weakness we measured, the fix, and roughly how long it takes on the RX 5500M laptop.</p>
+<div class="steps" style="color:var(--ink)">
+<div class="step"><div><h3>Teach TravNet the outdoors and entrances</h3>
+<p><span class="tag c">blocks the full mission</span>It calls the street a drop because every training view was inside a building, so missions must start inside the door.</p>
+<p class="m">Capture about 10 buildings with poses on the street and in doorways, add them to training, retrain TravNet. About 3–4 h.</p></div></div>
+<div class="step"><div><h3>See survivors further away</h3>
+<p><span class="tag c">recall 32% at 4–6 m</span>The 320 × 320 input makes a far person a few pixels tall.</p>
+<p class="m">Run the detector on two overlapping halves of the image at full resolution, or move to a 416–512 input; retrain and check Jetson speed. About half a day.</p></div></div>
+<div class="step"><div><h3>Close the 19–41 cm LiDAR gap</h3>
+<p><span class="tag">hardware finding</span>Neither Airy measures debris at the height that stops the robot; TravNet has to infer it.</p>
+<p class="m">Tilt the lower Airy 10–15° nose-up in the robot model, recapture, retrain, compare missed hazards (now 3% within 2 m). Feeds straight into the mechanical design.</p></div></div>
+<div class="step"><div><h3>Remove the last unsafe moves</h3>
+<p><span class="tag">8 in 4 live missions</span>Most come from TravNet calling a hazard cell free, a few from position error near walls.</p>
+<p class="m">Use TravNet's confidence: treat low-confidence cells as hazards for planning, and slow down near them. Re-run the live set. About 2 h.</p></div></div>
+<div class="step"><div><h3>Stop the beam false alarm at the source</h3>
+<p><span class="tag">filtered, not fixed</span>PersonNet sometimes scores a wooden beam 0.6–0.9; the confidence rule stops the report, but it rests on few examples.</p>
+<p class="m">Add beams, pipes and window frames as hard negatives to PersonNet's training and retrain on Colab. About half a day.</p></div></div>
+<div class="step"><div><h3>More live missions and a new demo video</h3>
+<p><span class="tag">4 buildings done</span>Six new buildings would make the live result stronger.</p>
+<p class="m">One command runs them overnight (run_live_eval.ps1); then record the presentation video with the new automatic opening and landing.</p></div></div>
+<div class="step"><div><h3>Train faster in the cloud</h3>
+<p><span class="tag">CPU only today</span>The laptop trains on its processor only.</p>
+<p class="m">Upload the 3.2 GB dataset to Colab or Kaggle (free GPU) once; the training scripts run unchanged and a GPU cuts each run from hours to minutes.</p></div></div>
+<div class="step"><div><h3>Make the simulated robot real</h3>
+<p><span class="tag">motion is animated</span>Decisions, sensing and position are now realistic; the movement is not.</p>
+<p class="m">Import the CAD parts with joints and masses, drive with Gazebo's wheel controller and real odometry/IMU, add the crouch and wheelie joints and physical flight.</p></div></div>
+<div class="step"><div><h3>Prepare the Jetson</h3>
+<p><span class="tag">deployment</span>The ONNX files are ready; the board still has to accept them.</p>
+<p class="m">Build TensorRT engines (FP16 / INT8) and time them; on a Jetson Nano, re-export at a lower ONNX version if its older TensorRT refuses the files. Then ROS 2, so the same code reads the real Airy and camera.</p></div></div>
+</div>
+</div>
+</section>
+
+<footer class="band"><div class="w">All numbers come from this project's runs: training reports in outputs/person_v4 and outputs/trav_v1, benchmarks in outputs/search (bench_report_fix*.md), live mission gz_mission_s137_ai_search.</div></footer>
+
+<script>
+{
+const data=[["Normal visibility",[["AI search",97,1],["Frontier + 360° scan",90],["Frontier",84]]],["Poor visibility (recall × 0.4)",[["AI search",97,1],["Frontier + 360° scan",74],["Frontier",63]]]];
+document.getElementById('bars').innerHTML=data.map(([t,rows])=>`<div><h3>${t}: survivors found</h3>${rows.map(([n,v,ai])=>`<div class="row"><span>${n}</span><div class="trk"><div class="bar${ai?' ai':''}" style="width:${v}%"></div></div><span class="v">${v}%</span></div>`).join('')}</div>`).join('');
+}
+</script>
+</body>
+</html>
