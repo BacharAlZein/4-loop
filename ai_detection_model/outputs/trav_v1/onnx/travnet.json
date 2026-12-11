@@ -1,0 +1,5 @@
+{
+  "input": "bev [1,12,80,80] float32 (sim_gz/ai/trav_data.py: bev_features), robot at the grid centre, row = +x forward, column = +y left, 0.1 m cells",
+  "output": "logits [1,4,80,80]: free, crouch, blocked, drop",
+  "tensorrt": "trtexec --onnx=travnet.onnx --fp16 --saveEngine=travnet_fp16.engine"
+}

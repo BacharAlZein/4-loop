@@ -1,0 +1,75 @@
+{
+  "split": "test",
+  "boxes": 723,
+  "median_err_m": 0.3300752468154651,
+  "p90_err_m": 0.8123720170027355,
+  "within_0.5m": 0.6887966804979253,
+  "within_1.0m": 0.9280774550484094,
+  "method_share": {
+    "lidar": 0.8520055325034578,
+    "ground_ray": 0.1313969571230982,
+    "none": 0.016597510373443983
+  },
+  "breakdown": {
+    "buried": {
+      "median_err_m": 0.2344999324948608,
+      "within_1.0m": 0.9821428571428571,
+      "n": 168
+    },
+    "distance 2-4 m": {
+      "median_err_m": 0.3272970678270319,
+      "within_1.0m": 0.9791666666666666,
+      "n": 288
+    },
+    "distance 4-6 m": {
+      "median_err_m": 0.3044652806838597,
+      "within_1.0m": 0.9605911330049262,
+      "n": 203
+    },
+    "distance <2 m": {
+      "median_err_m": 0.3072725172082769,
+      "within_1.0m": 1.0,
+      "n": 133
+    },
+    "distance >=6 m": {
+      "median_err_m": 0.6080828561191105,
+      "within_1.0m": 0.6161616161616161,
+      "n": 99
+    },
+    "method ground_ray": {
+      "median_err_m": 0.4884131940625874,
+      "within_1.0m": 0.7578947368421053,
+      "n": 95
+    },
+    "method lidar": {
+      "median_err_m": 0.310773354558717,
+      "within_1.0m": 0.9724025974025974,
+      "n": 616
+    },
+    "method none": {
+      "median_err_m": Infinity,
+      "within_1.0m": 0.0,
+      "n": 12
+    },
+    "not buried": {
+      "median_err_m": 0.3771073353016038,
+      "within_1.0m": 0.9318600368324125,
+      "n": 543
+    },
+    "posture: lying face down": {
+      "median_err_m": 0.286668787180711,
+      "within_1.0m": 0.8833333333333333,
+      "n": 60
+    },
+    "posture: lying on back": {
+      "median_err_m": 0.30249280638115766,
+      "within_1.0m": 0.9648562300319489,
+      "n": 313
+    },
+    "posture: lying on side": {
+      "median_err_m": 0.3732609016060847,
+      "within_1.0m": 0.9349112426035503,
+      "n": 338
+    }
+  }
+}

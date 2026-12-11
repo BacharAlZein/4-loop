@@ -1,0 +1,85 @@
+{
+  "split": "train",
+  "boxes": 514,
+  "median_err_m": 0.2826979057098511,
+  "p90_err_m": 1.365272038812508,
+  "within_0.5m": 0.7023346303501945,
+  "within_1.0m": 0.8813229571984436,
+  "method_share": {
+    "lidar": 0.877431906614786,
+    "ground_ray": 0.10894941634241245,
+    "none": 0.013618677042801557
+  },
+  "breakdown": {
+    "buried": {
+      "median_err_m": 0.2895223323944401,
+      "within_1.0m": 0.9103139013452914,
+      "n": 223
+    },
+    "distance 2-4 m": {
+      "median_err_m": 0.2576441495710943,
+      "within_1.0m": 0.8947368421052632,
+      "n": 228
+    },
+    "distance 4-6 m": {
+      "median_err_m": 0.2811703843229989,
+      "within_1.0m": 0.8629032258064516,
+      "n": 124
+    },
+    "distance <2 m": {
+      "median_err_m": 0.315198045689421,
+      "within_1.0m": 0.9791666666666666,
+      "n": 96
+    },
+    "distance >=6 m": {
+      "median_err_m": 0.44253605286121356,
+      "within_1.0m": 0.7272727272727273,
+      "n": 66
+    },
+    "method ground_ray": {
+      "median_err_m": 0.7776232148268115,
+      "within_1.0m": 0.6607142857142857,
+      "n": 56
+    },
+    "method lidar": {
+      "median_err_m": 0.25519933845713566,
+      "within_1.0m": 0.9223946784922394,
+      "n": 451
+    },
+    "method none": {
+      "median_err_m": Infinity,
+      "within_1.0m": 0.0,
+      "n": 7
+    },
+    "not buried": {
+      "median_err_m": 0.26196103705621776,
+      "within_1.0m": 0.8802816901408451,
+      "n": 284
+    },
+    "posture: lying face down": {
+      "median_err_m": 0.31522184743526394,
+      "within_1.0m": 0.8899082568807339,
+      "n": 109
+    },
+    "posture: lying on back": {
+      "median_err_m": 0.4221035871059956,
+      "within_1.0m": 0.8,
+      "n": 15
+    },
+    "posture: lying on side": {
+      "median_err_m": 0.3525547018423913,
+      "within_1.0m": 0.8663793103448276,
+      "n": 232
+    },
+    "posture: slumped": {
+      "median_err_m": 0.18371918865918324,
+      "within_1.0m": 0.9318181818181818,
+      "n": 88
+    },
+    "posture: standing": {
+      "median_err_m": 0.1771801563986797,
+      "within_1.0m": 0.9682539682539683,
+      "n": 63
+    }
+  }
+}
