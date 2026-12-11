@@ -80,4 +80,70 @@ git pull --rebase origin main
 
 ---
 
+## 3. Feature: Operations Team Ground Station
+
+Approved extra feature. A **Ground Operations Team**, with each operator on their own laptop, monitors and controls the mission remotely in real time. Anything here that is not already in `PROJECT_KNOWLEDGE.md` (hardware, network, protocol choices) is an assumption: mark it **[A]** and never invent specs.
+
+### 3.1 Multi-operator monitoring
+
+- Each operator opens a dashboard on their own laptop and connects to the same live mission over the network.
+- Operators see the bot's position, heading, path history and status in real time.
+- All views stay in sync, and each operator can focus on a different part of the data.
+
+### 3.2 Thermal (heat) view
+
+- Live thermal feed or heat overlay from the bot's sensor.
+- Hot spots (possible survivors) are highlighted automatically, and operators can mark or confirm them.
+
+### 3.3 LiDAR map streaming
+
+- The bot streams LiDAR data to the operators, who see the map build up as it explores.
+- The map is stored for post-mission review and reuse.
+
+### 3.4 Victim reporting with accurate locations
+
+- Each report contains an ID, a timestamp, **coordinates on the map we generated** (not only GPS), a confidence level, and a thermal snapshot or image.
+- Operators confirm or reject each report.
+- Confirmed victims appear on a shared list and on the map for the rescue teams.
+
+### 3.5 Drone feedback to operators
+
+These items are proposals. Each one that depends on hardware we don't have is marked **[A]**.
+
+- Battery level and estimated remaining mission time
+- Connection and signal strength, with an alert if the link drops
+- Sensor health (LiDAR, thermal camera, IMU)
+- Mission progress: percentage of area explored and areas not yet covered
+- Obstacle and hazard warnings (blocked paths, unstable zones, temperature or gas alerts if a sensor is available)
+- Live camera feed, if the hardware supports it
+- Alerts when the bot is stuck, has lost localization, or needs help
+- A mission log with every event and timestamp, for replay and review
+
+### 3.6 Operator control of the bot
+
+- Operators can send high-level commands:
+  - pause and resume the mission
+  - return to base
+  - go to a waypoint picked on the map
+  - re-scan or investigate a specific hot spot or area
+  - set priority or no-go zones on the map
+  - emergency stop
+- **Manual override:** an operator can take direct control (teleoperation) when needed, and hand back to autonomous mode afterward.
+- **Single controller rule:** only one operator holds control at a time. Other operators stay view-only until control is handed over, which prevents conflicting commands.
+- **Roles:** a lead operator can grant or take control. Other operators are observers or analysts.
+- **Safety:**
+  - The bot's onboard obstacle avoidance always overrides operator commands.
+  - If the link to the operators drops, the bot switches to autonomous mode or returns to base.
+  - The emergency stop is always available to every operator.
+  - Every command is logged with the operator's name and a timestamp.
+
+### 3.7 Deliverables
+
+- Operator dashboard (web or desktop) showing the map, heat view, bot position, victim list and control panel
+- A communication layer between the bot and the laptops (for example, Wi-Fi with a message protocol), covering both telemetry from the bot and commands to it
+- Data storage for maps, victim reports, command history and logs
+- Documentation and a demo scenario with at least two operators connected, including a control handover
+
+---
+
 <!-- More instructions will be added below. -->

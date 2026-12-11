@@ -1,7 +1,7 @@
 {
   "project": "Multi-Modal Morphobot",
   "deadline": "2026-12-15T23:59:00+02:00",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "updated_by": "Bashar",
   "team": ["Ahmad", "Ali", "Bashar", "Mohammad"],
   "sections": [
@@ -37,7 +37,15 @@
         { "id": "sim-14", "title": "v3.1: victim evidence bar (camera, thermal, CO2, mic)", "status": "done", "owner": "Bashar", "note": "thermal / CO2 / mic = proposed hardware" },
         { "id": "sim-15", "title": "v3.1: final report in INSARAG marking style", "status": "done", "owner": "Bashar", "note": "" },
         { "id": "sim-16", "title": "v3.1: Run 100 trials batch mode (success rate, Wilson 95 % bound)", "status": "done", "owner": "Bashar", "note": "Most important for the defence. 100/100, Wilson 95 % lower bound 96.3 % (seeds 5-104)" },
-        { "id": "sim-17", "title": "New simulation", "status": "todo", "owner": "Bashar", "note": "", "due": "2026-12-11" }
+        { "id": "sim-17", "title": "New simulation", "status": "todo", "owner": "Bashar", "note": "", "due": "2026-12-11" },
+        { "id": "sim-18", "title": "Ground station: multi-operator live dashboard (bot position, heading, path, status)", "status": "todo", "owner": "", "note": "Ground Station 3.1" },
+        { "id": "sim-19", "title": "Ground station: thermal heat overlay, auto hot-spot highlight, operator mark/confirm", "status": "todo", "owner": "", "note": "Ground Station 3.2" },
+        { "id": "sim-20", "title": "Ground station: stream LiDAR map to operators and store it for review", "status": "todo", "owner": "", "note": "Ground Station 3.3" },
+        { "id": "sim-21", "title": "Ground station: victim reports (ID, time, coords on our map, confidence, thermal snapshot), confirm/reject, shared list", "status": "todo", "owner": "", "note": "Ground Station 3.4" },
+        { "id": "sim-22", "title": "Ground station: drone feedback panel (battery, link, sensor health, progress, hazards, alerts, mission log)", "status": "todo", "owner": "", "note": "Ground Station 3.5, items needing new hardware are [A]" },
+        { "id": "sim-23", "title": "Ground station: operator commands (pause/resume, return to base, waypoint, re-scan, no-go zones, e-stop, teleop)", "status": "todo", "owner": "", "note": "Ground Station 3.6" },
+        { "id": "sim-24", "title": "Ground station: single-controller rule, roles, handover, link-loss failsafe, command log", "status": "todo", "owner": "", "note": "Ground Station 3.6 safety" },
+        { "id": "sim-25", "title": "Ground station: demo scenario with two operators and a control handover", "status": "todo", "owner": "", "note": "Ground Station 3.7" }
       ]
     },
     {
@@ -48,7 +56,8 @@
         { "id": "elec-2", "title": "Confirm flight controller: SpeedyBee H7 or F7", "status": "todo", "owner": "", "note": "" },
         { "id": "elec-3", "title": "Confirm AI hardware: Jetson Nano or Pi 5 + Hailo-8", "status": "todo", "owner": "", "note": "" },
         { "id": "elec-4", "title": "Fix the budget: add Pi 5 and camera, 4 N20 motors not 2", "status": "todo", "owner": "", "note": "" },
-        { "id": "elec-5", "title": "New board", "status": "todo", "owner": "Ahmad", "note": "", "due": "2026-12-11" }
+        { "id": "elec-5", "title": "New board", "status": "todo", "owner": "Ahmad", "note": "", "due": "2026-12-11" },
+        { "id": "elec-6", "title": "Ground station: bot-to-laptops comms layer (telemetry up, commands down, e.g. Wi-Fi + message protocol)", "status": "todo", "owner": "", "note": "Ground Station 3.7, link type [A]" }
       ]
     },
     {
