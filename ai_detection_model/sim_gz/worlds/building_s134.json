@@ -1,0 +1,117 @@
+{
+ "seed": 134,
+ "floor_height": 3.0,
+ "interior": [
+  0.0,
+  16.0,
+  -4.0,
+  4.0
+ ],
+ "textures": {
+  "wall": "brick_0",
+  "slab": "concrete_1",
+  "floor": "concrete_3"
+ },
+ "hole": {
+  "x0": 12.766160137306093,
+  "x1": 14.205228945104066,
+  "y0": 1.2049357614241134,
+  "y1": 2.7874968348734126,
+  "z": 3.0
+ },
+ "door": {
+  "x": 0.0,
+  "y0": -2.586629318916695,
+  "y1": -1.386629318916695,
+  "h": 2.2
+ },
+ "window": {
+  "x": 0.0,
+  "y0": 0.26091163907014725,
+  "y1": 2.0364500415181466,
+  "z0": 4.121105445252874,
+  "z1": 5.404382677920461
+ },
+ "partitions": [
+  {
+   "floor": 0,
+   "x": 6.758910326402878,
+   "door_y0": -3.023585771167994,
+   "door_y1": -1.823585771167994
+  },
+  {
+   "floor": 1,
+   "x": 6.745847940961892,
+   "door_y0": 0.16752592228367835,
+   "door_y1": 1.3675259222836784
+  }
+ ],
+ "beam": {
+  "x": 3.600192540753076,
+  "underside": 0.6544128434131722
+ },
+ "pile": {
+  "x": 12.325683227137961,
+  "y": -2.773607315899981
+ },
+ "tilted_slab": {
+  "x": 12.506748929221706,
+  "y": 1.666209475247177
+ },
+ "people": [
+  {
+   "id": "person_0",
+   "model": "Scrubs",
+   "posture": "lying on back",
+   "x": 10.248,
+   "y": -2.145,
+   "z": 0.0,
+   "height_above_floor": 0.32,
+   "floor": 0,
+   "yaw": 0.472,
+   "buried": false
+  },
+  {
+   "id": "person_1",
+   "model": "Rescue Randy",
+   "posture": "lying on side",
+   "x": 4.202,
+   "y": -0.578,
+   "z": 0.0,
+   "height_above_floor": 0.36,
+   "floor": 0,
+   "yaw": -0.027,
+   "buried": false
+  },
+  {
+   "id": "person_2",
+   "model": "Rescue Randy",
+   "posture": "lying face down",
+   "x": 4.204,
+   "y": -1.544,
+   "z": 0.0,
+   "height_above_floor": 1.36,
+   "floor": 0,
+   "yaw": 2.116,
+   "buried": false
+  },
+  {
+   "id": "person_3",
+   "model": "FemaleVisitor",
+   "posture": "lying on back",
+   "x": 10.484,
+   "y": -1.412,
+   "z": 0.0,
+   "height_above_floor": 0.55,
+   "floor": 0,
+   "yaw": 0.783,
+   "buried": true
+  }
+ ],
+ "robot_spawn": [
+  -2.5,
+  -1.986629318916695,
+  0.32,
+  0.0
+ ]
+}

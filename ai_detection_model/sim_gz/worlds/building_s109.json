@@ -1,0 +1,117 @@
+{
+ "seed": 109,
+ "floor_height": 3.0,
+ "interior": [
+  0.0,
+  16.0,
+  -4.0,
+  4.0
+ ],
+ "textures": {
+  "wall": "brick_0",
+  "slab": "concrete_2",
+  "floor": "concrete_3"
+ },
+ "hole": {
+  "x0": 12.423590287940725,
+  "x1": 13.690425488466145,
+  "y0": 0.9197539722248557,
+  "y1": 2.4553406800115494,
+  "z": 3.0
+ },
+ "door": {
+  "x": 0.0,
+  "y0": -0.3595308021032996,
+  "y1": 0.8404691978967004,
+  "h": 2.2
+ },
+ "window": {
+  "x": 0.0,
+  "y0": -0.4911426436099897,
+  "y1": 0.6548167982413688,
+  "z0": 4.108983641889028,
+  "z1": 5.095625853670985
+ },
+ "partitions": [
+  {
+   "floor": 0,
+   "x": 7.82185320811707,
+   "door_y0": 0.08516255271117112,
+   "door_y1": 1.2851625527111712
+  },
+  {
+   "floor": 1,
+   "x": 5.411937965418156,
+   "door_y0": 0.6554379538263421,
+   "door_y1": 1.8554379538263421
+  }
+ ],
+ "beam": {
+  "x": 4.473194029278095,
+  "underside": 0.7128722471910648
+ },
+ "pile": {
+  "x": 12.441387637251093,
+  "y": -1.7141552208985802
+ },
+ "tilted_slab": {
+  "x": 14.114331878020806,
+  "y": 0.9247414523565727
+ },
+ "people": [
+  {
+   "id": "person_0",
+   "model": "FemaleVisitor",
+   "posture": "lying on side",
+   "x": 6.443,
+   "y": 0.719,
+   "z": 0.0,
+   "height_above_floor": 0.48,
+   "floor": 0,
+   "yaw": -3.14,
+   "buried": false
+  },
+  {
+   "id": "person_1",
+   "model": "Nurse",
+   "posture": "slumped",
+   "x": 14.358,
+   "y": 0.846,
+   "z": 0.0,
+   "height_above_floor": 1.7,
+   "floor": 0,
+   "yaw": 2.034,
+   "buried": false
+  },
+  {
+   "id": "person_2",
+   "model": "Survivor Female",
+   "posture": "lying face down",
+   "x": 11.33,
+   "y": -1.536,
+   "z": 0.0,
+   "height_above_floor": 0.85,
+   "floor": 0,
+   "yaw": 1.303,
+   "buried": false
+  },
+  {
+   "id": "person_3",
+   "model": "Rescue Randy",
+   "posture": "lying on side",
+   "x": 4.582,
+   "y": -0.87,
+   "z": 3.2,
+   "height_above_floor": 0.36,
+   "floor": 1,
+   "yaw": -2.201,
+   "buried": true
+  }
+ ],
+ "robot_spawn": [
+  -2.5,
+  0.2404691978967004,
+  0.32,
+  0.0
+ ]
+}

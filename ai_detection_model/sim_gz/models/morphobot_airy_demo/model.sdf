@@ -1,0 +1,229 @@
+<?xml version="1.0"?>
+<!--
+  Morphobot (ground configuration) with two Airy-like 3-D LiDARs and a front camera.
+
+  Frames: model origin = base_link = centre of the chassis box; x forward, y left, z up.
+  Spawn the model with z = 0.30 so the 0.20 m wheels touch the ground.
+
+  Airy (RoboSense): 360 x 90 deg hemispherical field of view, 10 Hz, about 60 m range, +-1 cm.
+  The real sensor has 96 channels and 0.4 deg horizontal steps (96 x 900). The development
+  setting below is 32 x 450 so the sim runs on integrated graphics; raise H_SAMPLES / V_SAMPLES
+  with tools/make_world.py (dash-dash full-res) on a stronger GPU.
+
+  Sensors and their Gazebo topics:
+    lidar_top        gpu_lidar  dome UP   (ceiling, holes, windows, walls)   /lidar_top/points
+    lidar_bottom     gpu_lidar  dome DOWN (floor, rubble, gaps, drops)       /lidar_bottom/points
+    camera           RGB 640x360, 96 deg horizontal, pitched 6.8 deg down    /camera
+    camera_boxes     2-D bounding boxes of labelled objects (training labels) /camera_boxes
+    imu              100 Hz                                                   /imu
+  Drive: 4-wheel skid steer on /cmd_vel; odometry on /odom; ground-truth pose on /ground_truth.
+-->
+<sdf version="1.9">
+  <model name="morphobot_airy_demo">
+    <link name="base_link">
+      <inertial>
+        <mass>3.0</mass>
+        <inertia><ixx>0.028</ixx><iyy>0.0456</iyy><izz>0.0625</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+      </inertial>
+      <collision name="chassis_collision">
+        <geometry><box><size>0.40 0.30 0.15</size></box></geometry>
+      </collision>
+      <visual name="chassis">
+        <geometry><box><size>0.40 0.30 0.15</size></box></geometry>
+        <material><ambient>0.15 0.17 0.18 1</ambient><diffuse>0.22 0.25 0.27 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+      </visual>
+      <!-- arms (visual only in ground mode): 0.235 m CF-PLA arms reaching the wheel hubs -->
+      <visual name="arm_fl"><pose>0.18 0.20 -0.05 0 0 0.6</pose><geometry><box><size>0.20 0.04 0.03</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <visual name="arm_fr"><pose>0.18 -0.20 -0.05 0 0 -0.6</pose><geometry><box><size>0.20 0.04 0.03</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <visual name="arm_rl"><pose>-0.18 0.20 -0.05 0 0 -0.6</pose><geometry><box><size>0.20 0.04 0.03</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+      <visual name="arm_rr"><pose>-0.18 -0.20 -0.05 0 0 0.6</pose><geometry><box><size>0.20 0.04 0.03</size></box></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material></visual>
+
+      <sensor name="imu" type="imu">
+        <topic>imu</topic>
+        <update_rate>100</update_rate>
+        <always_on>1</always_on>
+        <gz_frame_id>base_link</gz_frame_id>
+      </sensor>
+    </link>
+
+    <!-- ===================================================================== LiDAR TOP (dome up) -->
+    <link name="lidar_top">
+      <pose>0 0 0.1065 0 0 0</pose>
+      <inertial><mass>0.24</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <visual name="body">
+        <geometry><cylinder><radius>0.030</radius><length>0.063</length></cylinder></geometry>
+        <material><ambient>0.05 0.05 0.06 1</ambient><diffuse>0.08 0.08 0.1 1</diffuse></material>
+      </visual>
+      <sensor name="lidar_top" type="gpu_lidar">
+        <topic>lidar_top</topic>
+        <gz_frame_id>lidar_top</gz_frame_id>
+        <update_rate>10</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <lidar>
+          <scan>
+            <horizontal><samples>450</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+            <vertical><samples>32</samples><resolution>1</resolution><min_angle>0.0</min_angle><max_angle>1.5708</max_angle></vertical>
+          </scan>
+          <range><min>0.10</min><max>30.0</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name="lidar_top_joint" type="fixed"><parent>base_link</parent><child>lidar_top</child></joint>
+
+    <!-- ================================================================== LiDAR BOTTOM (dome down) -->
+    <link name="lidar_bottom">
+      <!-- rolled 180 deg: the sensor's upper hemisphere now points at the floor -->
+      <pose>0 0 -0.1065 3.14159 0 0</pose>
+      <inertial><mass>0.24</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <visual name="body">
+        <geometry><cylinder><radius>0.030</radius><length>0.063</length></cylinder></geometry>
+        <material><ambient>0.05 0.05 0.06 1</ambient><diffuse>0.08 0.08 0.1 1</diffuse></material>
+      </visual>
+      <sensor name="lidar_bottom" type="gpu_lidar">
+        <topic>lidar_bottom</topic>
+        <gz_frame_id>lidar_bottom</gz_frame_id>
+        <update_rate>10</update_rate>
+        <always_on>1</always_on>
+        <visualize>false</visualize>
+        <lidar>
+          <scan>
+            <horizontal><samples>450</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+            <vertical><samples>32</samples><resolution>1</resolution><min_angle>0.0</min_angle><max_angle>1.5708</max_angle></vertical>
+          </scan>
+          <range><min>0.10</min><max>30.0</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.01</stddev></noise>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name="lidar_bottom_joint" type="fixed"><parent>base_link</parent><child>lidar_bottom</child></joint>
+
+    <!-- ============================================================================ front camera -->
+    <link name="camera">
+      <!-- FYP mount: 0.196 m forward of the chassis centre, pitched 6.8 deg down -->
+      <pose>0.21 0 0.02 0 0.1187 0</pose>
+      <inertial><mass>0.03</mass><inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <visual name="body">
+        <geometry><box><size>0.02 0.04 0.03</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material>
+      </visual>
+      <sensor name="camera" type="camera">
+        <topic>camera</topic>
+        <gz_frame_id>camera</gz_frame_id>
+        <update_rate>10</update_rate>
+        <always_on>1</always_on>
+        <camera>
+          <horizontal_fov>1.68</horizontal_fov>
+          <image><width>640</width><height>360</height><format>R8G8B8</format></image>
+          <clip><near>0.05</near><far>40</far></clip>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.007</stddev></noise>
+        </camera>
+      </sensor>
+      <!-- simulation-only label source: 2-D boxes of every object carrying a Label plugin
+           (label 1 = person). Same pose and field of view as the RGB camera. -->
+      <sensor name="camera_boxes" type="boundingbox_camera">
+        <topic>camera_boxes</topic>
+        <gz_frame_id>camera</gz_frame_id>
+        <update_rate>10</update_rate>
+        <always_on>1</always_on>
+        <camera>
+          <box_type>2d</box_type>
+          <horizontal_fov>1.68</horizontal_fov>
+          <image><width>640</width><height>360</height></image>
+          <clip><near>0.05</near><far>40</far></clip>
+        </camera>
+      </sensor>
+    </link>
+    <joint name="camera_joint" type="fixed"><parent>base_link</parent><child>camera</child></joint>
+
+    <!-- ================================================================================= wheels -->
+    <!-- 0.20 m radius wheels on the four arm tips; axles 0.10 m below the chassis centre -->
+    <link name="wheel_fl">
+      <pose>0.28 0.27 -0.10 -1.5708 0 0</pose>
+      <inertial><mass>0.2</mass><inertia><ixx>0.00204</ixx><iyy>0.00204</iyy><izz>0.004</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>0.6</mu2></ode></friction></surface></collision>
+      <visual name="v"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse></material></visual>
+    </link>
+    <link name="wheel_fr">
+      <pose>0.28 -0.27 -0.10 -1.5708 0 0</pose>
+      <inertial><mass>0.2</mass><inertia><ixx>0.00204</ixx><iyy>0.00204</iyy><izz>0.004</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>0.6</mu2></ode></friction></surface></collision>
+      <visual name="v"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse></material></visual>
+    </link>
+    <link name="wheel_rl">
+      <pose>-0.28 0.27 -0.10 -1.5708 0 0</pose>
+      <inertial><mass>0.2</mass><inertia><ixx>0.00204</ixx><iyy>0.00204</iyy><izz>0.004</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>0.6</mu2></ode></friction></surface></collision>
+      <visual name="v"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse></material></visual>
+    </link>
+    <link name="wheel_rr">
+      <pose>-0.28 -0.27 -0.10 -1.5708 0 0</pose>
+      <inertial><mass>0.2</mass><inertia><ixx>0.00204</ixx><iyy>0.00204</iyy><izz>0.004</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <collision name="c"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <surface><friction><ode><mu>1.0</mu><mu2>0.6</mu2></ode></friction></surface></collision>
+      <visual name="v"><geometry><cylinder><radius>0.20</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.03 0.03 0.03 1</ambient><diffuse>0.06 0.06 0.06 1</diffuse></material></visual>
+    </link>
+    <joint name="wheel_fl_joint" type="revolute"><parent>base_link</parent><child>wheel_fl</child>
+      <axis><xyz expressed_in="__model__">0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+    <joint name="wheel_fr_joint" type="revolute"><parent>base_link</parent><child>wheel_fr</child>
+      <axis><xyz expressed_in="__model__">0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+    <joint name="wheel_rl_joint" type="revolute"><parent>base_link</parent><child>wheel_rl</child>
+      <axis><xyz expressed_in="__model__">0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+    <joint name="wheel_rr_joint" type="revolute"><parent>base_link</parent><child>wheel_rr</child>
+      <axis><xyz expressed_in="__model__">0 1 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis></joint>
+
+    <!-- ================================================================================ plugins -->
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>wheel_fl_joint</left_joint>
+      <left_joint>wheel_rl_joint</left_joint>
+      <right_joint>wheel_fr_joint</right_joint>
+      <right_joint>wheel_rr_joint</right_joint>
+      <wheel_separation>0.54</wheel_separation>
+      <wheel_radius>0.20</wheel_radius>
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>20</odom_publish_frequency>
+      <max_linear_velocity>0.6</max_linear_velocity>
+      <max_angular_velocity>1.2</max_angular_velocity>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>ground_truth</odom_topic>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <dimensions>3</dimensions>
+      <odom_publish_frequency>20</odom_publish_frequency>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+  
+    <!-- ======================================================== presentation-only follow camera -->
+    <link name="chase_cam">
+      <pose>-1.40 0 0.85 0 0.50 0</pose>
+      <inertial><mass>0.001</mass><inertia><ixx>1e-7</ixx><iyy>1e-7</iyy><izz>1e-7</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia></inertial>
+      <sensor name="chase" type="camera">
+        <topic>chase_camera</topic>
+        <update_rate>15</update_rate>
+        <always_on>1</always_on>
+        <camera>
+          <horizontal_fov>1.50</horizontal_fov>
+          <image><width>640</width><height>360</height><format>R8G8B8</format></image>
+          <clip><near>0.10</near><far>40</far></clip>
+        </camera>
+      </sensor>
+    </link>
+    <joint name="chase_joint" type="fixed"><parent>base_link</parent><child>chase_cam</child></joint>
+  </model>
+</sdf>

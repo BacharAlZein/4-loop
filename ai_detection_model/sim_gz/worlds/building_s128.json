@@ -1,0 +1,117 @@
+{
+ "seed": 128,
+ "floor_height": 3.0,
+ "interior": [
+  0.0,
+  16.0,
+  -4.0,
+  4.0
+ ],
+ "textures": {
+  "wall": "concrete_0",
+  "slab": "concrete_2",
+  "floor": "tiles_0"
+ },
+ "hole": {
+  "x0": 11.936632049302641,
+  "x1": 13.148457716001264,
+  "y0": -2.414373570796156,
+  "y1": -0.9040935037330396,
+  "z": 3.0
+ },
+ "door": {
+  "x": 0.0,
+  "y0": 1.0702755062632225,
+  "y1": 2.2702755062632227,
+  "h": 2.2
+ },
+ "window": {
+  "x": 0.0,
+  "y0": -0.14598442541175904,
+  "y1": 1.5904876017103864,
+  "z0": 4.008035793656427,
+  "z1": 5.393691725037834
+ },
+ "partitions": [
+  {
+   "floor": 0,
+   "x": 6.89006749615897,
+   "door_y0": -0.7656488461997902,
+   "door_y1": 0.4343511538002097
+  },
+  {
+   "floor": 1,
+   "x": 6.480323522997231,
+   "door_y0": -0.4492023501600263,
+   "door_y1": 0.7507976498399737
+  }
+ ],
+ "beam": {
+  "x": 3.033358530670645,
+  "underside": 0.5492935633986117
+ },
+ "pile": {
+  "x": 9.331281538141123,
+  "y": 1.4789896831044282
+ },
+ "tilted_slab": {
+  "x": 10.524057237357464,
+  "y": 1.772374368020392
+ },
+ "people": [
+  {
+   "id": "person_0",
+   "model": "Nurse",
+   "posture": "lying on side",
+   "x": 8.51,
+   "y": 0.426,
+   "z": 3.2,
+   "height_above_floor": 0.43,
+   "floor": 1,
+   "yaw": 2.88,
+   "buried": false
+  },
+  {
+   "id": "person_1",
+   "model": "Rescue Randy",
+   "posture": "lying on back",
+   "x": 8.54,
+   "y": 3.366,
+   "z": 0.0,
+   "height_above_floor": 1.36,
+   "floor": 0,
+   "yaw": -0.203,
+   "buried": false
+  },
+  {
+   "id": "person_2",
+   "model": "Nurse",
+   "posture": "standing",
+   "x": 2.816,
+   "y": 2.528,
+   "z": 0.0,
+   "height_above_floor": 1.61,
+   "floor": 0,
+   "yaw": 0.836,
+   "buried": true
+  },
+  {
+   "id": "person_3",
+   "model": "Survivor Female",
+   "posture": "lying on side",
+   "x": 13.008,
+   "y": 1.322,
+   "z": 0.0,
+   "height_above_floor": 0.43,
+   "floor": 0,
+   "yaw": -1.52,
+   "buried": false
+  }
+ ],
+ "robot_spawn": [
+  -2.5,
+  1.6702755062632226,
+  0.32,
+  0.0
+ ]
+}

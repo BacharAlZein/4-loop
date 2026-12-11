@@ -1,0 +1,117 @@
+{
+ "seed": 125,
+ "floor_height": 3.0,
+ "interior": [
+  0.0,
+  16.0,
+  -4.0,
+  4.0
+ ],
+ "textures": {
+  "wall": "concrete_0",
+  "slab": "concrete_1",
+  "floor": "concrete_3"
+ },
+ "hole": {
+  "x0": 11.277549415209632,
+  "x1": 12.808471239238175,
+  "y0": 0.4053893104144267,
+  "y1": 1.8071550165624326,
+  "z": 3.0
+ },
+ "door": {
+  "x": 0.0,
+  "y0": -1.6319846437233827,
+  "y1": -0.43198464372338263,
+  "h": 2.2
+ },
+ "window": {
+  "x": 0.0,
+  "y0": -0.6658436011899186,
+  "y1": 0.5649221267697829,
+  "z0": 3.857423439333982,
+  "z1": 5.002604273172063
+ },
+ "partitions": [
+  {
+   "floor": 0,
+   "x": 8.313199137328102,
+   "door_y0": -1.8443762484076598,
+   "door_y1": -0.6443762484076597
+  },
+  {
+   "floor": 1,
+   "x": 6.818229853345441,
+   "door_y0": -0.40642131001377046,
+   "door_y1": 0.7935786899862295
+  }
+ ],
+ "beam": {
+  "x": 3.072878670465472,
+  "underside": 0.71876330503235
+ },
+ "pile": {
+  "x": 11.143075942424659,
+  "y": -1.6777968394518419
+ },
+ "tilted_slab": {
+  "x": 12.534177473405872,
+  "y": -1.6311656150802774
+ },
+ "people": [
+  {
+   "id": "person_0",
+   "model": "Scrubs",
+   "posture": "lying face down",
+   "x": 1.483,
+   "y": 2.51,
+   "z": 3.2,
+   "height_above_floor": 0.32,
+   "floor": 1,
+   "yaw": -1.962,
+   "buried": false
+  },
+  {
+   "id": "person_1",
+   "model": "Nurse",
+   "posture": "slumped",
+   "x": 6.592,
+   "y": 0.713,
+   "z": 0.0,
+   "height_above_floor": 1.7,
+   "floor": 0,
+   "yaw": -0.614,
+   "buried": false
+  },
+  {
+   "id": "person_2",
+   "model": "FemaleVisitor",
+   "posture": "lying on back",
+   "x": 2.363,
+   "y": 1.533,
+   "z": 3.2,
+   "height_above_floor": 0.55,
+   "floor": 1,
+   "yaw": -0.122,
+   "buried": true
+  },
+  {
+   "id": "person_3",
+   "model": "FemaleVisitor",
+   "posture": "lying on side",
+   "x": 4.495,
+   "y": 0.939,
+   "z": 3.2,
+   "height_above_floor": 0.48,
+   "floor": 1,
+   "yaw": 2.271,
+   "buried": false
+  }
+ ],
+ "robot_spawn": [
+  -2.5,
+  -1.0319846437233826,
+  0.32,
+  0.0
+ ]
+}

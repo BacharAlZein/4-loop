@@ -1,0 +1,1 @@
+{"world_seed": 3, "floor": 1, "aim": "person", "pose": [8.957, -1.26, 3.5, -0.564], "boxes": [{"label": 1, "xyxy": [156.0, 104.0, 439.0, 199.0]}], "nearest_person": {"id": "person_2", "dist": 1.96}}

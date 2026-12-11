@@ -1,0 +1,117 @@
+{
+ "seed": 103,
+ "floor_height": 3.0,
+ "interior": [
+  0.0,
+  16.0,
+  -4.0,
+  4.0
+ ],
+ "textures": {
+  "wall": "plaster_2",
+  "slab": "concrete_0",
+  "floor": "concrete_3"
+ },
+ "hole": {
+  "x0": 12.16786724310449,
+  "x1": 13.456861673358146,
+  "y0": -2.707659095768378,
+  "y1": -1.474765512196075,
+  "z": 3.0
+ },
+ "door": {
+  "x": 0.0,
+  "y0": -1.9740857704805208,
+  "y1": -0.774085770480521,
+  "h": 2.2
+ },
+ "window": {
+  "x": 0.0,
+  "y0": -2.5584895715507647,
+  "y1": -1.369142798186864,
+  "z0": 3.8733726940925934,
+  "z1": 5.035085186698915
+ },
+ "partitions": [
+  {
+   "floor": 0,
+   "x": 7.023608350398691,
+   "door_y0": 0.7058402840212953,
+   "door_y1": 1.9058402840212953
+  },
+  {
+   "floor": 1,
+   "x": 7.168986596303451,
+   "door_y0": -1.0757895434735745,
+   "door_y1": 0.1242104565264256
+  }
+ ],
+ "beam": {
+  "x": 3.9653370726341612,
+  "underside": 0.6260271790153877
+ },
+ "pile": {
+  "x": 13.128363849630887,
+  "y": 2.6321549265713693
+ },
+ "tilted_slab": {
+  "x": 11.486879408145338,
+  "y": -0.5324169844398954
+ },
+ "people": [
+  {
+   "id": "person_0",
+   "model": "Scrubs",
+   "posture": "lying on back",
+   "x": 7.695,
+   "y": 1.327,
+   "z": 3.2,
+   "height_above_floor": 0.32,
+   "floor": 1,
+   "yaw": -1.993,
+   "buried": true
+  },
+  {
+   "id": "person_1",
+   "model": "FemaleVisitor",
+   "posture": "lying face down",
+   "x": 2.712,
+   "y": -0.904,
+   "z": 3.2,
+   "height_above_floor": 0.55,
+   "floor": 1,
+   "yaw": -2.546,
+   "buried": false
+  },
+  {
+   "id": "person_2",
+   "model": "Nurse",
+   "posture": "standing",
+   "x": 4.469,
+   "y": 0.056,
+   "z": 0.0,
+   "height_above_floor": 1.61,
+   "floor": 0,
+   "yaw": -0.568,
+   "buried": true
+  },
+  {
+   "id": "person_3",
+   "model": "Rescue Randy",
+   "posture": "lying on side",
+   "x": 6.602,
+   "y": 2.705,
+   "z": 0.0,
+   "height_above_floor": 0.36,
+   "floor": 0,
+   "yaw": 2.373,
+   "buried": true
+  }
+ ],
+ "robot_spawn": [
+  -2.5,
+  -1.374085770480521,
+  0.32,
+  0.0
+ ]
+}

@@ -1,0 +1,464 @@
+"""Closed-loop AI search mission in Gazebo with the real networks (the end-to-end test of the new design).
+
+The same search brain as the benchmark (policies.py), but every observation is rendered by Gazebo and goes
+through the deployed models, exactly as on the robot:
+
+    both Airy clouds -> TravNet (ONNX)          -> the robot's traversability map
+    camera frame     -> PersonNet v4 (ONNX)     -> survivor boxes >= gate
+    box + clouds     -> fusion.SurvivorLocator  -> survivor position in the world
+    detections       -> multi-view confirmation -> "survivor confirmed" reports
+
+In WSL:      bash sim_gz/run_mission_sim.sh 137
+On Windows:  python sim_gz/ai/gz_mission.py --seed 137 [--policy ai_search|frontier_scan|frontier]
+Writes outputs/search/gz_mission_s<seed>_<policy>.{json,png}. The building's ground truth is used only to
+score the mission at the end, and for where the operator puts the robot down (inside the entrance). The building
+outline and the opening between the floors come from the upper Airy (ceiling.py); landing spots from a scan
+taken while hovering in the opening.
+
+Presentation mode (live dashboard window + MP4 + smooth motion + 3-D follow view):
+    WSL:      bash sim_gz/run_mission_sim.sh 137 --demo
+    Windows:  python sim_gz/ai/gz_mission.py --seed 137 --demo
+    -> also outputs/search/gz_mission_s137_ai_search.mp4 and ..._dashboard.png (final frame)
+Smooth motion only animates the planned path between sensing points (playback --speed x real speed); the
+sensing, the decisions and the score are the same as without it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import socket
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parents[1]))
+from bench_search import POLICIES, plot  # noqa: E402
+from ceiling import ceiling_obs_from_cloud  # noqa: E402
+from common import BASE_Z, LIDAR_Z, OUT, SLAB, base_to_world, clean_cloud, load_truth, project  # noqa: E402
+from fusion import SurvivorLocator  # noqa: E402
+from localize import ScanMatcher  # noqa: E402
+from geometry import BLOCKED, CROUCH, DROP  # noqa: E402
+from search_env import BUDGET, RES, V_DRIVE, SearchEnv  # noqa: E402
+from trav_data import CELL_X, CELL_Y, bev_features, evidence  # noqa: E402
+
+ANIM_DT = 0.05            # s between animation poses (wall clock)
+
+
+class GzClient:
+    def __init__(self, host="localhost", port=5599, timeout=120.0):
+        self.sock = socket.create_connection((host, port), timeout=timeout)
+        self.f = self.sock.makefile("rwb")
+
+    def _read(self, n):
+        buf = self.f.read(n)
+        if buf is None or len(buf) != n:
+            raise ConnectionError("bridge closed the connection")
+        return buf
+
+    def ping(self):
+        self.f.write(b'{"cmd": "ping"}\n')
+        self.f.flush()
+        return json.loads(self.f.readline())
+
+    def observe(self, pose):
+        self.f.write((json.dumps({"cmd": "observe", "pose": [float(v) for v in pose]}) + "\n").encode())
+        self.f.flush()
+        head = json.loads(self.f.readline())
+        if not head.get("ok"):
+            return None
+        w, h, nt, nb = head["w"], head["h"], head["n_top"], head["n_bottom"]
+        rgb = np.frombuffer(self._read(w * h * 3), np.uint8).reshape(h, w, 3)
+        top = np.frombuffer(self._read(nt * 12), np.float32).reshape(nt, 3)
+        bot = np.frombuffer(self._read(nb * 12), np.float32).reshape(nb, 3)
+        # same cleaning as the training data (common.load_lidar): no robot body, no invalid returns
+        return {"rgb": rgb, "top": clean_cloud(top), "bottom": clean_cloud(bot), "pose": head["pose"]}
+
+    def move(self, poses, dt=ANIM_DT, every=2):
+        """Animate the robot through poses [[x, y, z, yaw], ...]; returns the 3-D follow-camera frames."""
+        msg = {"cmd": "move", "poses": [[float(v) for v in p] for p in poses], "dt": dt, "every": every}
+        self.f.write((json.dumps(msg) + "\n").encode())
+        self.f.flush()
+        head = json.loads(self.f.readline())
+        n, w, h = head.get("n", 0), head.get("w", 0), head.get("h", 0)
+        return [np.frombuffer(self._read(w * h * 3), np.uint8).reshape(h, w, 3) for _ in range(n)]
+
+
+def _wrap(a):
+    return (a + math.pi) % (2 * math.pi) - math.pi
+
+
+class GzSearchEnv(SearchEnv):
+    """SearchEnv whose sensing is real: Gazebo renders, the deployed networks perceive."""
+
+    def __init__(self, seed, client, detector, trav_session, gate, log, ui=None, smooth=False, speed=4.0,
+                 fly_anim=False, start="door", odom_drift=0.03, slam=True):
+        # Odometry drift (the robot's real motion vs. what it commanded): scale error `odom_drift` of the
+        # distance, heading drift 1.5 deg/m (+ noise), 15 cm per flight. The brain never sees the true pose:
+        # it uses odometry, corrected by LiDAR scan matching (localize.py) unless slam is False.
+        self.odom_drift, self.slam = odom_drift, slam
+        self._drng = np.random.default_rng(seed)
+        self._true = None                          # true (x, y) and heading error: only to move Gazebo + score
+        self._hdg = 0.0
+        self._est_prev = None
+        self.pose_err = []
+        self.pose_trace = []                       # (mission time, floor, position error m): scoring only
+        self.matcher = None
+        self.unsafe_true = 0
+        self.n_match = [0, 0]                      # scans matched / tried
+        self.client, self.det, self.trav, self.gate, self.log = client, detector, trav_session, gate, log
+        self.locator = SurvivorLocator()
+        self.n_obs, self.t_infer = 0, 0.0
+        self.ui, self.smooth, self.speed, self.fly_anim = ui, smooth, speed, fly_anim
+        self.loglines = []
+        self.last_rgb, self.last_dets, self.last_trav, self.last_pts = None, [], None, None
+        self._cmd, self._anim_from, self._spinning = None, 0, False
+        self._hc = [[], []]                       # measured ceiling heights per floor
+        # TravNet was trained only on views inside buildings; on the street outside it calls the ground a drop.
+        # Start just inside the doorway (where the search begins anyway) unless start == "spawn".
+        self._start_at = None
+        if start == "door":
+            d = load_truth(seed)["door"]
+            self._start_at = (d["x"] + 0.7, 0.5 * (d["y0"] + d["y1"]))
+        super().__init__(seed, sensor_noise=False)
+        # keep extra distance from hazards for the position uncertainty (scan matching: ~0.17 m in Gazebo)
+        self.margin = 0.15 if odom_drift > 0 else 0.0
+
+    @property
+    def allowed(self):
+        """Where TravNet's map is used: under a ceiling the upper Airy has seen (+ 0.3 m: doorways, wall line).
+        The street is outside TravNet's training data, so its map there is not trusted."""
+        return self.search_area()
+
+    def score(self):
+        s = super().score()
+        s["unsafe_steps_map_frame"] = s["unsafe_steps"]     # along its own (estimated) path
+        s["unsafe_steps"] = self.unsafe_true                 # where it really drove (truth, scoring only)
+        s["scans_matched"] = self.n_match
+        s["pose_trace"] = self.pose_trace
+        return s
+
+    def _observe(self, yaw):
+        z = self.floor * SLAB + BASE_Z + 0.01
+        if self.matcher is None:
+            self.matcher = ScanMatcher(self.x0, self.y0, self.nx * RES, self.ny * RES)
+        if self._true is None:                     # where the operator put it down = the map's origin
+            self._true = np.array([self.x, self.y])
+            self._est_prev = (self.x, self.y, self.floor)
+        # --- the robot's real motion: the commanded move, executed with its current heading error + drift
+        ex, ey = self.x - self._est_prev[0], self.y - self._est_prev[1]
+        d = math.hypot(ex, ey)
+        flew = self.floor != self._est_prev[2]
+        prev_true = self._true.copy()
+        if d > 1e-6 or flew:
+            dr = self.odom_drift
+            self._hdg += dr * math.radians(50.0) * d + self._drng.normal(0, dr * math.radians(30.0) * math.sqrt(d))
+            c, s = math.cos(self._hdg), math.sin(self._hdg)
+            k = 1.0 + dr + self._drng.normal(0, dr / 3)
+            self._true += k * np.array([c * ex - s * ey, s * ex + c * ey])
+            if flew:
+                self._true += self._drng.normal(0, 5 * dr, 2)          # 15 cm per flight at 3 %
+        if not flew:                               # safety is judged where the robot REALLY drove
+            n = max(2, int(np.hypot(*(self._true - prev_true)) / 0.05))
+            for q in np.linspace(prev_true, self._true, n)[1:]:
+                ci, cj = self.cell_of(*q)
+                if self.in_grid(ci, cj) and self.T[self.floor][ci, cj] in (BLOCKED, DROP):
+                    self.unsafe_true += 1
+                    break
+        true_pose = [float(self._true[0]), float(self._true[1]), z, yaw + self._hdg]
+        if self.smooth:
+            self._animate(z, yaw, (true_pose[0] - self.x, true_pose[1] - self.y, self._hdg))
+        obs = self.client.observe(true_pose)
+        self._cmd = tuple(true_pose)
+        self._anim_from = len(self.trail)
+        self.n_obs += 1
+        if obs is None:
+            self.log("observe failed at", round(self.x, 2), round(self.y, 2))
+            return None
+        # --- where the robot thinks it is: odometry, corrected by scan matching against its own wall map
+        est = (self.x, self.y, yaw)
+        if self.slam and (d > 0.02 or flew or self.matcher.maps[self.floor].n_scans == 0):
+            cloud = np.concatenate([obs["top"], obs["bottom"]])
+            est, info = self.matcher.match(self.floor, cloud, est)
+            self.n_match[0] += bool(info.get("used"))
+            self.n_match[1] += 1
+            self.matcher.add(self.floor, cloud, est)
+        self._hdg -= est[2] - yaw                  # the heading error the correction removed
+        self.x, self.y = est[0], est[1]
+        self._est_prev = (self.x, self.y, self.floor)
+        obs["true_pose"] = obs["pose"]             # kept only for scoring
+        obs["pose"] = [self.x, self.y, z, est[2]]  # everything downstream uses the robot's own estimate
+        self.pose_err.append(math.hypot(self._true[0] - self.x, self._true[1] - self.y))
+        self.pose_trace.append((round(self.t, 1), self.floor, round(self.pose_err[-1], 3)))
+        return obs
+
+    # ------------------------------------------------------------------------------ smooth motion (viewing)
+    def _animate(self, z, yaw, off=(0.0, 0.0, 0.0)):
+        """Step the robot along the trail it drove since the last sensing point (and through the slab hole when
+        it flew), so the Gazebo view shows continuous motion. Purely visual: nothing is sensed on the way."""
+        if self._cmd is None:
+            return
+        x0, y0, z0, yaw0 = self._cmd
+        floor_of = lambda zz: int(round((zz - BASE_Z) / SLAB))  # noqa: E731
+        wps, prev_f = [], floor_of(z0)
+        for f, x, y, _ in self.trail[self._anim_from:]:
+            zf = f * SLAB + BASE_Z + 0.01
+            if f != prev_f and not self.fly_anim:      # world with gravity: jump straight to the landing spot
+                wps.append((x, y, zf, "JUMP"))
+            elif f != prev_f:
+                lx, ly = wps[-1][:2] if wps else (x0, y0)
+                hx, hy = self.hole_xy
+                z_hi = SLAB + BASE_Z + 0.45
+                if f > prev_f:      # up: under the hole, rise through it, hover over to the landing spot
+                    wps += [(hx, hy, prev_f * SLAB + BASE_Z + 0.3, "FLY"), (hx, hy, z_hi, "FLY"), (x, y, z_hi, "FLY")]
+                else:               # down: over the hole, descend through it, to the landing spot
+                    wps += [(lx, ly, z_hi, "FLY"), (hx, hy, z_hi, "FLY"), (hx, hy, BASE_Z + 0.3, "FLY")]
+                wps.append((x, y, zf, "FLY"))
+            else:
+                k = self.known[f][self.cell_of(x, y)] if self.in_grid(*self.cell_of(x, y)) else -1
+                wps.append((x, y, zf, "CROUCH" if k == CROUCH else "DRIVE"))
+            prev_f = f
+        if self._flying:            # into the opening: over / under it first, then straight up or down
+            wps.append((self.x, self.y, wps[-1][2] if wps else z0, "FLY"))
+        wps.append((self.x, self.y, z, "FLY" if self._flying else "DRIVE"))
+        # the trail is in the robot's own (estimated) frame; Gazebo shows where it really goes
+        wps = [(x + off[0], y + off[1], zz, m) for x, y, zz, m in wps]
+        yaw = yaw + off[2]
+
+        step = V_DRIVE * self.speed * ANIM_DT
+        poses, (cx, cy, cz, cyaw) = [], (x0, y0, z0, yaw0)
+
+        def turn(to, label):
+            nonlocal cyaw
+            d = _wrap(to - cyaw)
+            n = int(math.ceil(abs(d) / 0.2))
+            for k in range(1, n + 1):
+                poses.append((cx, cy, cz, cyaw + d * k / n, label))
+            cyaw = _wrap(to)
+
+        for x, y, zz, mode in wps:
+            d, dz = math.hypot(x - cx, y - cy), zz - cz
+            if d < 1e-3 and abs(dz) < 1e-3:
+                continue
+            if d > 0.03 and mode in ("DRIVE", "CROUCH") and abs(_wrap(math.atan2(y - cy, x - cx) - cyaw)) > 0.05:
+                turn(math.atan2(y - cy, x - cx), "TURN")
+            s = step * (0.5 if mode == "CROUCH" else 1.0)
+            n = 1 if mode == "JUMP" else max(1, int(math.ceil(max(d, abs(dz)) / s)))
+            for k in range(1, n + 1):
+                poses.append((cx + (x - cx) * k / n, cy + (y - cy) * k / n, cz + dz * k / n, cyaw, mode))
+            cx, cy, cz = x, y, zz
+        turn(yaw, "360 SCAN" if self._spinning else "TURN")
+        # one bridge call per run of the same mode, so the dashboard can label the frames
+        k = 0
+        while k < len(poses):
+            m = poses[k][4]
+            run = []
+            while k < len(poses) and poses[k][4] == m and len(run) < 20:   # short calls: no socket timeout,
+                run.append(poses[k][:4])                                     # and the dashboard stays live
+                k += 1
+            frames = self.client.move(run)
+            if self.ui is not None:
+                for fr in frames:
+                    self.ui.update(self, chase=fr, mode=m, log=self.loglines)
+
+    def sense(self, spin: bool):
+        if self._start_at is not None:              # first call, from SearchEnv.__init__
+            self.x, self.y = self._start_at
+            self.trail[-1] = (0, self.x, self.y, 0.0)
+            self._start_at = None
+            self.driven[:] = False                  # it never stood on the street spawn
+            self.mark_driven()
+        yaws = [self.yaw + k * math.pi / 4 for k in range(8)] if spin else [self.yaw]
+        for k, yw in enumerate(yaws):
+            self._spinning = spin and k > 0
+            obs = self._observe(yw)
+            if obs is None:
+                continue
+            if k == 0:
+                self._map_update(obs)            # 360 deg LiDAR: one scan per stop is enough
+            self._camera(obs, yw)
+        self._spinning = False
+
+    def camera_frame(self, yaw):
+        obs = self._observe(yaw)
+        if obs is not None:
+            self._camera(obs, yaw)
+
+    def _map_update(self, obs):
+        t0 = time.perf_counter()
+        # upper Airy -> ceiling map -> building outline and openings (before TravNet: it limits where the map
+        # is trusted)
+        f = self.floor
+        top_w = base_to_world(obs["top"], obs["pose"])
+        sensor = base_to_world(np.array([[0.0, 0.0, LIDAR_Z]]), obs["pose"])[0]
+        _, _, hc = ceiling_obs_from_cloud(top_w, sensor, f * SLAB)        # this scan's ceiling height
+        if hc is not None:
+            self._hc[f].append(hc)
+            self.cmap.height[f] = float(np.median(self._hc[f]))           # running estimate, robust to one bad scan
+        xy, kind, _ = ceiling_obs_from_cloud(top_w, sensor, f * SLAB, self.cmap.height[f])
+        self.cmap.add(f, xy, kind)
+        self.update_structure()
+        X = bev_features(np.concatenate([obs["top"], obs["bottom"]]), obs["bottom"])
+        logits = self.trav.run(None, {"bev": X[None]})[0][0]
+        pred = logits.argmax(0).astype(np.int8)
+        ev = evidence(X)
+        x, y, _, yaw = obs["pose"]
+        c, s = math.cos(yaw), math.sin(yaw)
+        wx = x + c * CELL_X - s * CELL_Y
+        wy = y + s * CELL_X + c * CELL_Y
+        i = ((wx - self.x0) / RES).astype(int)
+        j = ((wy - self.y0) / RES).astype(int)
+        ok = ev & self.in_grid(i, j)
+        if self.allowed is not None:
+            ok &= self.allowed[np.clip(i, 0, self.nx - 1), np.clip(j, 0, self.ny - 1)]
+        self.known[self.floor][i[ok], j[ok]] = pred[ok]
+        self.trust_driven()
+        self.update_structure()          # an opening seen from above shows up as an enclosed drop patch
+        self.t_infer += time.perf_counter() - t0
+        if self.ui is not None:
+            pts = np.concatenate([obs["top"], obs["bottom"]])
+            self.last_trav = (pred, ev)
+            self.last_pts = pts[:: max(1, len(pts) // 5000)]
+
+    def _camera(self, obs, yaw):
+        t0 = time.perf_counter()
+        yaw = obs["pose"][3]                       # the robot's own heading estimate
+        self.frames.append((self.floor, self.x, self.y, yaw))
+        boxes, scores = self.det.detect(obs["rgb"])
+        keep = scores >= self.gate
+        dets = []
+        pts = uvd = None
+        for b, sc, k in zip(boxes, scores, keep):
+            d = {"box": [float(v) for v in b], "score": float(sc), "kept": bool(k), "dist": None}
+            dets.append(d)
+            if not k:
+                continue
+            if pts is None:
+                pts = np.concatenate([obs["top"], obs["bottom"]])
+                uvd = project(pts)
+            loc = self.locator.locate(b, pts, uvd)
+            if loc is None:
+                continue
+            d["dist"] = loc.range_m
+            w = base_to_world(loc.base, obs["pose"])[0]
+            self.detect(w[0], w[1], True, score=float(sc))
+            self.log(f"  t={self.t:5.0f}s detection p={sc:.2f} at ({w[0]:.1f}, {w[1]:.1f}) floor {self.floor} [{loc.method}]")
+        self.t_infer += time.perf_counter() - t0
+        for ev in self.events[len(getattr(self, "_logged", [])):]:
+            if ev[0] == "confirmed":
+                self.log(f"  t={ev[1]:5.0f}s SURVIVOR CONFIRMED at ({ev[2].pos[0]:.1f}, {ev[2].pos[1]:.1f}) floor {ev[2].floor}")
+        self._logged = list(self.events)
+        if self.ui is not None:
+            self.last_rgb, self.last_dets = obs["rgb"], dets
+            self.ui.update(self, mode="360 SCAN" if self._spinning else "LOOK", log=self.loglines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--policy", default="ai_search", choices=list(POLICIES))
+    ap.add_argument("--host", default="localhost")
+    ap.add_argument("--port", type=int, default=5599)
+    ap.add_argument("--person-onnx", default=str(OUT / "person_v4" / "onnx"))
+    ap.add_argument("--trav-onnx", default=str(OUT / "trav_v1" / "onnx" / "travnet.onnx"))
+    ap.add_argument("--max-decisions", type=int, default=300)
+    ap.add_argument("--demo", action="store_true", help="= --smooth --window --video (presentation mode)")
+    ap.add_argument("--smooth", action="store_true", help="animate the motion between sensing points in Gazebo")
+    ap.add_argument("--window", action="store_true", help="live dashboard window")
+    ap.add_argument("--video", nargs="?", const="auto", default=None, help="record the dashboard to MP4")
+    ap.add_argument("--speed", type=float, default=4.0, help="animation playback, x the robot's real speed")
+    ap.add_argument("--odom-drift", type=float, default=0.03,
+                    help="odometry error: share of distance (heading drift scales with it); 0 = perfect odometry")
+    ap.add_argument("--tag", default="", help="suffix for the output files")
+    ap.add_argument("--no-slam", action="store_true", help="odometry only, no LiDAR scan matching (to compare)")
+    ap.add_argument("--start", default="door", choices=["door", "spawn"],
+                    help="door: just inside the entrance (default); spawn: on the street outside (TravNet not trained there)")
+    a = ap.parse_args()
+    if a.demo:
+        a.smooth, a.window = True, True
+        a.video = a.video or "auto"
+
+    import onnxruntime as ort
+
+    from morphobot.perception.person_net import OnnxPersonDetector
+
+    det = OnnxPersonDetector(a.person_onnx)
+    gate = float(det.meta.get("gate", 0.8))
+    trav = ort.InferenceSession(a.trav_onnx, providers=["CPUExecutionProvider"])
+    out = OUT / "search"
+    out.mkdir(parents=True, exist_ok=True)
+    lines = []
+
+    def log(*m):
+        s = " ".join(str(x) for x in m)
+        print(s, flush=True)
+        lines.append(s)
+
+    client = GzClient(a.host, a.port)
+    info = client.ping()
+    log(f"bridge: {info} | detector {det.name} gate {gate:.2f} | policy {a.policy} | building s{a.seed}")
+    if a.smooth and not info.get("chase"):
+        log("note: not the demo world (no follow camera, gravity on): flights are shown as a jump")
+    t_wall = time.time()
+    env = GzSearchEnv(a.seed, client, det, trav, gate, log, smooth=a.smooth, speed=a.speed,
+                      fly_anim=bool(info.get("chase")), start=a.start, odom_drift=a.odom_drift, slam=not a.no_slam)
+    env.loglines = lines
+    pol = POLICIES[a.policy]()
+    ui = None
+    if a.window or a.video:
+        from dashboard import MissionDashboard
+
+        video = out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}.mp4" if a.video == "auto" else a.video
+        split = "test building, never seen in training" if 136 <= a.seed <= 139 else \
+            "validation building" if 132 <= a.seed <= 135 else "training building" if 100 <= a.seed <= 131 else "new building"
+        ui = MissionDashboard(env, f"Gazebo Harmonic  |  building s{a.seed} ({split})  |  "
+                              f"PersonNet v4 + TravNet + {a.policy} policy", a.policy, show=a.window, video=video)
+        ui.policy = pol
+        env.ui = ui
+        if video:
+            log(f"recording the dashboard to {video}")
+    n, still, last_xy = 0, 0, (env.x, env.y, env.floor)
+    while env.t < BUDGET and n < a.max_decisions:
+        t0 = env.t
+        if not pol.act(env):
+            log(f"policy finished the search at t={env.t:.0f}s")
+            break
+        log(f"t={t0:4.0f}s {getattr(pol, 'last', '')}")
+        n += 1
+        moved = env.floor != last_xy[2] or math.hypot(env.x - last_xy[0], env.y - last_xy[1]) > 0.05
+        still = 0 if moved else still + 1
+        last_xy = (env.x, env.y, env.floor)
+        if still >= 15:
+            log(f"robot has not moved for 15 decisions at ({env.x:.1f}, {env.y:.1f}): no traversable way out, mission ended")
+            break
+        if n % 10 == 0:
+            log(f"decision {n}: t={env.t:.0f}s floor {env.floor} at ({env.x:.1f}, {env.y:.1f}), "
+                f"{sum(t.confirmed for t in env.tracks)} confirmed, {env.n_obs} observations")
+    s = env.score()
+    pe = np.array(env.pose_err or [0.0])
+    s.update({"odom_drift": a.odom_drift, "slam": not a.no_slam, "pose_err_mean_m": float(pe.mean()),
+              "pose_err_p95_m": float(np.percentile(pe, 95)), "pose_err_max_m": float(pe.max())})
+    s.update({"policy": a.policy, "decisions": n, "observations": env.n_obs, "wall_time_s": time.time() - t_wall,
+              "inference_s_per_obs": env.t_infer / max(env.n_obs, 1), "log": lines})
+    log(f"RESULT s{a.seed} {a.policy}: found {s['found']}/{s['survivors']}, false confirmations {s['false_confirmations']}, "
+        f"unsafe steps {s['unsafe_steps']}, mission {s['time']:.0f}s, {s['distance']:.0f} m, "
+        f"{env.n_obs} observations in {s['wall_time_s'] / 60:.1f} min wall time")
+    log(f"position estimate ({'odometry + scan matching' if env.slam else 'odometry only'}, drift {a.odom_drift:.0%}): "
+        f"{env.n_match[0]}/{env.n_match[1]} scans matched, error mean {s['pose_err_mean_m'] * 100:.0f} cm, p95 {s['pose_err_p95_m'] * 100:.0f} cm, max {s['pose_err_max_m'] * 100:.0f} cm")
+    tag = f"_gz_{a.policy}"
+    (out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}.json").write_text(json.dumps(s, indent=1, default=float))
+    plot([s], [a.policy], {a.policy: env}, tag)
+    if ui is not None:
+        ui.final(env, s)
+        ui.snapshot(out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}_dashboard.png")
+        ui.close()
+    print("->", out)
+
+
+if __name__ == "__main__":
+    main()

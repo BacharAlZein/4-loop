@@ -1,0 +1,117 @@
+{
+ "seed": 119,
+ "floor_height": 3.0,
+ "interior": [
+  0.0,
+  16.0,
+  -4.0,
+  4.0
+ ],
+ "textures": {
+  "wall": "plaster_1",
+  "slab": "concrete_1",
+  "floor": "concrete_2"
+ },
+ "hole": {
+  "x0": 10.728788085953882,
+  "x1": 12.040172067095062,
+  "y0": -2.9030258072783854,
+  "y1": -1.3267548162774268,
+  "z": 3.0
+ },
+ "door": {
+  "x": 0.0,
+  "y0": 0.42864519714797356,
+  "y1": 1.6286451971479736,
+  "h": 2.2
+ },
+ "window": {
+  "x": 0.0,
+  "y0": 1.0777796189930957,
+  "y1": 2.7027785223621796,
+  "z0": 4.063427675782383,
+  "z1": 4.993981130977952
+ },
+ "partitions": [
+  {
+   "floor": 0,
+   "x": 6.521326719421947,
+   "door_y0": -0.8152191693250564,
+   "door_y1": 0.3847808306749435
+  },
+  {
+   "floor": 1,
+   "x": 7.425937643377994,
+   "door_y0": -0.486421026990114,
+   "door_y1": 0.7135789730098859
+  }
+ ],
+ "beam": {
+  "x": 3.8151977750093966,
+  "underside": 0.7339081898389506
+ },
+ "pile": {
+  "x": 11.677852099487897,
+  "y": -2.387153034752571
+ },
+ "tilted_slab": {
+  "x": 10.500716837640132,
+  "y": 2.243201085347228
+ },
+ "people": [
+  {
+   "id": "person_0",
+   "model": "Survivor Female",
+   "posture": "lying on side",
+   "x": 11.801,
+   "y": -1.436,
+   "z": 0.0,
+   "height_above_floor": 0.43,
+   "floor": 0,
+   "yaw": -1.779,
+   "buried": true
+  },
+  {
+   "id": "person_1",
+   "model": "Survivor Female",
+   "posture": "slumped",
+   "x": 4.575,
+   "y": 1.498,
+   "z": 0.0,
+   "height_above_floor": 1.96,
+   "floor": 0,
+   "yaw": 0.115,
+   "buried": true
+  },
+  {
+   "id": "person_2",
+   "model": "Survivor Female",
+   "posture": "standing",
+   "x": 1.868,
+   "y": 1.646,
+   "z": 0.0,
+   "height_above_floor": 1.77,
+   "floor": 0,
+   "yaw": 2.113,
+   "buried": false
+  },
+  {
+   "id": "person_3",
+   "model": "Rescue Randy",
+   "posture": "lying on side",
+   "x": 8.966,
+   "y": 0.583,
+   "z": 3.2,
+   "height_above_floor": 0.36,
+   "floor": 1,
+   "yaw": -2.457,
+   "buried": false
+  }
+ ],
+ "robot_spawn": [
+  -2.5,
+  1.0286451971479735,
+  0.32,
+  0.0
+ ]
+}
