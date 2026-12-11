@@ -1,0 +1,2354 @@
+{
+ "seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319,
+  320,
+  321,
+  322,
+  323,
+  324,
+  325,
+  326,
+  327,
+  328,
+  329,
+  330,
+  331,
+  332,
+  333,
+  334,
+  335,
+  336,
+  337,
+  338,
+  339
+ ],
+ "budget_s": 900.0,
+ "recall_scale": 0.4,
+ "sensor_model": {
+  "recall": {
+   "<2": 0.9774436090225563,
+   "2-4": 0.8090277777777778,
+   "4-6": 0.31527093596059114,
+   ">=6": 0.09090909090909091
+  },
+  "buried_factor": 0.996002132196162,
+  "fpr": 0.00398406374501992,
+  "source": "C:\\Users\\Ali\\Desktop\\ZERO\\Study\\Academic Studies\\BAU\\Fall 2026-2027\\fyp2\\ai_detection_model\\outputs\\person_v4\\metrics\\test_report.json",
+  "trav_confusion": [
+   [
+    0.9700498553456232,
+    0.0033827560801758614,
+    0.019698052706504356,
+    0.006869335867696651
+   ],
+   [
+    0.03701348835096962,
+    0.8917752849811527,
+    0.07121122666787774,
+    0.0
+   ],
+   [
+    0.04695779366315144,
+    0.028197324651426145,
+    0.924698610423007,
+    0.0001462712624153632
+   ],
+   [
+    0.29058031959629943,
+    0.0,
+    0.000336417157275021,
+    0.7090832632464256
+   ]
+  ]
+ },
+ "episodes": [
+  {
+   "seed": 300,
+   "survivors": 4,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    114.56440077659326
+   ],
+   "time": 190.11339064981672,
+   "distance": 62.50393490368959,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96296875,
+   "explored_floor1": 0.9971875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 11
+  },
+  {
+   "seed": 300,
+   "survivors": 4,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    66.0626151078593,
+    105.29053716921726
+   ],
+   "time": 400.0207679095733,
+   "distance": 107.9668858075907,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96390625,
+   "explored_floor1": 0.9971875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 13
+  },
+  {
+   "seed": 300,
+   "survivors": 4,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    111.22911940235512,
+    126.48952704244083
+   ],
+   "time": 900.0,
+   "distance": 225.79350188288902,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96296875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 53
+  },
+  {
+   "seed": 301,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    17.378639400943964,
+    53.28118266476058
+   ],
+   "time": 102.29768695925601,
+   "distance": 40.619074783702516,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97703125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 7
+  },
+  {
+   "seed": 301,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    26.732192791537226,
+    87.92762927416729,
+    255.4857641290057
+   ],
+   "time": 267.8141912537519,
+   "distance": 61.584255145263505,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978984375,
+   "explored_floor1": 0.991484375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 11
+  },
+  {
+   "seed": 301,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    21.096658885604498,
+    87.48828944594713,
+    199.09743442756206
+   ],
+   "time": 900.0,
+   "distance": 218.22285532527445,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97921875,
+   "explored_floor1": 0.992265625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 77
+  },
+  {
+   "seed": 302,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    132.14625824114881
+   ],
+   "time": 182.3018498321706,
+   "distance": 59.47931857663096,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98,
+   "explored_floor1": 0.9853125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 11
+  },
+  {
+   "seed": 302,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    184.47468536589508
+   ],
+   "time": 266.2840828792043,
+   "distance": 64.37221179544447,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98,
+   "explored_floor1": 0.987109375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 10
+  },
+  {
+   "seed": 302,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    222.05996674013346,
+    371.1967812514122
+   ],
+   "time": 900.0,
+   "distance": 231.49487401881188,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.983515625,
+   "explored_floor1": 0.98703125,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 66
+  },
+  {
+   "seed": 303,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    99.31956119920602,
+    165.2649976818361,
+    220.67058927285788
+   ],
+   "time": 226.05967656938392,
+   "distance": 76.88244927151618,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.979765625,
+   "explored_floor1": 0.9871875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 13
+  },
+  {
+   "seed": 303,
+   "survivors": 4,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    16.304319563181366
+   ],
+   "time": 53.21117381267376,
+   "distance": 11.343048168832198,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.865234375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 3
+  },
+  {
+   "seed": 303,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    6.040106000808275,
+    75.9423967329307,
+    313.4104341644664,
+    449.1688215509988
+   ],
+   "time": 900.0,
+   "distance": 222.88185755294828,
+   "unsafe_steps": 1,
+   "explored_floor0": 0.980703125,
+   "explored_floor1": 0.9884375,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 71
+  },
+  {
+   "seed": 304,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    44.65523443835533,
+    171.88494216844742
+   ],
+   "time": 174.50626251200708,
+   "distance": 56.17824093609105,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9784375,
+   "explored_floor1": 0.986953125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 10
+  },
+  {
+   "seed": 304,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    52.3874674853889
+   ],
+   "time": 181.54610740361562,
+   "distance": 39.935600248971646,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9784375,
+   "explored_floor1": 0.622890625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 7
+  },
+  {
+   "seed": 304,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    122.37662176767746,
+    245.54998031166562,
+    249.26064048344537
+   ],
+   "time": 900.0,
+   "distance": 233.84255333535611,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978828125,
+   "explored_floor1": 0.988984375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 69
+  },
+  {
+   "seed": 305,
+   "survivors": 4,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 7.996345301022981,
+   "distance": 3.198538120409193,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.40671875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 1
+  },
+  {
+   "seed": 305,
+   "survivors": 4,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 15.99634530102298,
+   "distance": 3.198538120409193,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.40671875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 1
+  },
+  {
+   "seed": 305,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    23.48162667526157,
+    42.34203431534725,
+    54.63086908017906,
+    73.85549028263787
+   ],
+   "time": 900.0,
+   "distance": 215.14151056055985,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.977890625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 4,
+   "policy": "ai_search",
+   "decisions": 72
+  },
+  {
+   "seed": 306,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    48.496185967853556
+   ],
+   "time": 67.80989446683833,
+   "distance": 26.882536430498064,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.979921875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 6
+  },
+  {
+   "seed": 306,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    62.185525796073684,
+    208.31599112124826
+   ],
+   "time": 223.39441824599447,
+   "distance": 46.97492458592326,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.981328125,
+   "explored_floor1": 0.9865625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 10
+  },
+  {
+   "seed": 306,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    50.714710515902425,
+    231.88655386972573
+   ],
+   "time": 900.0,
+   "distance": 221.72307020888462,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.981484375,
+   "explored_floor1": 0.989921875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 61
+  },
+  {
+   "seed": 307,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    166.49564070451913
+   ],
+   "time": 167.80630087629896,
+   "distance": 53.82252035051965,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98890625,
+   "explored_floor1": 0.99546875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 9
+  },
+  {
+   "seed": 307,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    99.3651753793444,
+    125.73954405010898,
+    245.59488310943664
+   ],
+   "time": 245.59488310943664,
+   "distance": 59.3379532437747,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.989765625,
+   "explored_floor1": 0.99546875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 9
+  },
+  {
+   "seed": 307,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    83.51568044273279,
+    111.27228216053112,
+    275.28016448367543
+   ],
+   "time": 900.0,
+   "distance": 230.04640190476871,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.990390625,
+   "explored_floor1": 0.9953125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 69
+  },
+  {
+   "seed": 308,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    46.71425957062339
+   ],
+   "time": 64.15664772604849,
+   "distance": 25.662659090419425,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.960078125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 4
+  },
+  {
+   "seed": 308,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    81.78532738248887,
+    240.05792833139452
+   ],
+   "time": 266.2576757997004,
+   "distance": 61.10307031988024,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9790625,
+   "explored_floor1": 0.990234375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 11
+  },
+  {
+   "seed": 308,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    88.80004600825038,
+    240.49827828639138
+   ],
+   "time": 900.0,
+   "distance": 223.0510067387357,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9796875,
+   "explored_floor1": 0.990625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 66
+  },
+  {
+   "seed": 309,
+   "survivors": 4,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.154375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 0
+  },
+  {
+   "seed": 309,
+   "survivors": 4,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.154375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 0
+  },
+  {
+   "seed": 309,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    128.59090897990004,
+    129.3909089799,
+    155.12619035413857,
+    259.39624803922743
+   ],
+   "time": 900.0,
+   "distance": 227.31415567054987,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978828125,
+   "explored_floor1": 0.996953125,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 94
+  },
+  {
+   "seed": 310,
+   "survivors": 3,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.134375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 0
+  },
+  {
+   "seed": 310,
+   "survivors": 3,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.134375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 0
+  },
+  {
+   "seed": 310,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    29.669086196970916,
+    115.07162946078762,
+    211.24574559985783
+   ],
+   "time": 900.0,
+   "distance": 244.67284355534753,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97859375,
+   "explored_floor1": 0.997265625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 78
+  },
+  {
+   "seed": 311,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    29.267323624902083,
+    155.0680991668596
+   ],
+   "time": 190.57419582126965,
+   "distance": 62.58825697227061,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97671875,
+   "explored_floor1": 0.990625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 12
+  },
+  {
+   "seed": 311,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    42.292449890749154
+   ],
+   "time": 106.51301263922636,
+   "distance": 22.905205055690566,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.959765625,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 6
+  },
+  {
+   "seed": 311,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    48.738643968461695,
+    232.68256526092694
+   ],
+   "time": 900.0,
+   "distance": 218.79843002753523,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9771875,
+   "explored_floor1": 0.99328125,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 55
+  },
+  {
+   "seed": 312,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    18.078083080870147
+   ],
+   "time": 147.1539848886747,
+   "distance": 45.66159395546993,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.970625,
+   "explored_floor1": 0.990703125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 9
+  },
+  {
+   "seed": 312,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    28.681636471463424,
+    45.73493733036252
+   ],
+   "time": 256.82124677825306,
+   "distance": 60.72849871130125,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.971328125,
+   "explored_floor1": 0.992890625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 10
+  },
+  {
+   "seed": 312,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    23.413869518497048,
+    24.767422909090325
+   ],
+   "time": 900.0,
+   "distance": 229.14527348436437,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97484375,
+   "explored_floor1": 0.99484375,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 80
+  },
+  {
+   "seed": 313,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    51.26291810017114
+   ],
+   "time": 61.62687913085006,
+   "distance": 24.65075165234005,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.962265625,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 5
+  },
+  {
+   "seed": 313,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    86.38423844373078,
+    86.38423844373078
+   ],
+   "time": 173.14033509814072,
+   "distance": 36.856134039256304,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97328125,
+   "explored_floor1": 0.552421875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 7
+  },
+  {
+   "seed": 313,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    150.3147037689055,
+    153.01825715949875
+   ],
+   "time": 900.0,
+   "distance": 217.01676883032084,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.975703125,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 67
+  },
+  {
+   "seed": 314,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.1590625,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 0
+  },
+  {
+   "seed": 314,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.1590625,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 0
+  },
+  {
+   "seed": 314,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    185.8441936379312,
+    208.4081546686101
+   ],
+   "time": 900.0,
+   "distance": 222.12003664050698,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.984609375,
+   "explored_floor1": 0.989609375,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 63
+  },
+  {
+   "seed": 315,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.15265625,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 0
+  },
+  {
+   "seed": 315,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.15265625,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 0
+  },
+  {
+   "seed": 315,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 44.95344212888728,
+   "distance": 14.781376851554905,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.2559375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "ai_search",
+   "decisions": 2
+  },
+  {
+   "seed": 316,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    123.82253009330404,
+    148.1362385922889
+   ],
+   "time": 218.48852932441153,
+   "distance": 73.85399037352724,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.953671875,
+   "explored_floor1": 0.9959375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 9
+  },
+  {
+   "seed": 316,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    75.2349579869429,
+    89.03825884584205
+   ],
+   "time": 153.3121224532183,
+   "distance": 41.8248489812874,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.95203125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 6
+  },
+  {
+   "seed": 316,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    35.4283562691447,
+    72.17074442456982
+   ],
+   "time": 900.0,
+   "distance": 218.05411292245378,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.95359375,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 66
+  },
+  {
+   "seed": 317,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    159.15771336042067,
+    188.71406254652484
+   ],
+   "time": 188.71406254652484,
+   "distance": 62.044203662372766,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.989140625,
+   "explored_floor1": 0.986015625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 10
+  },
+  {
+   "seed": 317,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    195.11177181440215
+   ],
+   "time": 258.3605091559315,
+   "distance": 64.44420366237276,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.989140625,
+   "explored_floor1": 0.985390625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 9
+  },
+  {
+   "seed": 317,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    182.70161670601084,
+    196.20847095550317
+   ],
+   "time": 900.0,
+   "distance": 228.31539402316403,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.989453125,
+   "explored_floor1": 0.98921875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 68
+  },
+  {
+   "seed": 318,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    19.038269768005357,
+    132.91442410750406
+   ],
+   "time": 170.0847343242872,
+   "distance": 54.55105101724037,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97921875,
+   "explored_floor1": 0.985390625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 10
+  },
+  {
+   "seed": 318,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    25.788269768005357,
+    186.8286376698773
+   ],
+   "time": 211.36417157581008,
+   "distance": 45.50424727408676,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97828125,
+   "explored_floor1": 0.982578125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 9
+  },
+  {
+   "seed": 318,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    11.566949424445703,
+    179.41112324860504,
+    514.011916737438
+   ],
+   "time": 900.0,
+   "distance": 223.37787629664217,
+   "unsafe_steps": 1,
+   "explored_floor0": 0.981640625,
+   "explored_floor1": 0.985546875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 67
+  },
+  {
+   "seed": 319,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    63.64919521696112
+   ],
+   "time": 121.62711727831889,
+   "distance": 35.30942555509036,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978984375,
+   "explored_floor1": 0.60578125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 6
+  },
+  {
+   "seed": 319,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    88.10630199814776,
+    179.27661221493076
+   ],
+   "time": 208.70123341738957,
+   "distance": 44.33907201071854,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980625,
+   "explored_floor1": 0.9878125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 9
+  },
+  {
+   "seed": 319,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    85.68142826399486,
+    145.94538929467382
+   ],
+   "time": 900.0,
+   "distance": 216.7102623715106,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980546875,
+   "explored_floor1": 0.99,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 72
+  },
+  {
+   "seed": 320,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    23.813614060004628
+   ],
+   "time": 116.04458444856743,
+   "distance": 32.87641242318974,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978359375,
+   "explored_floor1": 0.613515625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 7
+  },
+  {
+   "seed": 320,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    111.69103105797414
+   ],
+   "time": 156.89077852628,
+   "distance": 33.11489005427471,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9809375,
+   "explored_floor1": 0.613515625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 6
+  },
+  {
+   "seed": 320,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    54.15980813771717,
+    114.04813783916079,
+    234.63621500891028
+   ],
+   "time": 900.0,
+   "distance": 212.2216143209991,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98109375,
+   "explored_floor1": 0.778671875,
+   "reached_floor1": true,
+   "floor_changes": 5,
+   "policy": "ai_search",
+   "decisions": 73
+  },
+  {
+   "seed": 321,
+   "survivors": 4,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    143.02191974131742
+   ],
+   "time": 171.1462884120821,
+   "distance": 54.81709400859568,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.984140625,
+   "explored_floor1": 0.985625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 10
+  },
+  {
+   "seed": 321,
+   "survivors": 4,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    120.80135699284031,
+    209.0825799130974
+   ],
+   "time": 254.7099969110671,
+   "distance": 59.78399876442681,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98390625,
+   "explored_floor1": 0.985390625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 10
+  },
+  {
+   "seed": 321,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    33.60312471469952,
+    65.09526033843044,
+    159.97648325868744,
+    172.3942502116538
+   ],
+   "time": 900.0,
+   "distance": 221.96158163891081,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98515625,
+   "explored_floor1": 0.988671875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 82
+  },
+  {
+   "seed": 322,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    169.03597580948457
+   ],
+   "time": 175.98572327779044,
+   "distance": 56.95286795487901,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.985703125,
+   "explored_floor1": 0.9915625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 9
+  },
+  {
+   "seed": 322,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    242.88216988719725
+   ],
+   "time": 242.88216988719725,
+   "distance": 54.95286795487893,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.989140625,
+   "explored_floor1": 0.9921875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 10
+  },
+  {
+   "seed": 322,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    123.10881134320911,
+    239.542830058977
+   ],
+   "time": 900.0,
+   "distance": 235.07796884001095,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98921875,
+   "explored_floor1": 0.992265625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 72
+  },
+  {
+   "seed": 323,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    69.85810368184222
+   ],
+   "time": 77.64363758777498,
+   "distance": 30.957455035110044,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978046875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 7
+  },
+  {
+   "seed": 323,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    116.29744351006237,
+    200.649734242185
+   ],
+   "time": 248.23120969413623,
+   "distance": 53.65106252141724,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978671875,
+   "explored_floor1": 0.996484375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 11
+  },
+  {
+   "seed": 323,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    151.96876385362225,
+    323.5621800826994
+   ],
+   "time": 900.0,
+   "distance": 226.0607305132937,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978515625,
+   "explored_floor1": 0.996484375,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 67
+  },
+  {
+   "seed": 324,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    135.32653088385868
+   ],
+   "time": 201.44354024174268,
+   "distance": 66.65315202798517,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.979140625,
+   "explored_floor1": 0.993359375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 11
+  },
+  {
+   "seed": 324,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    67.0361629819868,
+    107.47119182453125
+   ],
+   "time": 188.48033680614623,
+   "distance": 52.36787065374666,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.977421875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 7
+  },
+  {
+   "seed": 324,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    90.48591045029272,
+    109.29631809037838,
+    154.3280460740237
+   ],
+   "time": 900.0,
+   "distance": 210.4336786276221,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980390625,
+   "explored_floor1": 0.996953125,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 79
+  },
+  {
+   "seed": 325,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    29.895575174384387
+   ],
+   "time": 30.24912856497766,
+   "distance": 12.09965142599106,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.5684375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 2
+  },
+  {
+   "seed": 325,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    37.89557517438438,
+    242.91386513761432
+   ],
+   "time": 276.6240202460059,
+   "distance": 65.44960809840235,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.983984375,
+   "explored_floor1": 0.988203125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 11
+  },
+  {
+   "seed": 325,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    27.338720924891998,
+    217.19990410693532
+   ],
+   "time": 900.0,
+   "distance": 231.36221981543105,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.984765625,
+   "explored_floor1": 0.98921875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 64
+  },
+  {
+   "seed": 326,
+   "survivors": 3,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 9.334722560759374,
+   "distance": 3.7338890243037492,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.518359375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 1
+  },
+  {
+   "seed": 326,
+   "survivors": 3,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 17.334722560759374,
+   "distance": 3.7338890243037492,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.518359375,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 1
+  },
+  {
+   "seed": 326,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    65.16975140330379,
+    67.97685818449035,
+    213.2999641967842
+   ],
+   "time": 900.0,
+   "distance": 225.1981818080141,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97546875,
+   "explored_floor1": 0.9925,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 57
+  },
+  {
+   "seed": 327,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    66.38022411608775,
+    77.62286480320702
+   ],
+   "time": 160.47515553532952,
+   "distance": 50.79006221413195,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.975859375,
+   "explored_floor1": 0.994296875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 9
+  },
+  {
+   "seed": 327,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    67.75585544532316,
+    82.72336986659539
+   ],
+   "time": 212.52540806702368,
+   "distance": 49.210163226809634,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.971953125,
+   "explored_floor1": 0.99328125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 8
+  },
+  {
+   "seed": 327,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    70.4807291794761,
+    77.88428257006944
+   ],
+   "time": 900.0,
+   "distance": 217.25708951888907,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97578125,
+   "explored_floor1": 0.99484375,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 64
+  },
+  {
+   "seed": 328,
+   "survivors": 3,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    34.71839352279155
+   ],
+   "time": 35.96839352279155,
+   "distance": 14.245936052879312,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.714921875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 2
+  },
+  {
+   "seed": 328,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    51.86484013219827,
+    104.41383000542167
+   ],
+   "time": 234.29429533059627,
+   "distance": 54.676296776001294,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.963984375,
+   "explored_floor1": 0.9990625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 9
+  },
+  {
+   "seed": 328,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    44.91509266389243,
+    73.08260708516465,
+    97.73565541236968
+   ],
+   "time": 900.0,
+   "distance": 224.4788579866914,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.966875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 56
+  },
+  {
+   "seed": 329,
+   "survivors": 4,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    13.870946301508852,
+    95.0651201256681
+   ],
+   "time": 234.25498296415196,
+   "distance": 80.16057182942308,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.964765625,
+   "explored_floor1": 0.995234375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 12
+  },
+  {
+   "seed": 329,
+   "survivors": 4,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    25.68160647328867,
+    96.79125651829187
+   ],
+   "time": 268.584672747369,
+   "distance": 65.13386909894757,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.963984375,
+   "explored_floor1": 0.993046875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 10
+  },
+  {
+   "seed": 329,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    22.767392910915575,
+    152.4793336880413,
+    228.75344982711184,
+    243.55319729541768
+   ],
+   "time": 900.0,
+   "distance": 228.00678385400923,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9659375,
+   "explored_floor1": 0.99328125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 66
+  },
+  {
+   "seed": 330,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    18.183132254356558,
+    113.08746118690709
+   ],
+   "time": 192.37909174724987,
+   "distance": 63.16879398642553,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9796875,
+   "explored_floor1": 0.98953125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 10
+  },
+  {
+   "seed": 330,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    24.82957886376328,
+    65.28237465927403,
+    202.88035440572077
+   ],
+   "time": 267.77553835665685,
+   "distance": 61.76879398642548,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.977578125,
+   "explored_floor1": 0.993515625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 11
+  },
+  {
+   "seed": 330,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    23.06181191079691,
+    97.38922890876648,
+    209.8699467656351
+   ],
+   "time": 900.0,
+   "distance": 231.1233321230796,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9821875,
+   "explored_floor1": 0.9946875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 54
+  },
+  {
+   "seed": 331,
+   "survivors": 4,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 25.939381199668897,
+   "distance": 10.275752479867556,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.5671875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 2
+  },
+  {
+   "seed": 331,
+   "survivors": 4,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    30.671614246702525
+   ],
+   "time": 41.93938119966889,
+   "distance": 10.275752479867556,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.5671875,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 2
+  },
+  {
+   "seed": 331,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    51.54648798085547,
+    54.35714815263528,
+    65.32466257390747,
+    204.05132197679475
+   ],
+   "time": 900.0,
+   "distance": 235.79395578791798,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980390625,
+   "explored_floor1": 0.987734375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 62
+  },
+  {
+   "seed": 332,
+   "survivors": 4,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    35.476867371539946,
+    49.69438179281214
+   ],
+   "time": 161.10302171103882,
+   "distance": 50.699787328178296,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.965625,
+   "explored_floor1": 0.99515625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 11
+  },
+  {
+   "seed": 332,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    41.716459731454265,
+    51.47686737153991,
+    125.4756047130692,
+    252.9522641159565
+   ],
+   "time": 272.57358445951616,
+   "distance": 63.388012427569215,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.964140625,
+   "explored_floor1": 0.99515625,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 11
+  },
+  {
+   "seed": 332,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    28.527372434928246,
+    32.03092582552152,
+    87.79768265171127,
+    244.30632256993786
+   ],
+   "time": 900.0,
+   "distance": 229.2094553200547,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.966875,
+   "explored_floor1": 0.9959375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 89
+  },
+  {
+   "seed": 333,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    53.60664085334781,
+    135.1114748492869
+   ],
+   "time": 191.67518334827176,
+   "distance": 63.228651983071565,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.985859375,
+   "explored_floor1": 0.9978125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 9
+  },
+  {
+   "seed": 333,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    64.86400016622851,
+    85.70283493106042
+   ],
+   "time": 216.6010672092014,
+   "distance": 50.79900552744333,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9859375,
+   "explored_floor1": 0.998203125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 8
+  },
+  {
+   "seed": 333,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    72.89598068156802,
+    79.28862136868734
+   ],
+   "time": 900.0,
+   "distance": 234.79984234386234,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9865625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 72
+  },
+  {
+   "seed": 334,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 89.81089063254146,
+   "distance": 22.724356253016623,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.940234375,
+   "explored_floor1": 0.999296875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 6
+  },
+  {
+   "seed": 334,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    48.22941518059027,
+    96.86419149144054
+   ],
+   "time": 249.64415175322688,
+   "distance": 57.274817988816196,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97375,
+   "explored_floor1": 0.99546875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 10
+  },
+  {
+   "seed": 334,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    51.18652196177679,
+    56.407842305336445
+   ],
+   "time": 900.0,
+   "distance": 226.05900258109864,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.974296875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 66
+  },
+  {
+   "seed": 335,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    51.00351744210283,
+    154.67992431329571
+   ],
+   "time": 194.13576843601163,
+   "distance": 64.3543073744047,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.966171875,
+   "explored_floor1": 0.991171875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 9
+  },
+  {
+   "seed": 335,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    48.2327021619315
+   ],
+   "time": 227.70505057914295,
+   "distance": 55.382020231657286,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.967265625,
+   "explored_floor1": 0.958671875,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 8
+  },
+  {
+   "seed": 335,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    26.822294521845855,
+    269.32941924990774
+   ],
+   "time": 900.0,
+   "distance": 226.37280654173827,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96984375,
+   "explored_floor1": 0.99328125,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 57
+  },
+  {
+   "seed": 336,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.1253125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 0
+  },
+  {
+   "seed": 336,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 0.0,
+   "distance": 0.0,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.1253125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 0
+  },
+  {
+   "seed": 336,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    21.36833897099365,
+    238.01860944956312
+   ],
+   "time": 900.0,
+   "distance": 230.33304972834466,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.982265625,
+   "explored_floor1": 0.992890625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 75
+  },
+  {
+   "seed": 337,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    29.09289354392925,
+    39.74974779342161,
+    53.17436899588035,
+    152.49417414927495
+   ],
+   "time": 159.09036822698755,
+   "distance": 50.23614729079515,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97453125,
+   "explored_floor1": 0.77578125,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 11
+  },
+  {
+   "seed": 337,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    35.23934015333595,
+    94.22462152757456,
+    123.01320376071224
+   ],
+   "time": 141.2736114007979,
+   "distance": 30.90944456031919,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.973125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 8
+  },
+  {
+   "seed": 337,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    63.87106813698129,
+    252.21778522495734,
+    313.91652256648644,
+    425.57236668920206
+   ],
+   "time": 900.0,
+   "distance": 227.20145020128194,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.976953125,
+   "explored_floor1": 0.98625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 93
+  },
+  {
+   "seed": 338,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 8.517636033833508,
+   "distance": 3.4070544135334044,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.448203125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier",
+   "decisions": 1
+  },
+  {
+   "seed": 338,
+   "survivors": 2,
+   "found": 0,
+   "false_confirmations": 0,
+   "find_times": [],
+   "time": 16.517636033833508,
+   "distance": 3.4070544135334044,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.448203125,
+   "explored_floor1": 0.0,
+   "reached_floor1": false,
+   "floor_changes": 0,
+   "policy": "frontier_scan",
+   "decisions": 1
+  },
+  {
+   "seed": 338,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    39.081344532818264,
+    186.98998445104468
+   ],
+   "time": 900.0,
+   "distance": 215.98972381565162,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97546875,
+   "explored_floor1": 0.991875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 65
+  },
+  {
+   "seed": 339,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    38.52771672019891,
+    53.09878453206436
+   ],
+   "time": 164.89651174681688,
+   "distance": 52.134340630015004,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9653125,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier",
+   "decisions": 10
+  },
+  {
+   "seed": 339,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    42.30284298604599,
+    77.2525904543518
+   ],
+   "time": 199.79726934189958,
+   "distance": 41.01890773675986,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.965546875,
+   "explored_floor1": 0.9959375,
+   "reached_floor1": true,
+   "floor_changes": 1,
+   "policy": "frontier_scan",
+   "decisions": 9
+  },
+  {
+   "seed": 339,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    100.98457096969135,
+    107.37365826621733
+   ],
+   "time": 900.0,
+   "distance": 228.4682726906038,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.967578125,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 70
+  }
+ ],
+ "summary": {
+  "frontier": {
+   "found_share": 0.43636363636363634,
+   "all_found_rate": 0.175,
+   "median_time_first_s": 49.7498517049782,
+   "mean_find_time_s": 87.61606466174023,
+   "false_confirmations": 0,
+   "unsafe_steps": 0,
+   "floor1_reached": 0.6,
+   "explored_floor0": 0.8047695312500001,
+   "mean_distance_m": 38.68512073468961
+  },
+  "frontier_scan": {
+   "found_share": 0.5545454545454546,
+   "all_found_rate": 0.375,
+   "median_time_first_s": 57.28649664073129,
+   "mean_find_time_s": 104.65138732816848,
+   "false_confirmations": 0,
+   "unsafe_steps": 0,
+   "floor1_reached": 0.65,
+   "explored_floor0": 0.81971875,
+   "mean_distance_m": 40.9679255674101
+  },
+  "ai_search": {
+   "found_share": 0.9454545454545454,
+   "all_found_rate": 0.9,
+   "median_time_first_s": 51.54648798085547,
+   "mean_find_time_s": 138.34538421312567,
+   "false_confirmations": 0,
+   "unsafe_steps": 2,
+   "floor1_reached": 0.975,
+   "explored_floor0": 0.95978125,
+   "mean_distance_m": 219.9978440064921
+  }
+ }
+}

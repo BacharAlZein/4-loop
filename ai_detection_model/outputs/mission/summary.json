@@ -1,0 +1,255 @@
+{
+  "mission_time_s": 128.4,
+  "final_state": "report",
+  "stage_reached": 11,
+  "victim_report": {
+    "victim_seen_from": [
+      1.93,
+      -0.0
+    ],
+    "floor": 1,
+    "t": 128.3
+  },
+  "battery_used_wh": 5.71,
+  "battery_used_pct": 5.1,
+  "localisation_rmse_m": {
+    "x": 0.07155549360329166,
+    "y": 0.06653351497389852,
+    "z": 0.00934264234349053,
+    "final_xy_error": 0.13798909512020854
+  },
+  "icp_update_fraction": 0.8107476635514018,
+  "map": {
+    "scans": 2568,
+    "points": 702883,
+    "voxels_occupied": 49715,
+    "voxels_free": 1589702,
+    "voxels_known_fraction": 0.2618430099312452,
+    "voxel_size_m": 0.05,
+    "grid_shape": [
+      340.0,
+      140.0,
+      132.0
+    ]
+  },
+  "map_levels": {
+    "level_0": {
+      "unknown": 0.6563,
+      "drive": 0.1678,
+      "crouch": 0.0062,
+      "crawl": 0.0469,
+      "fly only": 0.0381,
+      "blocked": 0.0846,
+      "opening_cells": 12
+    },
+    "level_1": {
+      "unknown": 0.7293,
+      "drive": 0.046,
+      "crouch": 0.0,
+      "crawl": 0.0212,
+      "fly only": 0.1098,
+      "blocked": 0.0937,
+      "opening_cells": 0
+    }
+  },
+  "plan_from_start": {
+    "found": true,
+    "schedule": "DRIVE[L0] 4.5 m -> CROUCH[L0] 0.9 m -> DRIVE[L0] 0.8 m -> CRAWL[L0] 1.7 m -> DRIVE[L0] 1.1 m -> FLY[L0] 0.0 m -> FLY[L1] 4.9 m -> DRIVE[L1] 0.5 m",
+    "energy_kj": 18.89,
+    "time_s": 105.1,
+    "segments": [
+      {
+        "mode": "drive",
+        "level": 0,
+        "start": [
+          -9.55,
+          0.050000000000000266,
+          0.018819235265254974
+        ],
+        "end": [
+          -5.25,
+          0.050000000000000266,
+          0.00942268967628479
+        ],
+        "length_m": 4.548528137423858,
+        "time_s": 9.097056274847716,
+        "energy_j": 409.3675323681472
+      },
+      {
+        "mode": "crouch",
+        "level": 0,
+        "start": [
+          -5.25,
+          0.050000000000000266,
+          0.00942268967628479
+        ],
+        "end": [
+          -4.35,
+          0.050000000000000266,
+          -0.003840594319626689
+        ],
+        "length_m": 0.9000000000000004,
+        "time_s": 3.250000000000001,
+        "energy_j": 162.50000000000003
+      },
+      {
+        "mode": "drive",
+        "level": 0,
+        "start": [
+          -4.35,
+          0.050000000000000266,
+          -0.003840594319626689
+        ],
+        "end": [
+          -3.55,
+          0.050000000000000266,
+          -0.005705282092094421
+        ],
+        "length_m": 0.7999999999999998,
+        "time_s": 2.5999999999999996,
+        "energy_j": 121.99999999999999
+      },
+      {
+        "mode": "crawl",
+        "level": 0,
+        "start": [
+          -3.55,
+          0.050000000000000266,
+          -0.005705282092094421
+        ],
+        "end": [
+          -1.9499999999999993,
+          0.25,
+          0.009962506592273712
+        ],
+        "length_m": 1.682842712474619,
+        "time_s": 58.094757082487305,
+        "energy_j": 5519.0019228362935
+      },
+      {
+        "mode": "drive",
+        "level": 0,
+        "start": [
+          -1.9499999999999993,
+          0.25,
+          0.009962506592273712
+        ],
+        "end": [
+          -0.9499999999999993,
+          -0.04999999999999982,
+          0.010326573891299111
+        ],
+        "length_m": 1.124264068711928,
+        "time_s": 4.248528137423857,
+        "energy_j": 291.1837661840736
+      },
+      {
+        "mode": "fly",
+        "level": 0,
+        "start": [
+          -0.9499999999999993,
+          -0.04999999999999982,
+          0.010326573891299111
+        ],
+        "end": [
+          -0.9499999999999993,
+          -0.04999999999999982,
+          1.060326573891299
+        ],
+        "length_m": 0.0,
+        "time_s": 6.5,
+        "energy_j": 2990.0
+      },
+      {
+        "mode": "fly",
+        "level": 1,
+        "start": [
+          -0.9499999999999993,
+          -0.04999999999999982,
+          1.060326573891299
+        ],
+        "end": [
+          0.9500000000000011,
+          -0.04999999999999982,
+          4.036804962158203
+        ],
+        "length_m": 4.889673426108701,
+        "time_s": 13.833333333333332,
+        "energy_j": 6363.3333333333385
+      },
+      {
+        "mode": "drive",
+        "level": 1,
+        "start": [
+          0.9500000000000011,
+          -0.04999999999999982,
+          4.036804962158203
+        ],
+        "end": [
+          1.450000000000001,
+          -0.04999999999999982,
+          2.9841158390045166
+        ],
+        "length_m": 0.5,
+        "time_s": 7.5,
+        "energy_j": 3035.0
+      }
+    ]
+  },
+  "baselines": {
+    "ground_only": {
+      "found": false,
+      "schedule": "NO PATH"
+    },
+    "no_crouch_no_crawl": {
+      "found": false,
+      "schedule": "NO PATH"
+    }
+  },
+  "replans_during_mission": [
+    {
+      "t": 20.0,
+      "x": -4.89,
+      "found": false,
+      "energy_kj": null,
+      "schedule": "NO PATH"
+    },
+    {
+      "t": 40.0,
+      "x": -2.73,
+      "found": true,
+      "energy_kj": 14.72,
+      "schedule": "CRAWL[L0] 0.9 m -> DRIVE[L0] 0.8 m -> FLY[L0] 0.0 m -> FLY[L1] 4.2 m -> DRIVE[L1] 1.6 m"
+    },
+    {
+      "t": 60.0,
+      "x": -2.1,
+      "found": true,
+      "energy_kj": 12.82,
+      "schedule": "CRAWL[L0] 0.3 m -> DRIVE[L0] 0.9 m -> FLY[L0] 0.0 m -> FLY[L1] 4.2 m -> DRIVE[L1] 1.5 m"
+    },
+    {
+      "t": 80.1,
+      "x": -1.23,
+      "found": true,
+      "energy_kj": 11.41,
+      "schedule": "DRIVE[L0] 0.3 m -> FLY[L0] 0.0 m -> FLY[L1] 4.2 m -> DRIVE[L1] 1.2 m"
+    },
+    {
+      "t": 100.1,
+      "x": -1.21,
+      "found": true,
+      "energy_kj": 6.55,
+      "schedule": "FLY[L1] 2.3 m -> DRIVE[L1] 0.4 m"
+    },
+    {
+      "t": 120.1,
+      "x": 0.88,
+      "found": true,
+      "energy_kj": 0.05,
+      "schedule": "DRIVE[L1] 0.6 m"
+    }
+  ],
+  "nod_scanning": true,
+  "wall_time_s": 75.4
+}

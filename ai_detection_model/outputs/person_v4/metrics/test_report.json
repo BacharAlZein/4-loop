@@ -1,0 +1,319 @@
+{
+  "test_frames": 1200,
+  "val_frames": 1200,
+  "v4": {
+    "ap50": 0.8677115812798959,
+    "max_recall": 0.9517241379310345,
+    "n_gt": 725,
+    "gate": 0.5,
+    "box_recall": 0.6027586206896551,
+    "box_precision": 0.9711111111111111,
+    "fp_boxes": 13,
+    "frame_auc": 0.9739565615973155,
+    "frame_tpr": 0.6425470332850941,
+    "frame_fpr": 0.00398406374501992,
+    "frames_pos": 691,
+    "frames_neg": 502,
+    "val_gate": {
+      "gate": 0.5,
+      "frame_fpr": 0.006109979633401222,
+      "frame_tpr": 0.6638418079096046,
+      "rule": "lowest gate >= 0.5 with frame FPR <= 1% on validation"
+    },
+    "at_0.80": {
+      "box_recall": 0.5572413793103448,
+      "box_precision": 0.9877750611246944,
+      "frame_tpr": 0.5904486251808972,
+      "frame_fpr": 0.00199203187250996
+    },
+    "breakdown": {
+      "box height 24-48 px": {
+        "recall": 0.2412280701754386,
+        "n": 228
+      },
+      "box height 48-96 px": {
+        "recall": 0.8295964125560538,
+        "n": 223
+      },
+      "box height <24 px": {
+        "recall": 0.0,
+        "n": 72
+      },
+      "box height >=96 px": {
+        "recall": 0.9752475247524752,
+        "n": 202
+      },
+      "buried": {
+        "recall": 0.6011904761904762,
+        "n": 168
+      },
+      "distance 2-4 m": {
+        "recall": 0.8090277777777778,
+        "n": 288
+      },
+      "distance 4-6 m": {
+        "recall": 0.31527093596059114,
+        "n": 203
+      },
+      "distance <2 m": {
+        "recall": 0.9774436090225563,
+        "n": 133
+      },
+      "distance >=6 m": {
+        "recall": 0.09090909090909091,
+        "n": 99
+      },
+      "floor 0": {
+        "recall": 0.6041979010494752,
+        "n": 667
+      },
+      "floor 1": {
+        "recall": 0.5862068965517241,
+        "n": 58
+      },
+      "model: FemaleVisitor": {
+        "recall": 0.6691176470588235,
+        "n": 136
+      },
+      "model: Nurse": {
+        "recall": 0.46825396825396826,
+        "n": 252
+      },
+      "model: Rescue Randy": {
+        "recall": 0.6970802919708029,
+        "n": 274
+      },
+      "model: Survivor Female": {
+        "recall": 0.5901639344262295,
+        "n": 61
+      },
+      "not buried": {
+        "recall": 0.6036036036036037,
+        "n": 555
+      },
+      "posture: lying face down": {
+        "recall": 0.8225806451612904,
+        "n": 62
+      },
+      "posture: lying on back": {
+        "recall": 0.639751552795031,
+        "n": 322
+      },
+      "posture: lying on side": {
+        "recall": 0.528023598820059,
+        "n": 339
+      }
+    },
+    "cpu_ms_640x360": 46.48858000000473
+  },
+  "v3": {
+    "ap50": 0.20208847909457314,
+    "max_recall": 0.4496551724137931,
+    "n_gt": 725,
+    "gate": 0.73,
+    "box_recall": 0.15448275862068966,
+    "box_precision": 0.6021505376344086,
+    "fp_boxes": 74,
+    "frame_auc": 0.810733909513898,
+    "frame_tpr": 0.2532561505065123,
+    "frame_fpr": 0.00796812749003984,
+    "frames_pos": 691,
+    "frames_neg": 502,
+    "val_gate": {
+      "gate": 0.73,
+      "frame_fpr": 0.008146639511201629,
+      "frame_tpr": 0.3093220338983051,
+      "rule": "lowest gate >= 0.5 with frame FPR <= 1% on validation"
+    },
+    "at_0.80": {
+      "box_recall": 0.14344827586206896,
+      "box_precision": 0.6265060240963856,
+      "frame_tpr": 0.22865412445730826,
+      "frame_fpr": 0.00597609561752988
+    },
+    "breakdown": {
+      "box height 24-48 px": {
+        "recall": 0.0043859649122807015,
+        "n": 228
+      },
+      "box height 48-96 px": {
+        "recall": 0.04484304932735426,
+        "n": 223
+      },
+      "box height <24 px": {
+        "recall": 0.0,
+        "n": 72
+      },
+      "box height >=96 px": {
+        "recall": 0.5,
+        "n": 202
+      },
+      "buried": {
+        "recall": 0.03571428571428571,
+        "n": 168
+      },
+      "distance 2-4 m": {
+        "recall": 0.2326388888888889,
+        "n": 288
+      },
+      "distance 4-6 m": {
+        "recall": 0.024630541871921183,
+        "n": 203
+      },
+      "distance <2 m": {
+        "recall": 0.2631578947368421,
+        "n": 133
+      },
+      "distance >=6 m": {
+        "recall": 0.050505050505050504,
+        "n": 99
+      },
+      "floor 0": {
+        "recall": 0.16041979010494753,
+        "n": 667
+      },
+      "floor 1": {
+        "recall": 0.08620689655172414,
+        "n": 58
+      },
+      "model: FemaleVisitor": {
+        "recall": 0.07352941176470588,
+        "n": 136
+      },
+      "model: Nurse": {
+        "recall": 0.023809523809523808,
+        "n": 252
+      },
+      "model: Rescue Randy": {
+        "recall": 0.32116788321167883,
+        "n": 274
+      },
+      "model: Survivor Female": {
+        "recall": 0.13114754098360656,
+        "n": 61
+      },
+      "not buried": {
+        "recall": 0.19099099099099098,
+        "n": 555
+      },
+      "posture: lying face down": {
+        "recall": 0.5967741935483871,
+        "n": 62
+      },
+      "posture: lying on back": {
+        "recall": 0.19254658385093168,
+        "n": 322
+      },
+      "posture: lying on side": {
+        "recall": 0.038348082595870206,
+        "n": 339
+      }
+    },
+    "cpu_ms_640x360": 46.06021666671344
+  },
+  "coco": {
+    "ap50": 0.2637663247828488,
+    "max_recall": 0.5944827586206897,
+    "n_gt": 725,
+    "gate": 0.5,
+    "box_recall": 0.15724137931034482,
+    "box_precision": 0.8444444444444444,
+    "fp_boxes": 21,
+    "frame_auc": 0.668633714058383,
+    "frame_tpr": 0.18668596237337193,
+    "frame_fpr": 0.00199203187250996,
+    "frames_pos": 691,
+    "frames_neg": 502,
+    "val_gate": {
+      "gate": 0.5,
+      "frame_fpr": 0.006109979633401222,
+      "frame_tpr": 0.13135593220338984,
+      "rule": "lowest gate >= 0.5 with frame FPR <= 1% on validation"
+    },
+    "at_0.80": {
+      "box_recall": 0.05931034482758621,
+      "box_precision": 0.9555555555555556,
+      "frame_tpr": 0.06512301013024602,
+      "frame_fpr": 0.0
+    },
+    "breakdown": {
+      "box height 24-48 px": {
+        "recall": 0.013157894736842105,
+        "n": 228
+      },
+      "box height 48-96 px": {
+        "recall": 0.15246636771300448,
+        "n": 223
+      },
+      "box height <24 px": {
+        "recall": 0.0,
+        "n": 72
+      },
+      "box height >=96 px": {
+        "recall": 0.3811881188118812,
+        "n": 202
+      },
+      "buried": {
+        "recall": 0.03571428571428571,
+        "n": 168
+      },
+      "distance 2-4 m": {
+        "recall": 0.20833333333333334,
+        "n": 288
+      },
+      "distance 4-6 m": {
+        "recall": 0.014778325123152709,
+        "n": 203
+      },
+      "distance <2 m": {
+        "recall": 0.3609022556390977,
+        "n": 133
+      },
+      "distance >=6 m": {
+        "recall": 0.030303030303030304,
+        "n": 99
+      },
+      "floor 0": {
+        "recall": 0.1634182908545727,
+        "n": 667
+      },
+      "floor 1": {
+        "recall": 0.08620689655172414,
+        "n": 58
+      },
+      "model: FemaleVisitor": {
+        "recall": 0.04411764705882353,
+        "n": 136
+      },
+      "model: Nurse": {
+        "recall": 0.09523809523809523,
+        "n": 252
+      },
+      "model: Rescue Randy": {
+        "recall": 0.3029197080291971,
+        "n": 274
+      },
+      "model: Survivor Female": {
+        "recall": 0.01639344262295082,
+        "n": 61
+      },
+      "not buried": {
+        "recall": 0.1945945945945946,
+        "n": 555
+      },
+      "posture: lying face down": {
+        "recall": 0.3225806451612903,
+        "n": 62
+      },
+      "posture: lying on back": {
+        "recall": 0.12422360248447205,
+        "n": 322
+      },
+      "posture: lying on side": {
+        "recall": 0.1592920353982301,
+        "n": 339
+      }
+    },
+    "cpu_ms_640x360": 45.77833333314629
+  }
+}
