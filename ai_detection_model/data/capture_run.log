@@ -1,0 +1,300 @@
+Capture-only server: http://127.0.0.1:8771/ -> data\sim_v3\raw
+ep00 wall    0.0s sim    0.2s street       saved 0
+ep00 wall    2.2s sim    1.7s overhang     saved 10
+ep00 wall    3.2s sim    2.6s crouch       saved 15
+ep00 wall    6.5s sim    4.8s stand        saved 61
+ep00 wall    7.7s sim    5.7s found1       saved 79
+ep00 wall    8.8s sim    6.6s plan1        saved 100
+ep00 wall   10.9s sim    8.1s recrouch     saved 136
+ep00 wall   12.2s sim    8.8s reverse2     saved 154
+ep00 wall   17.5s sim   13.2s reverse3     saved 222
+ep00 wall   19.8s sim   15.2s climb        saved 233
+ep00 wall   35.9s sim   29.3s scanwin      saved 317
+ep00 wall   37.0s sim   30.1s enter_win    saved 323
+ep00 wall   40.1s sim   32.8s search2      saved 338
+ep00 wall   46.5s sim   38.3s crawl        saved 372
+ep00 wall   67.3s sim   58.4s wheels       saved 513
+ep00 wall   78.1s sim   67.3s scout        saved 624
+ep00 wall   81.4s sim   69.8s found2       saved 672
+ep00 wall   82.5s sim   70.5s plan2        saved 687
+ep00 wall   86.9s sim   73.8s align2       saved 753
+ep00 wall   89.2s sim   75.5s lift2        saved 789
+ep00 wall   96.7s sim   81.0s cross2       saved 897
+ep00 wall   98.1s sim   81.8s land3        saved 918
+ep00 wall  101.7s sim   84.2s crouch       saved 972
+ep00 wall  104.1s sim   85.7s found3       saved 1014
+ep00 wall  105.4s sim   86.5s approach3    saved 1032
+ep00 wall  107.8s sim   88.1s deliver      saved 1069
+ep00 wall  109.1s sim   88.8s report       saved 1087
+ep00 done: {'sent': 1118, 'failed': 0, 'idx': 610}
+ep01 wall    0.2s sim    0.3s street       saved 1
+ep01 wall    2.3s sim    2.3s crouch       saved 13
+ep01 wall    5.8s sim    4.7s stand        saved 59
+ep01 wall    7.9s sim    6.4s found1       saved 98
+ep01 wall    9.1s sim    7.2s plan1        saved 116
+ep01 wall   10.4s sim    8.1s recrouch     saved 137
+ep01 wall   11.5s sim    9.0s reverse2     saved 158
+ep01 wall   16.9s sim   13.4s reverse3     saved 220
+ep01 wall   19.0s sim   15.2s climb        saved 230
+ep01 wall   36.0s sim   29.7s scanwin      saved 318
+ep01 wall   37.2s sim   30.7s enter_win    saved 324
+ep01 wall   39.4s sim   32.6s landw        saved 336
+ep01 wall   40.5s sim   33.6s search2      saved 342
+ep01 wall   45.7s sim   38.4s crawl        saved 372
+ep01 wall   71.5s sim   59.3s wheels       saved 537
+ep01 wall   81.2s sim   67.4s scout        saved 647
+ep01 wall   84.3s sim   70.1s found2       saved 698
+ep01 wall   85.4s sim   70.8s plan2        saved 713
+ep01 wall   88.7s sim   73.4s align2       saved 764
+ep01 wall   92.0s sim   75.8s lift2        saved 815
+ep01 wall  100.5s sim   81.1s cross2       saved 941
+ep01 wall  103.0s sim   82.6s land3        saved 980
+ep01 wall  106.6s sim   84.6s crouch       saved 1040
+ep01 wall  108.9s sim   86.0s found3       saved 1076
+ep01 wall  110.2s sim   86.8s approach3    saved 1093
+ep01 wall  111.5s sim   87.8s deliver      saved 1113
+ep01 wall  113.7s sim   89.4s report       saved 1152
+ep01 done: {'sent': 1185, 'failed': 0, 'idx': 645}
+ep02 wall    0.2s sim    0.3s street       saved 1
+ep02 wall    2.4s sim    2.2s crouch       saved 13
+ep02 wall    6.9s sim    5.2s stand        saved 74
+ep02 wall    7.9s sim    6.0s found1       saved 95
+ep02 wall    9.2s sim    6.8s plan1        saved 113
+ep02 wall   10.3s sim    7.6s reverse1     saved 134
+ep02 wall   11.4s sim    8.4s reverse2     saved 152
+ep02 wall   17.0s sim   12.8s reverse3     saved 222
+ep02 wall   20.4s sim   15.7s climb        saved 238
+ep02 wall   31.8s sim   25.8s scanwin      saved 298
+ep02 wall   33.0s sim   26.7s climb        saved 304
+ep02 wall   36.0s sim   29.3s scanwin      saved 319
+ep02 wall   37.1s sim   30.2s enter_win    saved 325
+ep02 wall   40.2s sim   32.8s search2      saved 340
+ep02 wall   46.6s sim   38.4s crawl        saved 377
+ep02 wall   68.5s sim   59.3s wheels       saved 524
+ep02 wall   79.1s sim   67.9s scout0       saved 633
+ep02 wall   80.2s sim   68.8s scout        saved 651
+ep02 wall   82.4s sim   70.5s found2       saved 684
+ep02 wall   83.4s sim   71.4s plan2        saved 699
+ep02 wall   87.9s sim   74.6s align2       saved 768
+ep02 wall   90.5s sim   76.2s lift2        saved 804
+ep02 wall   98.3s sim   81.9s cross2       saved 921
+ep02 wall  100.5s sim   83.4s land3        saved 954
+ep02 wall  103.6s sim   85.7s crouch       saved 1005
+ep02 wall  104.8s sim   86.4s found3       saved 1023
+ep02 wall  106.0s sim   87.2s approach3    saved 1039
+ep02 wall  108.4s sim   88.7s deliver      saved 1078
+ep02 wall  109.6s sim   89.4s report       saved 1099
+ep02 done: {'sent': 1130, 'failed': 0, 'idx': 619}
+ep03 wall    0.2s sim    0.3s street       saved 1
+ep03 wall    2.3s sim    2.2s crouch       saved 13
+ep03 wall    7.0s sim    4.6s stand        saved 76
+ep03 wall    9.3s sim    6.3s found1       saved 118
+ep03 wall   10.6s sim    7.1s plan1        saved 136
+ep03 wall   11.7s sim    8.0s reverse1     saved 157
+ep03 wall   12.9s sim    8.7s reverse2     saved 175
+ep03 wall   18.4s sim   13.2s reverse3     saved 247
+ep03 wall   21.6s sim   15.9s climb        saved 265
+ep03 wall   33.2s sim   25.9s scanwin      saved 325
+ep03 wall   34.2s sim   26.9s climb        saved 330
+ep03 wall   37.4s sim   29.4s scanwin      saved 346
+ep03 wall   38.4s sim   30.3s enter_win    saved 351
+ep03 wall   41.6s sim   33.0s search2      saved 367
+ep03 wall   48.0s sim   38.6s crawl        saved 402
+ep03 wall   72.4s sim   59.8s wheels       saved 559
+ep03 wall   83.5s sim   68.3s scout0       saved 673
+ep03 wall   84.9s sim   68.9s scout        saved 694
+ep03 wall   88.5s sim   70.8s found2       saved 751
+ep03 wall   89.7s sim   71.5s plan2        saved 772
+ep03 wall   93.9s sim   74.9s align2       saved 835
+ep03 wall   97.4s sim   77.1s lift2        saved 889
+ep03 wall  105.2s sim   82.3s cross2       saved 1003
+ep03 wall  106.5s sim   83.2s land3        saved 1024
+ep03 wall  110.2s sim   85.4s crouch       saved 1084
+ep03 wall  112.7s sim   87.2s approach3    saved 1124
+ep03 wall  114.8s sim   88.9s deliver      saved 1162
+ep03 wall  115.9s sim   89.8s report       saved 1180
+ep03 done: {'sent': 1213, 'failed': 0, 'idx': 656}
+ep04 wall    0.2s sim    0.3s street       saved 1
+ep04 wall    2.4s sim    2.0s crouch       saved 13
+ep04 wall   10.0s sim    4.7s stand        saved 99
+ep04 wall   12.7s sim    6.0s found1       saved 135
+ep04 wall   14.1s sim    6.5s plan1        saved 159
+ep04 wall   16.9s sim    7.6s reverse1     saved 201
+ep04 wall   18.4s sim    8.2s reverse2     saved 222
+ep04 wall   24.8s sim   13.0s reverse3     saved 310
+ep04 wall   27.0s sim   14.8s climb        saved 321
+ep04 wall   39.9s sim   25.8s scanwin      saved 387
+ep04 wall   40.9s sim   26.6s climb        saved 392
+ep04 wall   44.1s sim   29.3s scanwin      saved 408
+ep04 wall   45.1s sim   30.1s enter_win    saved 413
+ep04 wall   48.3s sim   32.8s search2      saved 429
+ep04 wall   54.8s sim   38.7s crawl        saved 466
+ep04 wall   77.1s sim   58.4s wheels       saved 611
+ep04 wall   89.0s sim   67.4s scout        saved 749
+ep04 wall   92.3s sim   69.9s found2       saved 800
+ep04 wall   93.4s sim   70.6s plan2        saved 818
+ep04 wall   96.8s sim   73.1s align2       saved 866
+ep04 wall  100.0s sim   75.3s lift2        saved 917
+ep04 wall  107.5s sim   80.5s cross2       saved 1028
+ep04 wall  109.9s sim   81.9s land3        saved 1058
+ep04 wall  113.3s sim   84.2s crouch       saved 1112
+ep04 wall  116.1s sim   85.3s found3       saved 1142
+ep04 wall  117.8s sim   85.8s approach3    saved 1159
+ep04 wall  121.7s sim   87.4s deliver      saved 1213
+ep04 wall  124.4s sim   88.5s report       saved 1249
+ep04 done: {'sent': 1280, 'failed': 0, 'idx': 673}
+ep05 wall    0.2s sim    0.3s street       saved 1
+ep05 wall    2.3s sim    2.3s crouch       saved 13
+ep05 wall    7.2s sim    4.7s stand        saved 75
+ep05 wall    9.8s sim    5.9s found1       saved 114
+ep05 wall   11.3s sim    6.5s plan1        saved 135
+ep05 wall   13.9s sim    7.6s reverse1     saved 174
+ep05 wall   15.2s sim    8.2s recrouch     saved 195
+ep05 wall   16.5s sim    8.9s reverse2     saved 216
+ep05 wall   23.3s sim   13.3s reverse3     saved 306
+ep05 wall   25.6s sim   15.2s climb        saved 319
+ep05 wall   39.1s sim   26.3s scanwin      saved 387
+ep05 wall   40.4s sim   27.2s climb        saved 393
+ep05 wall   42.7s sim   29.2s scanwin      saved 406
+ep05 wall   43.8s sim   30.3s enter_win    saved 413
+ep05 wall   46.4s sim   32.3s landw        saved 426
+ep05 wall   47.4s sim   33.6s search2      saved 433
+ep05 wall   53.1s sim   38.1s rough        saved 466
+ep05 wall   54.4s sim   38.9s crawl        saved 474
+ep05 wall   79.3s sim   59.1s wheels       saved 634
+ep05 wall   90.3s sim   67.9s scout        saved 754
+ep05 wall   93.6s sim   70.4s found2       saved 802
+ep05 wall   94.7s sim   71.3s plan2        saved 817
+ep05 wall   99.3s sim   74.5s align2       saved 883
+ep05 wall  101.7s sim   76.1s lift2        saved 922
+ep05 wall  110.8s sim   81.9s cross2       saved 1060
+ep05 wall  112.1s sim   82.7s land3        saved 1081
+ep05 wall  116.6s sim   85.5s crouch       saved 1153
+ep05 wall  119.1s sim   86.5s found3       saved 1186
+ep05 wall  120.9s sim   87.3s approach3    saved 1208
+ep05 wall  123.7s sim   88.2s deliver      saved 1244
+ep05 wall  126.4s sim   89.3s report       saved 1286
+ep05 done: {'sent': 1319, 'failed': 0, 'idx': 704}
+ep06 wall    0.1s sim    0.3s street       saved 1
+ep06 wall    2.3s sim    2.2s crouch       saved 13
+ep06 wall    7.0s sim    5.1s stand        saved 77
+ep06 wall    8.4s sim    5.9s found1       saved 98
+ep06 wall    9.5s sim    6.5s plan1        saved 119
+ep06 wall   11.7s sim    7.8s reverse1     saved 155
+ep06 wall   12.9s sim    8.4s reverse2     saved 173
+ep06 wall   19.9s sim   13.2s reverse3     saved 260
+ep06 wall   23.0s sim   15.9s climb        saved 275
+ep06 wall   34.7s sim   26.0s scanwin      saved 340
+ep06 wall   35.9s sim   27.0s climb        saved 346
+ep06 wall   39.2s sim   29.7s scanwin      saved 364
+ep06 wall   40.5s sim   30.6s enter_win    saved 370
+ep06 wall   42.5s sim   32.6s landw        saved 382
+ep06 wall   43.6s sim   33.4s search2      saved 387
+ep06 wall   49.0s sim   38.1s crawl        saved 418
+ep06 wall   74.7s sim   59.1s wheels       saved 583
+ep06 wall   86.1s sim   67.5s scout0       saved 705
+ep06 wall   87.2s sim   68.3s scout        saved 720
+ep06 wall   89.5s sim   70.1s found2       saved 753
+ep06 wall   90.5s sim   70.8s plan2        saved 768
+ep06 wall   94.8s sim   74.1s align2       saved 828
+ep06 wall   97.2s sim   75.8s lift2        saved 864
+ep06 wall  105.1s sim   81.1s cross2       saved 981
+ep06 wall  107.4s sim   82.5s land3        saved 1017
+ep06 wall  112.6s sim   84.8s crouch       saved 1089
+ep06 wall  115.3s sim   85.9s found3       saved 1128
+ep06 wall  116.7s sim   86.6s approach3    saved 1149
+ep06 wall  120.5s sim   88.1s deliver      saved 1203
+ep06 wall  123.1s sim   89.2s report       saved 1242
+ep06 done: {'sent': 1272, 'failed': 0, 'idx': 686}
+ep07 wall    0.2s sim    0.3s street       saved 1
+ep07 wall    2.3s sim    1.9s crouch       saved 11
+ep07 wall    7.1s sim    4.8s stand        saved 69
+ep07 wall    9.4s sim    6.2s found1       saved 108
+ep07 wall   10.6s sim    7.0s plan1        saved 129
+ep07 wall   11.9s sim    7.8s reverse1     saved 147
+ep07 wall   13.0s sim    8.6s reverse2     saved 168
+ep07 wall   20.0s sim   13.2s reverse3     saved 257
+ep07 wall   23.2s sim   15.9s climb        saved 273
+ep07 wall   39.0s sim   29.6s scanwin      saved 354
+ep07 wall   40.0s sim   30.4s enter_win    saved 359
+ep07 wall   43.1s sim   32.9s search2      saved 374
+ep07 wall   50.1s sim   38.4s crawl        saved 413
+ep07 wall   74.5s sim   59.6s wheels       saved 571
+ep07 wall   86.7s sim   68.4s scout        saved 713
+ep07 wall   90.0s sim   70.5s found2       saved 764
+ep07 wall   91.0s sim   71.4s plan2        saved 779
+ep07 wall   95.4s sim   74.6s align2       saved 845
+ep07 wall   98.7s sim   76.7s lift2        saved 899
+ep07 wall  106.7s sim   81.6s cross2       saved 1016
+ep07 wall  108.8s sim   83.1s land3        saved 1049
+ep07 wall  112.4s sim   85.3s crouch       saved 1100
+ep07 wall  114.9s sim   86.7s approach3    saved 1142
+ep07 wall  117.3s sim   88.3s deliver      saved 1178
+ep07 wall  119.8s sim   89.9s report       saved 1217
+ep07 done: {'sent': 1251, 'failed': 0, 'idx': 666}
+[
+  {
+    "episode": "ep00",
+    "final_stage": "report",
+    "wall_s": 112.7,
+    "sent": 1118,
+    "failed": 0,
+    "idx": 610
+  },
+  {
+    "episode": "ep01",
+    "final_stage": "report",
+    "wall_s": 117.2,
+    "sent": 1185,
+    "failed": 0,
+    "idx": 645
+  },
+  {
+    "episode": "ep02",
+    "final_stage": "report",
+    "wall_s": 113.2,
+    "sent": 1130,
+    "failed": 0,
+    "idx": 619
+  },
+  {
+    "episode": "ep03",
+    "final_stage": "report",
+    "wall_s": 119.5,
+    "sent": 1213,
+    "failed": 0,
+    "idx": 656
+  },
+  {
+    "episode": "ep04",
+    "final_stage": "report",
+    "wall_s": 128.4,
+    "sent": 1280,
+    "failed": 0,
+    "idx": 673
+  },
+  {
+    "episode": "ep05",
+    "final_stage": "report",
+    "wall_s": 130.2,
+    "sent": 1319,
+    "failed": 0,
+    "idx": 704
+  },
+  {
+    "episode": "ep06",
+    "final_stage": "report",
+    "wall_s": 126.9,
+    "sent": 1272,
+    "failed": 0,
+    "idx": 686
+  },
+  {
+    "episode": "ep07",
+    "final_stage": "report",
+    "wall_s": 123.4,
+    "sent": 1251,
+    "failed": 0,
+    "idx": 666
+  }
+]

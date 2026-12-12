@@ -1,0 +1,1218 @@
+=== capture 100..139 x 300  started Thu Dec 10 22:16:10 EET 2026
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s100.sdf  (125 models, 3 survivors: Nurse floor 1, Scrubs floor 0, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+giving up after 15 failures in a row (simulator stalled?) with 0 samples
+s100: exit 2, 0 samples  22:18
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s101.sdf  (158 models, 3 survivors: Scrubs floor 1, Scrubs floor 0, Nurse floor 0)
+=== capture 100..139 x 300  started Thu Dec 10 22:19:08 EET 2026
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s100.sdf  (125 models, 3 survivors: Nurse floor 1, Scrubs floor 0, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 15  (1.18 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 34  (1.18 s/sample)
+  75/300  with a person in view: 49  (1.04 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 69  (1.01 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 80  (1.02 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 96  (1.03 s/sample)
+  175/300  with a person in view: 110  (1.01 s/sample)
+  200/300  with a person in view: 124  (0.98 s/sample)
+  225/300  with a person in view: 139  (0.98 s/sample)
+  250/300  with a person in view: 156  (0.96 s/sample)
+  275/300  with a person in view: 174  (0.95 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 189  (0.95 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s100
+s100: exit 0, 300 samples  22:24
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s101.sdf  (158 models, 3 survivors: Scrubs floor 1, Scrubs floor 0, Nurse floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 16  (0.98 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 33  (0.94 s/sample)
+  75/300  with a person in view: 53  (0.89 s/sample)
+  100/300  with a person in view: 72  (0.89 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 89  (0.92 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 104  (0.93 s/sample)
+  175/300  with a person in view: 120  (0.91 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 133  (0.92 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 150  (0.92 s/sample)
+  250/300  with a person in view: 166  (0.91 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 182  (0.93 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 202  (0.93 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s101
+s101: exit 0, 300 samples  22:29
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s102.sdf  (167 models, 3 survivors: Rescue Randy floor 1, FemaleVisitor floor 0, Rescue Randy floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 14  (1.15 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 31  (1.16 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 44  (1.18 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 60  (1.10 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 74  (1.07 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 89  (1.04 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 108  (1.02 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 122  (1.00 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 138  (1.00 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 151  (1.00 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 166  (1.02 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 183  (1.03 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s102
+s102: exit 0, 300 samples  22:35
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s103.sdf  (183 models, 4 survivors: Scrubs floor 1, FemaleVisitor floor 1, Nurse floor 0, Rescue Randy floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 16  (1.24 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 30  (1.30 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 48  (1.22 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 65  (1.21 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 78  (1.22 s/sample)
+  150/300  with a person in view: 95  (1.20 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 110  (1.19 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 126  (1.19 s/sample)
+  225/300  with a person in view: 138  (1.17 s/sample)
+  250/300  with a person in view: 151  (1.17 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 167  (1.20 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 185  (1.23 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s103
+s103: exit 0, 300 samples  22:42
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s104.sdf  (143 models, 2 survivors: FemaleVisitor floor 0, FemaleVisitor floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 16  (1.36 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 26  (1.23 s/sample)
+  75/300  with a person in view: 37  (1.15 s/sample)
+  100/300  with a person in view: 51  (1.10 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 66  (1.08 s/sample)
+  150/300  with a person in view: 79  (1.03 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 95  (1.03 s/sample)
+  200/300  with a person in view: 108  (1.01 s/sample)
+  225/300  with a person in view: 124  (0.99 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 142  (0.99 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 156  (1.02 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 169  (1.03 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s104
+s104: exit 0, 300 samples  22:48
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s105.sdf  (152 models, 2 survivors: Nurse floor 0, FemaleVisitor floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 12  (1.30 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 28  (1.24 s/sample)
+  75/300  with a person in view: 43  (1.14 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 59  (1.18 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 73  (1.12 s/sample)
+  150/300  with a person in view: 88  (1.05 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  175/300  with a person in view: 106  (1.07 s/sample)
+  200/300  with a person in view: 124  (1.02 s/sample)
+  225/300  with a person in view: 142  (0.99 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 160  (0.99 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 176  (0.98 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 187  (0.97 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s105
+s105: exit 0, 300 samples  22:53
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s106.sdf  (167 models, 2 survivors: Rescue Randy floor 0, Scrubs floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 19  (1.02 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 35  (1.08 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 53  (1.07 s/sample)
+  100/300  with a person in view: 66  (1.04 s/sample)
+  125/300  with a person in view: 87  (1.02 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 102  (1.02 s/sample)
+  175/300  with a person in view: 119  (1.01 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 134  (1.01 s/sample)
+  225/300  with a person in view: 153  (0.99 s/sample)
+  250/300  with a person in view: 173  (0.97 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 189  (0.96 s/sample)
+  300/300  with a person in view: 208  (0.95 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s106
+s106: exit 0, 300 samples  22:59
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s107.sdf  (174 models, 4 survivors: FemaleVisitor floor 0, Rescue Randy floor 0, Survivor Female floor 0, Nurse floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 15  (1.08 s/sample)
+  50/300  with a person in view: 35  (0.98 s/sample)
+  75/300  with a person in view: 53  (0.92 s/sample)
+  100/300  with a person in view: 71  (0.90 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 92  (0.93 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 108  (0.94 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 128  (0.94 s/sample)
+  200/300  with a person in view: 144  (0.93 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 161  (0.93 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 178  (0.93 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 199  (0.94 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 216  (0.94 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s107
+s107: exit 0, 300 samples  23:04
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s108.sdf  (126 models, 3 survivors: Rescue Randy floor 0, Rescue Randy floor 1, FemaleVisitor floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 14  (1.10 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 26  (1.05 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 38  (1.07 s/sample)
+  100/300  with a person in view: 54  (0.99 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 66  (0.97 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 80  (0.95 s/sample)
+  175/300  with a person in view: 99  (0.92 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 116  (0.92 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 129  (0.91 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 144  (0.91 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 158  (0.91 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 173  (0.92 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s108
+s108: exit 0, 300 samples  23:09
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s109.sdf  (137 models, 4 survivors: FemaleVisitor floor 0, Nurse floor 0, Survivor Female floor 0, Rescue Randy floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 12  (0.94 s/sample)
+  50/300  with a person in view: 30  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 44  (0.89 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 58  (1.00 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 72  (0.99 s/sample)
+  150/300  with a person in view: 89  (0.95 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  175/300  with a person in view: 102  (0.95 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 118  (0.96 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 129  (0.95 s/sample)
+  250/300  with a person in view: 146  (0.93 s/sample)
+  275/300  with a person in view: 161  (0.91 s/sample)
+  300/300  with a person in view: 176  (0.89 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s109
+s109: exit 0, 300 samples  23:14
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s110.sdf  (170 models, 3 survivors: Rescue Randy floor 0, FemaleVisitor floor 0, Scrubs floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 20  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 35  (1.04 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 53  (1.03 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 68  (1.00 s/sample)
+  125/300  with a person in view: 81  (0.96 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 95  (0.95 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 107  (0.95 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 124  (0.95 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  225/300  with a person in view: 145  (0.96 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 159  (0.99 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 172  (0.98 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 185  (0.97 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s110
+s110: exit 0, 300 samples  23:20
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s111.sdf  (136 models, 2 survivors: Nurse floor 0, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 6  (1.01 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 17  (0.96 s/sample)
+  75/300  with a person in view: 27  (0.89 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 39  (0.91 s/sample)
+  125/300  with a person in view: 48  (0.88 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 59  (0.89 s/sample)
+  175/300  with a person in view: 73  (0.88 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 82  (0.89 s/sample)
+  225/300  with a person in view: 94  (0.88 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 105  (0.89 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 116  (0.89 s/sample)
+  300/300  with a person in view: 127  (0.88 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s111
+s111: exit 0, 300 samples  23:25
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s112.sdf  (167 models, 3 survivors: FemaleVisitor floor 1, Survivor Female floor 0, Nurse floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 14  (1.08 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 30  (1.09 s/sample)
+  75/300  with a person in view: 41  (0.97 s/sample)
+  100/300  with a person in view: 58  (0.92 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 73  (0.96 s/sample)
+  150/300  with a person in view: 87  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  175/300  with a person in view: 101  (0.94 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 116  (0.94 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 128  (0.92 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 141  (0.93 s/sample)
+  275/300  with a person in view: 157  (0.92 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 167  (0.91 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s112
+s112: exit 0, 300 samples  23:30
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s113.sdf  (138 models, 3 survivors: Nurse floor 0, Rescue Randy floor 1, FemaleVisitor floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 13  (1.20 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 34  (1.18 s/sample)
+  75/300  with a person in view: 50  (1.10 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 68  (1.15 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 84  (1.16 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 100  (1.15 s/sample)
+  175/300  with a person in view: 116  (1.14 s/sample)
+  200/300  with a person in view: 134  (1.12 s/sample)
+  225/300  with a person in view: 150  (1.10 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 168  (1.16 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 181  (1.17 s/sample)
+  300/300  with a person in view: 199  (1.16 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s113
+s113: exit 0, 300 samples  23:37
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s114.sdf  (156 models, 3 survivors: Scrubs floor 0, Rescue Randy floor 0, Nurse floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 12  (2.13 s/sample)
+  50/300  with a person in view: 22  (1.68 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 36  (1.56 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 49  (1.48 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 63  (1.41 s/sample)
+  150/300  with a person in view: 79  (1.35 s/sample)
+  175/300  with a person in view: 90  (1.31 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 101  (1.33 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 114  (1.31 s/sample)
+  250/300  with a person in view: 126  (1.32 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 140  (1.37 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 150  (1.36 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s114
+s114: exit 0, 300 samples  23:44
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s115.sdf  (108 models, 2 survivors: Survivor Female floor 0, Rescue Randy floor 0)
+sensors live, capturing 300 samples
+  25/300  with a person in view: 13  (1.39 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 32  (1.17 s/sample)
+  75/300  with a person in view: 47  (1.05 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 62  (1.18 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 77  (1.15 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 91  (1.11 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 105  (1.08 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 121  (1.07 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 136  (1.06 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 153  (1.04 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 166  (1.04 s/sample)
+  300/300  with a person in view: 181  (1.01 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s115
+s115: exit 0, 300 samples  23:50
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s116.sdf  (183 models, 3 survivors: Nurse floor 0, Rescue Randy floor 1, Scrubs floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 19  (1.24 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 31  (1.11 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 48  (1.06 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 67  (1.07 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 84  (1.09 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 103  (1.06 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 115  (1.05 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 130  (1.04 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 145  (1.02 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 159  (1.01 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 177  (1.01 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 190  (0.99 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s116
+s116: exit 0, 300 samples  23:56
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s117.sdf  (183 models, 3 survivors: Scrubs floor 0, Survivor Female floor 0, Nurse floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 10  (1.11 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 25  (1.02 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 45  (0.99 s/sample)
+  100/300  with a person in view: 63  (0.94 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 86  (0.95 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 102  (0.97 s/sample)
+  175/300  with a person in view: 117  (0.94 s/sample)
+  200/300  with a person in view: 137  (0.93 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 153  (0.93 s/sample)
+  250/300  with a person in view: 172  (0.93 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 189  (0.93 s/sample)
+  300/300  with a person in view: 204  (0.93 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s117
+s117: exit 0, 300 samples  00:01
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s118.sdf  (154 models, 2 survivors: Scrubs floor 0, FemaleVisitor floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 15  (1.04 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 31  (0.99 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 49  (0.99 s/sample)
+  100/300  with a person in view: 63  (0.94 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 79  (0.95 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 96  (0.94 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 113  (0.93 s/sample)
+  200/300  with a person in view: 130  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  225/300  with a person in view: 146  (0.96 s/sample)
+  250/300  with a person in view: 163  (0.95 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 180  (0.95 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 194  (0.96 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s118
+s118: exit 0, 300 samples  00:06
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s119.sdf  (121 models, 4 survivors: Survivor Female floor 0, Survivor Female floor 0, Survivor Female floor 0, Rescue Randy floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 13  (1.17 s/sample)
+  50/300  with a person in view: 30  (1.04 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 44  (1.03 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 61  (1.07 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 74  (1.05 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 88  (1.07 s/sample)
+  175/300  with a person in view: 105  (1.05 s/sample)
+  200/300  with a person in view: 119  (1.03 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 136  (1.02 s/sample)
+  250/300  with a person in view: 154  (1.01 s/sample)
+  275/300  with a person in view: 170  (1.00 s/sample)
+  300/300  with a person in view: 188  (1.00 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s119
+s119: exit 0, 300 samples  00:12
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s120.sdf  (98 models, 3 survivors: Rescue Randy floor 1, Survivor Female floor 1, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 11  (0.95 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 28  (0.97 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 47  (0.96 s/sample)
+  100/300  with a person in view: 66  (0.92 s/sample)
+  125/300  with a person in view: 80  (0.91 s/sample)
+  150/300  with a person in view: 91  (0.90 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  175/300  with a person in view: 104  (0.92 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 118  (0.93 s/sample)
+  225/300  with a person in view: 134  (0.92 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 148  (0.92 s/sample)
+  275/300  with a person in view: 165  (0.92 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 177  (0.92 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s120
+s120: exit 0, 300 samples  00:17
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s121.sdf  (129 models, 2 survivors: Nurse floor 1, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 15  (1.13 s/sample)
+  50/300  with a person in view: 34  (0.99 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 51  (1.00 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 65  (1.00 s/sample)
+  125/300  with a person in view: 82  (0.98 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 97  (1.00 s/sample)
+  175/300  with a person in view: 114  (0.97 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 126  (0.97 s/sample)
+  225/300  with a person in view: 138  (0.96 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 156  (0.97 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 172  (0.99 s/sample)
+  300/300  with a person in view: 187  (0.98 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s121
+s121: exit 0, 300 samples  00:23
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s122.sdf  (115 models, 2 survivors: Rescue Randy floor 0, FemaleVisitor floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 6  (0.98 s/sample)
+  50/300  with a person in view: 18  (0.90 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 26  (0.93 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 40  (0.94 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 52  (0.96 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 68  (0.98 s/sample)
+  175/300  with a person in view: 80  (0.97 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 89  (0.97 s/sample)
+  225/300  with a person in view: 101  (0.95 s/sample)
+  250/300  with a person in view: 112  (0.95 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 127  (0.96 s/sample)
+  300/300  with a person in view: 139  (0.96 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s122
+s122: exit 0, 300 samples  00:28
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s123.sdf  (119 models, 3 survivors: Rescue Randy floor 1, Rescue Randy floor 1, Scrubs floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 11  (1.22 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 25  (1.24 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 40  (1.23 s/sample)
+  100/300  with a person in view: 50  (1.12 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 62  (1.08 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 75  (1.09 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 85  (1.07 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 101  (1.08 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 118  (1.07 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 136  (1.08 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 148  (1.10 s/sample)
+  300/300  with a person in view: 162  (1.08 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s123
+s123: exit 0, 300 samples  00:35
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s124.sdf  (176 models, 3 survivors: Survivor Female floor 0, Scrubs floor 1, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 17  (0.97 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 33  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 47  (0.94 s/sample)
+  100/300  with a person in view: 61  (0.89 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 74  (0.89 s/sample)
+  150/300  with a person in view: 86  (0.86 s/sample)
+  175/300  with a person in view: 101  (0.84 s/sample)
+  200/300  with a person in view: 117  (0.83 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  225/300  with a person in view: 133  (0.86 s/sample)
+  250/300  with a person in view: 149  (0.85 s/sample)
+  275/300  with a person in view: 163  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 181  (0.85 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s124
+s124: exit 0, 300 samples  00:39
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s125.sdf  (119 models, 4 survivors: Scrubs floor 1, Nurse floor 0, FemaleVisitor floor 1, FemaleVisitor floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 18  (1.37 s/sample)
+  50/300  with a person in view: 30  (1.07 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 45  (1.00 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 60  (0.97 s/sample)
+  125/300  with a person in view: 70  (0.92 s/sample)
+  150/300  with a person in view: 83  (0.89 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 98  (0.89 s/sample)
+  200/300  with a person in view: 116  (0.88 s/sample)
+  225/300  with a person in view: 135  (0.86 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 151  (0.87 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 164  (0.88 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 180  (0.90 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s125
+s125: exit 0, 300 samples  00:45
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s126.sdf  (149 models, 2 survivors: Survivor Female floor 0, Scrubs floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 13  (1.10 s/sample)
+  50/300  with a person in view: 25  (0.92 s/sample)
+  75/300  with a person in view: 39  (0.87 s/sample)
+  100/300  with a person in view: 50  (0.83 s/sample)
+  125/300  with a person in view: 65  (0.81 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 74  (0.84 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 90  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 97  (0.85 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 108  (0.85 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 121  (0.85 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 137  (0.90 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 150  (0.91 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s126
+s126: exit 0, 300 samples  00:50
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s127.sdf  (181 models, 3 survivors: FemaleVisitor floor 0, FemaleVisitor floor 1, Scrubs floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 9  (0.85 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 24  (0.85 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 41  (0.85 s/sample)
+  100/300  with a person in view: 59  (0.83 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 78  (0.91 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 94  (0.90 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  175/300  with a person in view: 109  (0.91 s/sample)
+  200/300  with a person in view: 120  (0.89 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 135  (0.88 s/sample)
+  250/300  with a person in view: 147  (0.87 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 163  (0.87 s/sample)
+  300/300  with a person in view: 178  (0.86 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s127
+s127: exit 0, 300 samples  00:55
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s128.sdf  (170 models, 4 survivors: Nurse floor 1, Rescue Randy floor 0, Nurse floor 0, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 13  (1.06 s/sample)
+  50/300  with a person in view: 29  (0.95 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 46  (0.95 s/sample)
+  100/300  with a person in view: 63  (0.90 s/sample)
+  125/300  with a person in view: 80  (0.89 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 97  (0.91 s/sample)
+  175/300  with a person in view: 114  (0.90 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 132  (0.94 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 151  (0.94 s/sample)
+  250/300  with a person in view: 166  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 183  (0.95 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 202  (0.95 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s128
+s128: exit 0, 300 samples  01:00
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s129.sdf  (164 models, 2 survivors: Rescue Randy floor 0, FemaleVisitor floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 15  (0.99 s/sample)
+  50/300  with a person in view: 30  (0.87 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 43  (0.87 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 60  (0.91 s/sample)
+  125/300  with a person in view: 76  (0.87 s/sample)
+  150/300  with a person in view: 93  (0.85 s/sample)
+  175/300  with a person in view: 110  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 131  (0.86 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 147  (0.86 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 164  (0.88 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 180  (0.89 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 197  (0.89 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s129
+s129: exit 0, 300 samples  01:05
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s130.sdf  (132 models, 4 survivors: Survivor Female floor 0, FemaleVisitor floor 0, Nurse floor 0, Rescue Randy floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 18  (0.92 s/sample)
+  50/300  with a person in view: 32  (0.86 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 51  (0.91 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 66  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 81  (0.96 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 95  (0.97 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 107  (0.96 s/sample)
+  200/300  with a person in view: 122  (0.93 s/sample)
+  225/300  with a person in view: 142  (0.92 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 157  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 174  (0.94 s/sample)
+  300/300  with a person in view: 189  (0.93 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s130
+s130: exit 0, 300 samples  01:11
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s131.sdf  (110 models, 4 survivors: Rescue Randy floor 0, Scrubs floor 0, Survivor Female floor 0, Survivor Female floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 11  (0.88 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 21  (0.96 s/sample)
+  75/300  with a person in view: 35  (0.90 s/sample)
+  100/300  with a person in view: 49  (0.89 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 69  (0.89 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 85  (0.91 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 103  (0.92 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 114  (0.92 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 127  (0.91 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 141  (0.92 s/sample)
+  275/300  with a person in view: 159  (0.91 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 175  (0.91 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s131
+s131: exit 0, 300 samples  01:16
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s132.sdf  (108 models, 4 survivors: Scrubs floor 0, Survivor Female floor 0, FemaleVisitor floor 0, Survivor Female floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 16  (0.89 s/sample)
+  50/300  with a person in view: 32  (0.82 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 48  (0.87 s/sample)
+  100/300  with a person in view: 61  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 76  (0.86 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 92  (0.86 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 114  (0.86 s/sample)
+  200/300  with a person in view: 130  (0.85 s/sample)
+  225/300  with a person in view: 146  (0.83 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 164  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 182  (0.87 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 198  (0.87 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s132
+s132: exit 0, 300 samples  01:21
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s133.sdf  (108 models, 4 survivors: Scrubs floor 0, Scrubs floor 0, Scrubs floor 0, Nurse floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 17  (1.14 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 28  (1.07 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 47  (1.10 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 68  (1.11 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 82  (1.10 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 99  (1.06 s/sample)
+  175/300  with a person in view: 114  (1.03 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 126  (1.02 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 145  (1.01 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 162  (1.01 s/sample)
+  275/300  with a person in view: 179  (0.99 s/sample)
+  300/300  with a person in view: 195  (0.97 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s133
+s133: exit 0, 300 samples  01:27
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s134.sdf  (123 models, 4 survivors: Scrubs floor 0, Rescue Randy floor 0, Rescue Randy floor 0, FemaleVisitor floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 12  (1.15 s/sample)
+  50/300  with a person in view: 25  (0.97 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 35  (1.02 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 47  (1.00 s/sample)
+  125/300  with a person in view: 60  (0.96 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 76  (0.96 s/sample)
+  175/300  with a person in view: 91  (0.93 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 103  (0.93 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 120  (0.93 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 134  (0.93 s/sample)
+  275/300  with a person in view: 149  (0.92 s/sample)
+  300/300  with a person in view: 162  (0.91 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s134
+s134: exit 0, 300 samples  01:32
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s135.sdf  (173 models, 2 survivors: Survivor Female floor 0, FemaleVisitor floor 1)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 12  (1.03 s/sample)
+  50/300  with a person in view: 23  (0.90 s/sample)
+  75/300  with a person in view: 34  (0.87 s/sample)
+  100/300  with a person in view: 49  (0.85 s/sample)
+  125/300  with a person in view: 61  (0.84 s/sample)
+  150/300  with a person in view: 76  (0.83 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 88  (0.84 s/sample)
+  200/300  with a person in view: 103  (0.84 s/sample)
+  225/300  with a person in view: 119  (0.83 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 129  (0.84 s/sample)
+  275/300  with a person in view: 140  (0.83 s/sample)
+  300/300  with a person in view: 154  (0.83 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s135
+s135: exit 0, 300 samples  01:37
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s136.sdf  (149 models, 2 survivors: Nurse floor 0, Nurse floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 9  (0.88 s/sample)
+  50/300  with a person in view: 20  (0.82 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 36  (0.83 s/sample)
+set_pose failed; is the world running?
+  100/300  with a person in view: 48  (0.84 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 61  (0.87 s/sample)
+  150/300  with a person in view: 76  (0.85 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 91  (0.85 s/sample)
+  200/300  with a person in view: 104  (0.84 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 117  (0.85 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 131  (0.86 s/sample)
+  275/300  with a person in view: 146  (0.85 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 159  (0.85 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s136
+s136: exit 0, 300 samples  01:41
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s137.sdf  (135 models, 3 survivors: FemaleVisitor floor 1, Survivor Female floor 0, Rescue Randy floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 17  (1.24 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 29  (1.05 s/sample)
+set_pose failed; is the world running?
+  75/300  with a person in view: 41  (1.00 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 58  (1.03 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 73  (1.03 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  150/300  with a person in view: 88  (1.02 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 103  (1.01 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  200/300  with a person in view: 117  (1.05 s/sample)
+  225/300  with a person in view: 133  (1.02 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 145  (1.01 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 162  (1.00 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  300/300  with a person in view: 177  (1.00 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s137
+s137: exit 0, 300 samples  01:47
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s138.sdf  (108 models, 2 survivors: FemaleVisitor floor 0, Nurse floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  25/300  with a person in view: 15  (0.96 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  50/300  with a person in view: 31  (0.96 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 48  (1.00 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 61  (0.99 s/sample)
+set_pose failed; is the world running?
+  125/300  with a person in view: 78  (0.96 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 94  (0.94 s/sample)
+  175/300  with a person in view: 111  (0.91 s/sample)
+  200/300  with a person in view: 126  (0.88 s/sample)
+set_pose failed; is the world running?
+  225/300  with a person in view: 142  (0.88 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  250/300  with a person in view: 152  (0.89 s/sample)
+set_pose failed; is the world running?
+  275/300  with a person in view: 164  (0.88 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 176  (0.88 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s138
+s138: exit 0, 300 samples  01:52
+/mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/worlds/building_s139.sdf  (169 models, 2 survivors: Rescue Randy floor 0, Rescue Randy floor 0)
+sensors live, capturing 300 samples
+set_pose failed; is the world running?
+  25/300  with a person in view: 21  (0.88 s/sample)
+set_pose failed; is the world running?
+  50/300  with a person in view: 39  (0.87 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  75/300  with a person in view: 53  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  100/300  with a person in view: 67  (0.97 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  125/300  with a person in view: 81  (0.99 s/sample)
+set_pose failed; is the world running?
+  150/300  with a person in view: 94  (0.96 s/sample)
+set_pose failed; is the world running?
+  175/300  with a person in view: 107  (0.95 s/sample)
+set_pose failed; is the world running?
+  200/300  with a person in view: 120  (0.93 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  225/300  with a person in view: 137  (0.94 s/sample)
+set_pose failed; is the world running?
+  250/300  with a person in view: 155  (0.94 s/sample)
+set_pose failed; is the world running?
+set_pose failed; is the world running?
+  275/300  with a person in view: 172  (0.94 s/sample)
+set_pose failed; is the world running?
+  300/300  with a person in view: 186  (0.93 s/sample)
+done: /mnt/c/Users/Ali/Desktop/ZERO/Study/Academic Studies/BAU/Fall 2026-2027/fyp2/ai_detection_model/sim_gz/../data/sim_gz/s139
+s139: exit 0, 300 samples  01:58
+=== done Fri Dec 11 01:58:02 EET 2026

@@ -1,2 +1,7 @@
 # Large video outputs (GitHub 100 MB limit)
 *.mp4
+
+# Large generated datasets (kept local; share via Drive/zip)
+ai_detection_model/data/sim_gz/*
+!ai_detection_model/data/sim_gz/capture_log.txt
+ai_detection_model/data/sim_v3/raw/
