@@ -9,7 +9,8 @@
 
 - **Title (FYP1):** a multi-modal morphobot for autonomous terrestrial–aerial obstacle crossing. It is a hybrid robot: a **UGV** (ground rover) by default, and it **transforms into a UAV** (quadcopter) when ground locomotion is not enough (obstacles, gaps, stairs, blocked paths). [R]
 - **Team:** Ahmad Hassan, Ali Yehya, Bashar Al Zein, Mohammad Fakih. Beirut Arab University (BAU), Electrical & Computer Engineering.
-- **Status:** FYP1 is done and defended (report and slides exist). We are now in **FYP2**: the build, CAD, simulation, and presentation.
+- **Status:** FYP1 is done and defended (report and slides exist). We are now in **FYP2**: the build, CAD, simulation, the AI model (Gazebo, §5b), and presentation.
+- **Approved extra feature:** a Ground Operations Team station (several operators, live map, victim reports, commands). Spec in `Instruction.md` §3; tracker sim-18…25 and elec-6.
 - **Goal / contribution:** make a multi-modal morphobot that is scalable, cheap and replicable by students. Main application: **search and rescue in disaster zones** for underfunded emergency departments. The modular sensor layout allows DIY customization. [R]
 - **Closest reference robots:**
   - **Caltech ATMO (2025):** flies and drives, 5.5 kg, 6S LiPo. One motor tilts all 4 arms 0–90°, and the prop guard doubles as the wheel. **Our design is closest to ATMO.**
@@ -31,8 +32,8 @@
 | Transform servos | **8 × 45 kg·cm** standard-size servos (40 × 20 × 40.5 mm). FYP1: 2 per arm on the same axis, rotating the arm 90°. Current design: 1 per joint (see §4) [R][D] |
 | Wheel drive | 4 × **N20 encoder gearmotor**, 1000 rpm, **10:1** to the wheel → 100 rpm, about 2.09 m/s max with a Ø400 wheel [R] |
 | Main computer | **Raspberry Pi 5**: state machine, ROS 2, sensor comms, decision layer [R] |
-| AI computer | **NVIDIA Jetson Nano**: camera → MobileNetV2 [R] |
-| LiDAR | **2 × YDLIDAR T-mini Plus** (38.6 × 38.6 × 33.9 mm, 360°, range about 0.05–12 m) [R][D] |
+| AI computer | **NVIDIA Jetson Nano**: camera → MobileNetV2 [R]. FYP2 AI design: PersonNet v4 + TravNet on the same Jetson (§5b) |
+| LiDAR | FYP1: **2 × YDLIDAR T-mini Plus** (38.6 × 38.6 × 33.9 mm, 360°, range about 0.05–12 m) [R][D]. **FYP2 AI design (decided 12/12/2026, Ali): 2 × RoboSense Airy 3D**, one dome up and one dome down (§5b). The v2.0 / v3.x browser sims still model the two 2-D T-minis |
 | GNSS + compass | **HGLRC M100-5883** [R] |
 | Other | camera module, Raspberry Pi Pico (in the budget), IMU [R] |
 | Added in FYP2 | 4 × **6808 bearing** (40 × 52 × 7 mm) for the wheel hubs [CAD] |
@@ -121,6 +122,36 @@
   - **Person detector ≥ 80 %** → stop, take a GNSS position, alert the base. **This is an FYP2 addition, not in the FYP1 report.**
 - In the sim, the AI confidence values are **modelled** from what the camera sees. They are a stand-in for the trained networks, and the page says so.
 
+## 5b. AI design in Gazebo (FYP2, `ai_detection_model/`, owner Ali)
+
+Full details and every result: `ai_detection_model/sim_gz/README.md`. Gazebo Harmonic in WSL Ubuntu 24.04; AI in Windows Python (PyTorch, ONNX Runtime). AI code is edited only inside `ai_detection_model/`.
+
+- **Sensors (sim model, [A] until the Airy datasheet is checked):** 2 × Airy, each 360° × 90° hemisphere, 32 × 450 beams, 0.10–30 m, 10 Hz, Gazebo noise σ 1 cm; top dome at +0.1065 m looking up, bottom dome at −0.1065 m looking down. Front RGB camera 640 × 360, 96° (1.68 rad) HFOV, 0.21 m forward, 6.8° down. The robot's own body is removed from the clouds.
+- **Robot in the AI sim (not the §4 envelope):** body box 1.04 × 0.68 m, radius 0.35 m, max step 0.16 m, drive gap 0.55 m, crouch gap 0.40 m, drive 0.4 m/s, crouch 0.2 m/s. Decision 12/12/2026: keep these, no retraining for now. **Open:** they differ from §4/§5 (0.9 × 0.32 m, gaps 0.565 / 0.473 m, step 0.05 m [A]), and the smallest accepted opening (1.1 m) is below the flight span (about 1.23 m).
+- **Models:**
+  - **PersonNet v4** (SSDLite320-MobileNetV3, Gazebo + Penn-Fudan photos): test buildings AP50 0.868, false alarms 0.4 % of frames at gate 0.5. Replaces the FYP1 person rule.
+  - **TravNet** (BEV U-Net, 1.2 M parameters, both Airy clouds → free / crouch / blocked / drop per 5 cm): mIoU 0.70 under 2 m, unsafe rate 7 %. Replaces the FYP1 MobileNetV2 85 % rule in this design.
+  - **Fusion:** camera box + LiDAR → survivor position, p90 error 0.81 m.
+- **Autonomy (no building plan given):**
+  - Building extent and the slab opening come from the upper Airy's ceiling map: the opening is found within 0.1 m on real Airy scans.
+  - Position comes from odometry + LiDAR scan matching against the robot's own wall map. A new floor takes its heading from the other floor's outer walls; a match at the edge of the search window is rejected.
+  - AI search policy: survivor belief map, next best view, decides itself when to fly up / down and when the search is over.
+  - A survivor is reported after 3 sightings, from 2 viewpoints, inside the mapped building, with mean score ≥ 0.8.
+  - Each mission ends with an INSARAG-style report: V-n by floor, distance from the entry ± 0.8 m, time, the opening and the area searched.
+- **Realism:** the v3.1 values (§6) are used: LiDAR 2 cm + 1 % dropout, `odoWalk` 0.1 m/√m, `gyroWalk` 0.5 °/√s, `flightDrift` 0.04 m/√s, 100 trials with the Wilson interval (`sim_gz/ai/realism.py`).
+- **Results (12/12/2026):**
+  - **Live Gazebo, 4 unseen test buildings:** 9 / 9 survivors found, 0 false reports, 13 unsafe steps, position error 7–17 cm mean (max 37 cm). Every mission flew up and down by itself and ended the search by itself.
+  - **Fast benchmark, 100 unseen buildings:** AI search success 90 % (Wilson 95 % 83–94 %), survivors found 97 %, 0 false reports. With the detector at 0.4 × recall: 86 %. Frontier baseline: 69 % (25 % at 0.4 × recall).
+- **Known limits:**
+  - TravNet's misses (blocked strips called free) cause most unsafe steps.
+  - Live missions start just inside the door: TravNet was not trained outdoors.
+  - Motion is kinematic with simulated odometry noise.
+- **v3 building with the AI (`ai_detection_model/sim_v3_ai/`, Ali, 12/12/2026):** the Gazebo brain drives the v3.1 simulator page live (`morphobot-v3.1/` untouched).
+  - Storey 0: V1 found, 0 unsafe.
+  - Storeys 2–3: both holes are found from below and the robot flies up and down safely. V2 is not found (it needs a look over the wall). V3 is seen but discarded by the building-extent rule.
+  - TravNet on v3 geometry: unsafe rate 25–28 %. PersonNet v4 on v3 frames: AP50 0.73.
+  - Facade-window entry and more than 2 floors are not done.
+
 ## 6. Simulation files (built with the "teardown" Claude skill)
 
 - **Skill:** `elvarofficial/teardown`, installed at `~/.claude/skills/teardown`. Build a folder with `node $HOME\.claude\skills\teardown\sims\build.mjs .\<folder>` → `teardown-out\dist\<folder>.html` (single file, works offline).
@@ -206,6 +237,7 @@
 | `trials` | 100 | [A] | trials per batch (seed, seed+1, …) | Wilson score interval, 95 %: standard reliability reporting |
 | `timeLimit` | 900 s | [A] | mission time limit per trial | assumed |
 
+- **Gazebo AI sim:** `ai_detection_model/sim_gz/` (worlds, Airy robot model, AI scripts, live evaluation). v3 building with the AI: `ai_detection_model/sim_v3_ai/`. See §5b.
 - **Planned scenarios:** flooded / disaster zone (fly over water and debris, maybe drop a supply), and burning building (navigate through smoke with LiDAR, gas and heat sensors).
 
 ## 7. SolidWorks
