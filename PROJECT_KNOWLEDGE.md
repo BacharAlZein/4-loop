@@ -10,6 +10,7 @@
 - **Title (FYP1):** a multi-modal morphobot for autonomous terrestrial–aerial obstacle crossing. It is a hybrid robot: a **UGV** (ground rover) by default, and it **transforms into a UAV** (quadcopter) when ground locomotion is not enough (obstacles, gaps, stairs, blocked paths). [R]
 - **Team:** Ahmad Hassan, Ali Yehya, Bashar Al Zein, Mohammad Fakih. Beirut Arab University (BAU), Electrical & Computer Engineering.
 - **Status:** FYP1 is done and defended (report and slides exist). We are now in **FYP2**: the build, CAD, simulation, the AI model (Gazebo, §5b), and presentation.
+- **FYP2 is validated in simulation, not built (Ali, Dec 2026):** because of cost and the situation in Lebanon, the robot was not built physically; implementation and results are shown in Gazebo and the browser sims. The FYP2 report (`ai_detection_model/docs/report/FYP2_Report.docx` / `.pdf`, 84 pages) and the slide script for Claude in PowerPoint (`FYP2_Presentation_Script.md`, 34 slides, official FYP2 outline) are in `ai_detection_model/docs/report/`. Figures and the scripts that draw them are in `figures/` and `tools/` there.
 - **Approved extra feature:** a Ground Operations Team station (several operators, live map, victim reports, commands). Spec in `Instruction.md` §3; tracker sim-18…25 and elec-6.
 - **Goal / contribution:** make a multi-modal morphobot that is scalable, cheap and replicable by students. Main application: **search and rescue in disaster zones** for underfunded emergency departments. The modular sensor layout allows DIY customization. [R]
 - **Closest reference robots:**
@@ -22,20 +23,20 @@
 | Part | Spec |
 |---|---|
 | Mass | 3.71–4.11 kg (sim uses 3.9 kg) [R] |
-| Cost | about $2,145 [R] |
+| Cost | about $2,145 [R]. **FYP2 revised design: about $4,738, 4,220–4,620 g** (FYP2 report Table III.2; the 2 Airy LiDARs are $2,198 of it) |
 | Structure | 13 printed parts, PETG / CF-PLA: chassis plus 4 arms, each arm = wheel + main arm + servo cover [R] |
 | Flight motors | 4 × **MAD 5010 EEE 370KV**, Ø56 × 32.7 mm, about 162 g. M3 bolt patterns D25 and D30 both listed; our CAD uses D25 [R][D] |
 | Props | 4 × **14″ 3-blade** (Ø356 mm) [R] |
 | ESC | 4 × 60 A [R] |
 | Battery | **6S LiPo 22.2 V**, about 155 × 48 × 50 mm [R][D] |
-| Flight controller | **SpeedyBee H7**, 30.5 mm stack [R] |
+| Flight controller | **SpeedyBee H7**, 30.5 mm stack [R]. **FYP2 key parts (Ali): Holybro Pixhawk 6X** (PX4), $400 in the FYP2 budget |
 | Transform servos | **8 × 45 kg·cm** standard-size servos (40 × 20 × 40.5 mm). FYP1: 2 per arm on the same axis, rotating the arm 90°. Current design: 1 per joint (see §4) [R][D] |
 | Wheel drive | 4 × **N20 encoder gearmotor**, 1000 rpm, **10:1** to the wheel → 100 rpm, about 2.09 m/s max with a Ø400 wheel [R] |
 | Main computer | **Raspberry Pi 5**: state machine, ROS 2, sensor comms, decision layer [R] |
 | AI computer | **NVIDIA Jetson Nano**: camera → MobileNetV2 [R]. FYP2 AI design: PersonNet v4 + TravNet on the same Jetson (§5b) |
 | LiDAR | FYP1: **2 × YDLIDAR T-mini Plus** (38.6 × 38.6 × 33.9 mm, 360°, range about 0.05–12 m) [R][D]. **FYP2 AI design (decided 12/12/2026, Ali): 2 × RoboSense Airy 3D**, one dome up and one dome down (§5b). The v2.0 / v3.x browser sims still model the two 2-D T-minis |
 | GNSS + compass | **HGLRC M100-5883** [R] |
-| Other | camera module, Raspberry Pi Pico (in the budget), IMU [R] |
+| Other | camera module, Raspberry Pi Pico (in the budget), IMU [R]. **FYP2 key parts (Ali): ESP32-S3** (DevKitC-1) replaces the Pico as the real-time servo / wheel-motor controller; the Pi 5 and the camera are now in the budget |
 | Added in FYP2 | 4 × **6808 bearing** (40 × 52 × 7 mm) for the wheel hubs [CAD] |
 
 ## 3. Software / autonomy (FYP1 report)
@@ -151,6 +152,19 @@ Full details and every result: `ai_detection_model/sim_gz/README.md`. Gazebo Har
   - Storeys 2–3: both holes are found from below and the robot flies up and down safely. V2 is not found (it needs a look over the wall). V3 is seen but discarded by the building-extent rule.
   - TravNet on v3 geometry: unsafe rate 25–28 %. PersonNet v4 on v3 frames: AP50 0.73.
   - Facade-window entry and more than 2 floors are not done.
+- **Real v1.6 robot in Gazebo (`sim_gz/ai/v16*.py`, Ali, 13/12/2026):** the AI robot above stays the planner (size kept, decision 12/12). The real v1.6 robot (70 meshes exported from the v1.6 sim, `sim_gz/models/morphobot_v16/`) follows its path as a separate executor, `RealRobot` in `v16_exec.py`, which shows the transformations in the video.
+  - Ground-truth physics only (never fed to the AI): every frame checks about 13.6 k mesh surface points (2.5 cm) of every part against the world SDF's collision boxes, and fits the ground (tilt, lift, supports over the slab opening).
+  - Every move (drive line, turn, back-off, transformation, take-off, landing, floor flight) is simulated frame by frame before it is chosen.
+  - Rules from v3.1: step 0.05 m on wheels, 0.12 m crawling; flight clearance 0.10 m (0.05 m only when nothing else fits). New rule [A] (our reading): after transforming on taller rubble it may move down off it, never onto anything higher than the mode's limit.
+  - It also uses stance lookahead (picks the mode that runs furthest ahead, 0.6 m), a 12-frame dwell before going back to wheels, and dog-leg flights around walls.
+  - Mode sizes measured from the exported v1.6 meshes (`outputs/search/v16_mode_dims.json`), L × W × top: drive 0.83 × 0.32 × 0.535 m, crouch 1.25 × 0.32 × 0.417 m, crawl gait 1.00 × 0.74 × 0.463 m, kneel 1.31 × 0.32 × 0.42 m, flight 0.83 × 1.08 × 0.32 m. **Open:** these differ from the §4 v2.0 envelope (drive about 0.9 m long, crouch top 0.443 m and 1.32 m long); not reconciled.
+- **Final results (13/12/2026, demo building s137, `outputs/search/gz_mission_s137_ai_search_v16phys.*`):**
+  - **Live mission:** 3 / 3 survivors, 0 false reports, search complete at 527 s, 136 m, flew up and down by itself (2 floor changes). 1 unsafe step (AI robot, floor 1). Position error 23 cm mean, 41 cm p95, 43 cm max: higher than the 12/12 runs (7–17 cm mean).
+  - **Real robot in the same run:** 8,039 frames, 0 collision frames, 0 frames over the opening, 0 step-rule frames, 0 unresolved moves. 10 hops, 24 crawls, 4 crouches, 2 floor flights, 5 back-offs.
+  - **Live LiDAR monitor vs geometry:** caught 7 of 10 fly-overs and 26 of 33 crawls, 0 false events. The physical check catches the rest at contact.
+  - **Replays** (`v16_replay.py` on 3 recorded missions, 10,101 / 12,383 / 10,450 frames): 0 / 0 / 0 / 0 (collision, opening, rule, unresolved) in all three (`outputs/search/v16_replay_final.json`).
+- **Run it:** in PowerShell, `wsl -d Ubuntu-24.04 -u root -- bash /mnt/c/.../ai_detection_model/sim_gz/run_mission_sim.sh 137 --demo`, then `python sim_gz/ai/gz_mission.py --seed 137 --smooth --video --v16-trace` (about 45 min with the video). Stop with `sim_gz/stop_sim.sh` the same way. If WSL hangs: `wsl --terminate Ubuntu-24.04`.
+- **Kept local, not in git:** mp4 / webm recordings, the screenshot folders in `outputs/sim_v3_ai/*_shots/` (only `live_ground_shots/page_002.png` is pushed, for slide 18), the `*_v16trace.pkl` replay inputs, and `outputs/transitions/transitions_300-399.json`. Ask Ali for them.
 
 ## 6. Simulation files (built with the "teardown" Claude skill)
 
