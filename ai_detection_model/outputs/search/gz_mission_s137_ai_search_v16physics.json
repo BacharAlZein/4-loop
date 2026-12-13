@@ -1,0 +1,702 @@
+{
+ "frames": 9448,
+ "collision_frames": 63,
+ "over_opening_frames": 37,
+ "max_depth_m": 0.075,
+ "hops_live": 4,
+ "hops_contact": 10,
+ "crawls_live": 5,
+ "crawls_contact": 17,
+ "crouches_live": 0,
+ "crouches_contact": 0,
+ "floor_flights": 2,
+ "rule_frames": 1,
+ "turns_skipped": 34,
+ "hold_calls": 123,
+ "takeoff_moved": 0,
+ "landing_moved": 1,
+ "unresolved": 2,
+ "contacts": {
+  "roll -> tilted": 0.075,
+  "roll -> pile": 0.07,
+  "disc -> tilted": 0.054,
+  "roll -> rubble": 0.015
+ },
+ "incidents": [
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.015
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.033
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.019
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.05
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.028
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.066
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.04
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.048
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.054
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.062
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.066
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.069
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.073
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.073
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.075
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.075
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   10.83,
+   0.4,
+   0.0,
+   "drive",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.074
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.07
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.075
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.061
+    ],
+    [
+     "roll_FL",
+     "pile_5",
+     0.058
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.074
+    ],
+    [
+     "roll_FL",
+     "pile_5",
+     0.07
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.061
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.074
+    ],
+    [
+     "roll_FL",
+     "pile_5",
+     0.07
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.053
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "pile_5",
+     0.065
+    ],
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.058
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.044
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "pile_5",
+     0.054
+    ],
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.043
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.03
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: FLIPPING ARMS: WHEELS IN THE AIR",
+   10.83,
+   0.4,
+   0.0,
+   "kneel",
+   [
+    [
+     "roll_FL",
+     "pile_5",
+     0.041
+    ],
+    [
+     "roll_FL",
+     "tilted_slab",
+     0.017
+    ],
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.016
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.027
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.041
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.055
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.062
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.07
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.067
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.07
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.061
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.05
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.037
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: TAKING OFF",
+   10.83,
+   0.4,
+   0.0,
+   "spun",
+   [
+    [
+     "roll_FR",
+     "tilted_slab",
+     0.023
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: STANDING UP: WHEELS ROLL IN",
+   11.09,
+   -0.93,
+   3.2,
+   "kneel",
+   [
+    [
+     "roll_FR",
+     "rubble_47",
+     0.015
+    ]
+   ]
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   11.09,
+   -0.93,
+   3.2,
+   "drive",
+   [
+    [
+     "roll_FR",
+     "rubble_47",
+     0.015
+    ]
+   ]
+  ],
+  [
+   "left behind: moved to the search robot",
+   10.4,
+   -2.65,
+   3.2,
+   "no way to the search robot's path yet"
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   11.55,
+   1.31,
+   3.2,
+   "drive",
+   "support over the opening"
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   11.55,
+   1.31,
+   3.2,
+   "drive",
+   "support over the opening"
+  ],
+  [
+   "REAL ROBOT: KNEELING: WHEELS ROLL OUT, BODY ONTO ITS FEET",
+   11.55,
+   1.31,
+   3.2,
+   "drive",
+   "support over the opening"
+  ]
+ ]
+}

@@ -1,0 +1,406 @@
+{
+ "source": "morphobot-v3.1/robot.js (buildRobot), morph.js P / LEGS",
+ "axes": "three.js: x forward, y up, z side",
+ "P": {
+  "ax": 0.215,
+  "zy": 0.07,
+  "zr": 0.03,
+  "L": 0.235,
+  "wheelR": 0.2,
+  "wheelMid": 0.031,
+  "propR": 0.1778,
+  "servoRate": 120
+ },
+ "legs": [
+  {
+   "name": "FL",
+   "fx": 1,
+   "side": 1
+  },
+  {
+   "name": "FR",
+   "fx": 1,
+   "side": -1
+  },
+  {
+   "name": "RL",
+   "fx": -1,
+   "side": 1
+  },
+  {
+   "name": "RR",
+   "fx": -1,
+   "side": -1
+  }
+ ],
+ "parts": {
+  "body": [
+   {
+    "mesh": "body_ecebe6.stl",
+    "color": "#ecebe6",
+    "triangles": 2940
+   },
+   {
+    "mesh": "body_f4f3ef.stl",
+    "color": "#f4f3ef",
+    "triangles": 588
+   },
+   {
+    "mesh": "body_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 288
+   },
+   {
+    "mesh": "body_1b1d20.stl",
+    "color": "#1b1d20",
+    "triangles": 2524
+   },
+   {
+    "mesh": "body_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 568
+   },
+   {
+    "mesh": "body_2e7d5b.stl",
+    "color": "#2e7d5b",
+    "triangles": 96
+   },
+   {
+    "mesh": "body_1e2124.stl",
+    "color": "#1e2124",
+    "triangles": 36
+   },
+   {
+    "mesh": "body_d9822b.stl",
+    "color": "#d9822b",
+    "triangles": 588
+   },
+   {
+    "mesh": "body_2f6e4b.stl",
+    "color": "#2f6e4b",
+    "triangles": 48
+   },
+   {
+    "mesh": "body_8c939c.stl",
+    "color": "#8c939c",
+    "triangles": 156
+   },
+   {
+    "mesh": "body_2b4f7a.stl",
+    "color": "#2b4f7a",
+    "triangles": 60
+   },
+   {
+    "mesh": "body_c9a24e.stl",
+    "color": "#c9a24e",
+    "triangles": 320
+   },
+   {
+    "mesh": "body_0e1013.stl",
+    "color": "#0e1013",
+    "triangles": 352
+   },
+   {
+    "mesh": "body_24272b.stl",
+    "color": "#24272b",
+    "triangles": 2400
+   }
+  ],
+  "yaw_FL": [
+   {
+    "mesh": "yaw_FL_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 1764
+   },
+   {
+    "mesh": "yaw_FL_24272b.stl",
+    "color": "#24272b",
+    "triangles": 600
+   },
+   {
+    "mesh": "yaw_FL_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 112
+   },
+   {
+    "mesh": "yaw_FL_c9a24e.stl",
+    "color": "#c9a24e",
+    "triangles": 48
+   }
+  ],
+  "roll_FL": [
+   {
+    "mesh": "roll_FL_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 2964
+   },
+   {
+    "mesh": "roll_FL_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 1440
+   },
+   {
+    "mesh": "roll_FL_1b1d20.stl",
+    "color": "#1b1d20",
+    "triangles": 576
+   },
+   {
+    "mesh": "roll_FL_1d2024.stl",
+    "color": "#1d2024",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_FL_b8332a.stl",
+    "color": "#b8332a",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_FL_202327.stl",
+    "color": "#202327",
+    "triangles": 396
+   },
+   {
+    "mesh": "roll_FL_454b54.stl",
+    "color": "#454b54",
+    "triangles": 3904
+   },
+   {
+    "mesh": "roll_FL_5b626c.stl",
+    "color": "#5b626c",
+    "triangles": 2076
+   },
+   {
+    "mesh": "roll_FL_25282c.stl",
+    "color": "#25282c",
+    "triangles": 864
+   },
+   {
+    "mesh": "roll_FL_c8ccd2.stl",
+    "color": "#c8ccd2",
+    "triangles": 588
+   }
+  ],
+  "yaw_FR": [
+   {
+    "mesh": "yaw_FR_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 1764
+   },
+   {
+    "mesh": "yaw_FR_24272b.stl",
+    "color": "#24272b",
+    "triangles": 600
+   },
+   {
+    "mesh": "yaw_FR_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 112
+   },
+   {
+    "mesh": "yaw_FR_c9a24e.stl",
+    "color": "#c9a24e",
+    "triangles": 48
+   }
+  ],
+  "roll_FR": [
+   {
+    "mesh": "roll_FR_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 2964
+   },
+   {
+    "mesh": "roll_FR_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 1440
+   },
+   {
+    "mesh": "roll_FR_1b1d20.stl",
+    "color": "#1b1d20",
+    "triangles": 576
+   },
+   {
+    "mesh": "roll_FR_1d2024.stl",
+    "color": "#1d2024",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_FR_b8332a.stl",
+    "color": "#b8332a",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_FR_202327.stl",
+    "color": "#202327",
+    "triangles": 396
+   },
+   {
+    "mesh": "roll_FR_454b54.stl",
+    "color": "#454b54",
+    "triangles": 3904
+   },
+   {
+    "mesh": "roll_FR_5b626c.stl",
+    "color": "#5b626c",
+    "triangles": 2076
+   },
+   {
+    "mesh": "roll_FR_25282c.stl",
+    "color": "#25282c",
+    "triangles": 864
+   },
+   {
+    "mesh": "roll_FR_c8ccd2.stl",
+    "color": "#c8ccd2",
+    "triangles": 588
+   }
+  ],
+  "yaw_RL": [
+   {
+    "mesh": "yaw_RL_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 1764
+   },
+   {
+    "mesh": "yaw_RL_24272b.stl",
+    "color": "#24272b",
+    "triangles": 600
+   },
+   {
+    "mesh": "yaw_RL_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 112
+   },
+   {
+    "mesh": "yaw_RL_c9a24e.stl",
+    "color": "#c9a24e",
+    "triangles": 48
+   }
+  ],
+  "roll_RL": [
+   {
+    "mesh": "roll_RL_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 2964
+   },
+   {
+    "mesh": "roll_RL_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 1440
+   },
+   {
+    "mesh": "roll_RL_1b1d20.stl",
+    "color": "#1b1d20",
+    "triangles": 576
+   },
+   {
+    "mesh": "roll_RL_1d2024.stl",
+    "color": "#1d2024",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_RL_b8332a.stl",
+    "color": "#b8332a",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_RL_202327.stl",
+    "color": "#202327",
+    "triangles": 396
+   },
+   {
+    "mesh": "roll_RL_454b54.stl",
+    "color": "#454b54",
+    "triangles": 3904
+   },
+   {
+    "mesh": "roll_RL_5b626c.stl",
+    "color": "#5b626c",
+    "triangles": 2076
+   },
+   {
+    "mesh": "roll_RL_25282c.stl",
+    "color": "#25282c",
+    "triangles": 864
+   },
+   {
+    "mesh": "roll_RL_c8ccd2.stl",
+    "color": "#c8ccd2",
+    "triangles": 588
+   }
+  ],
+  "yaw_RR": [
+   {
+    "mesh": "yaw_RR_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 1764
+   },
+   {
+    "mesh": "yaw_RR_24272b.stl",
+    "color": "#24272b",
+    "triangles": 600
+   },
+   {
+    "mesh": "yaw_RR_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 112
+   },
+   {
+    "mesh": "yaw_RR_c9a24e.stl",
+    "color": "#c9a24e",
+    "triangles": 48
+   }
+  ],
+  "roll_RR": [
+   {
+    "mesh": "roll_RR_3a3e45.stl",
+    "color": "#3a3e45",
+    "triangles": 2964
+   },
+   {
+    "mesh": "roll_RR_a9b0b9.stl",
+    "color": "#a9b0b9",
+    "triangles": 1440
+   },
+   {
+    "mesh": "roll_RR_1b1d20.stl",
+    "color": "#1b1d20",
+    "triangles": 576
+   },
+   {
+    "mesh": "roll_RR_1d2024.stl",
+    "color": "#1d2024",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_RR_b8332a.stl",
+    "color": "#b8332a",
+    "triangles": 192
+   },
+   {
+    "mesh": "roll_RR_202327.stl",
+    "color": "#202327",
+    "triangles": 396
+   },
+   {
+    "mesh": "roll_RR_454b54.stl",
+    "color": "#454b54",
+    "triangles": 3904
+   },
+   {
+    "mesh": "roll_RR_5b626c.stl",
+    "color": "#5b626c",
+    "triangles": 2076
+   },
+   {
+    "mesh": "roll_RR_25282c.stl",
+    "color": "#25282c",
+    "triangles": 864
+   },
+   {
+    "mesh": "roll_RR_c8ccd2.stl",
+    "color": "#c8ccd2",
+    "triangles": 588
+   }
+  ]
+ }
+}

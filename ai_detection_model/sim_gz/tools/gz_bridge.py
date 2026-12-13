@@ -6,10 +6,13 @@ The brain sends one JSON line per request; the bridge answers with one JSON head
         header {"ok": true, "pose": [x, y, z, yaw] (ground truth), "w": 640, "h": 360, "n_top": N, "n_bottom": M}
         then   RGB uint8 h*w*3, top cloud float32 N*3, bottom cloud float32 M*3 (robot frame, as in the dataset)
     {"cmd": "ping"}                              -> {"ok": true, "sim_time": t, "chase": bool}
-    {"cmd": "move", "poses": [[x, y, z, yaw], ...], "dt": 0.05, "every": 2}
+    {"cmd": "move", "poses": [[x, y, z, yaw], ...], "dt": 0.05, "every": 2,
+     "parts": [[[name, x, y, z, qw, qx, qy, qz], ...], ...]   (optional, one list per pose)}
         -> step the robot through the poses (dt seconds apart, wall clock) so the motion looks continuous in
            the Gazebo view; with the demo world (tools/make_demo_world.py) every `every`-th step also grabs
            the 3-D follow camera. Reply header {"ok": true, "n": N, "w": 640, "h": 360} then N RGB frames.
+           "parts" also poses the real-robot (v1.6) part models of the demo world in the same step; they are
+           invisible to the robot's own camera and LiDARs (visibility flags), so the AI's input is unchanged.
 
 Motion is kinematic (teleport between sensing points every 0.5 m, like the dataset capture), so the mission
 tests perception and search decisions with real rendered sensors; wheel/terrain dynamics are out of scope.
@@ -27,7 +30,9 @@ import socket
 import time
 
 import numpy as np
+from gz.msgs10.boolean_pb2 import Boolean
 from gz.msgs10.image_pb2 import Image
+from gz.msgs10.pose_v_pb2 import Pose_V
 
 from capture_dataset import Robot, to_base
 from check_sensors import cloud_to_xyzi
@@ -56,13 +61,26 @@ def chase_after(bot: Robot, after: float, timeout=0.6):
     return None
 
 
-def move(bot: Robot, poses, dt=0.05, every=2):
+def set_parts(bot: Robot, parts):
+    req = Pose_V()
+    for name, x, y, z, qw, qx, qy, qz in parts:
+        p = req.pose.add()
+        p.name = name
+        p.position.x, p.position.y, p.position.z = x, y, z
+        p.orientation.w, p.orientation.x, p.orientation.y, p.orientation.z = qw, qx, qy, qz
+    ok, _ = bot.node.request(f"/world/{bot.world}/set_pose_vector", req, Pose_V, Boolean, 2000)
+    return ok
+
+
+def move(bot: Robot, poses, dt=0.05, every=2, parts=None):
     frames = []
     grab = has_chase(bot)
     for k, (x, y, z, yaw) in enumerate(poses):
         t0 = time.time()
         before = bot.sim_time()
         bot.teleport(x, y, z, yaw)
+        if parts:
+            set_parts(bot, parts[k])
         if grab and (k % every == every - 1 or k == len(poses) - 1):
             img = chase_after(bot, before + 0.01)
             if img is not None:
@@ -120,7 +138,8 @@ def main():
                 if req.get("cmd") == "ping":
                     f.write((json.dumps({"ok": True, "sim_time": bot.sim_time(), "chase": has_chase(bot)}) + "\n").encode())
                 elif req.get("cmd") == "move":
-                    frames = move(bot, req["poses"], float(req.get("dt", 0.05)), int(req.get("every", 2)))
+                    frames = move(bot, req["poses"], float(req.get("dt", 0.05)), int(req.get("every", 2)),
+                                  req.get("parts"))
                     h, w = frames[0].shape[:2] if frames else (0, 0)
                     f.write((json.dumps({"ok": True, "n": len(frames), "w": w, "h": h}) + "\n").encode())
                     for fr in frames:

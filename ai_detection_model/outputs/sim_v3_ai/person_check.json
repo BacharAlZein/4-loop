@@ -1,0 +1,102 @@
+{
+ "test_frames": 761,
+ "positive_frames": 560,
+ "v4 (Gazebo)": {
+  "0.5": {
+   "ap50": 0.728850912435888,
+   "max_recall": 0.9375,
+   "n_gt": 560,
+   "gate": 0.5,
+   "box_recall": 0.6375,
+   "box_precision": 0.8581730769230769,
+   "fp_boxes": 59,
+   "frame_auc": 0.8616027007818053,
+   "frame_tpr": 0.6982142857142857,
+   "frame_fpr": 0.08955223880597014,
+   "frames_pos": 560,
+   "frames_neg": 201
+  },
+  "0.8": {
+   "ap50": 0.728850912435888,
+   "max_recall": 0.9375,
+   "n_gt": 560,
+   "gate": 0.8,
+   "box_recall": 0.5714285714285714,
+   "box_precision": 0.9116809116809117,
+   "fp_boxes": 31,
+   "frame_auc": 0.8616027007818053,
+   "frame_tpr": 0.6071428571428571,
+   "frame_fpr": 0.04975124378109453,
+   "frames_pos": 560,
+   "frames_neg": 201
+  },
+  "cpu_ms_per_frame": 19.7,
+  "by_size": {
+   "box height 0-20 px": {
+    "frames": 29,
+    "frame_tpr@0.5": 0.0
+   },
+   "box height 20-40 px": {
+    "frames": 87,
+    "frame_tpr@0.5": 0.08
+   },
+   "box height 40-80 px": {
+    "frames": 235,
+    "frame_tpr@0.5": 0.753
+   },
+   "box height 80-999 px": {
+    "frames": 209,
+    "frame_tpr@0.5": 0.99
+   }
+  }
+ },
+ "v3 (v3 sim, in-domain)": {
+  "0.5": {
+   "ap50": 0.9810252901470651,
+   "max_recall": 1.0,
+   "n_gt": 560,
+   "gate": 0.5,
+   "box_recall": 0.7482142857142857,
+   "box_precision": 0.9905437352245863,
+   "fp_boxes": 4,
+   "frame_auc": 0.9908848614072495,
+   "frame_tpr": 0.7482142857142857,
+   "frame_fpr": 0.014925373134328358,
+   "frames_pos": 560,
+   "frames_neg": 201
+  },
+  "0.8": {
+   "ap50": 0.9810252901470651,
+   "max_recall": 1.0,
+   "n_gt": 560,
+   "gate": 0.8,
+   "box_recall": 0.7178571428571429,
+   "box_precision": 0.9975186104218362,
+   "fp_boxes": 1,
+   "frame_auc": 0.9908848614072495,
+   "frame_tpr": 0.7178571428571429,
+   "frame_fpr": 0.004975124378109453,
+   "frames_pos": 560,
+   "frames_neg": 201
+  },
+  "cpu_ms_per_frame": 15.7,
+  "by_size": {
+   "box height 0-20 px": {
+    "frames": 29,
+    "frame_tpr@0.5": 0.0
+   },
+   "box height 20-40 px": {
+    "frames": 87,
+    "frame_tpr@0.5": 0.0
+   },
+   "box height 40-80 px": {
+    "frames": 235,
+    "frame_tpr@0.5": 0.894
+   },
+   "box height 80-999 px": {
+    "frames": 209,
+    "frame_tpr@0.5": 1.0
+   }
+  }
+ }
+}

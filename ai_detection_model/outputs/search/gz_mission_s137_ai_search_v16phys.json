@@ -1,0 +1,2871 @@
+{
+ "seed": 137,
+ "survivors": 3,
+ "found": 3,
+ "false_confirmations": 0,
+ "find_times": [
+  3.126337241904191,
+  78.54914518679138,
+  157.87133978130603
+ ],
+ "time": 527.0375078581677,
+ "distance": 136.175003143266,
+ "unsafe_steps": 1,
+ "explored_floor0": 0.99953125,
+ "explored_floor1": 0.985859375,
+ "reached_floor1": true,
+ "floor_changes": 2,
+ "unsafe_steps_map_frame": 0,
+ "scans_matched": [
+  275,
+  276
+ ],
+ "unsafe_log": [
+  [
+   382.9,
+   1,
+   10.36,
+   -0.24,
+   10.05,
+   -0.25,
+   3,
+   0
+  ]
+ ],
+ "pose_trace": [
+  [
+   0.0,
+   0,
+   0.0
+  ],
+  [
+   0.6,
+   0,
+   0.009
+  ],
+  [
+   0.9,
+   0,
+   0.011
+  ],
+  [
+   2.3,
+   0,
+   0.014
+  ],
+  [
+   2.9,
+   0,
+   0.004
+  ],
+  [
+   3.1,
+   0,
+   0.004
+  ],
+  [
+   3.3,
+   0,
+   0.004
+  ],
+  [
+   3.5,
+   0,
+   0.004
+  ],
+  [
+   3.7,
+   0,
+   0.004
+  ],
+  [
+   4.2,
+   0,
+   0.007
+  ],
+  [
+   4.9,
+   0,
+   0.022
+  ],
+  [
+   6.4,
+   0,
+   0.009
+  ],
+  [
+   7.7,
+   0,
+   0.013
+  ],
+  [
+   9.2,
+   0,
+   0.006
+  ],
+  [
+   10.4,
+   0,
+   0.014
+  ],
+  [
+   12.0,
+   0,
+   0.02
+  ],
+  [
+   13.4,
+   0,
+   0.015
+  ],
+  [
+   14.7,
+   0,
+   0.022
+  ],
+  [
+   16.1,
+   0,
+   0.02
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.0,
+   0,
+   0.018
+  ],
+  [
+   25.3,
+   0,
+   0.02
+  ],
+  [
+   26.6,
+   0,
+   0.015
+  ],
+  [
+   27.9,
+   0,
+   0.027
+  ],
+  [
+   29.2,
+   0,
+   0.017
+  ],
+  [
+   30.7,
+   0,
+   0.012
+  ],
+  [
+   32.2,
+   0,
+   0.015
+  ],
+  [
+   33.7,
+   0,
+   0.016
+  ],
+  [
+   35.2,
+   0,
+   0.024
+  ],
+  [
+   36.4,
+   0,
+   0.026
+  ],
+  [
+   37.8,
+   0,
+   0.025
+  ],
+  [
+   39.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.1,
+   0,
+   0.025
+  ],
+  [
+   47.3,
+   0,
+   0.025
+  ],
+  [
+   47.5,
+   0,
+   0.025
+  ],
+  [
+   47.7,
+   0,
+   0.025
+  ],
+  [
+   47.9,
+   0,
+   0.025
+  ],
+  [
+   47.9,
+   0,
+   0.025
+  ],
+  [
+   48.1,
+   0,
+   0.025
+  ],
+  [
+   48.3,
+   0,
+   0.025
+  ],
+  [
+   48.5,
+   0,
+   0.025
+  ],
+  [
+   48.7,
+   0,
+   0.025
+  ],
+  [
+   48.7,
+   0,
+   0.025
+  ],
+  [
+   48.9,
+   0,
+   0.025
+  ],
+  [
+   49.1,
+   0,
+   0.025
+  ],
+  [
+   49.3,
+   0,
+   0.025
+  ],
+  [
+   49.5,
+   0,
+   0.025
+  ],
+  [
+   50.9,
+   0,
+   0.009
+  ],
+  [
+   52.2,
+   0,
+   0.027
+  ],
+  [
+   53.4,
+   0,
+   0.026
+  ],
+  [
+   54.9,
+   0,
+   0.02
+  ],
+  [
+   56.2,
+   0,
+   0.029
+  ],
+  [
+   57.2,
+   0,
+   0.074
+  ],
+  [
+   58.7,
+   0,
+   0.125
+  ],
+  [
+   60.0,
+   0,
+   0.137
+  ],
+  [
+   61.6,
+   0,
+   0.148
+  ],
+  [
+   62.9,
+   0,
+   0.141
+  ],
+  [
+   64.1,
+   0,
+   0.14
+  ],
+  [
+   65.4,
+   0,
+   0.16
+  ],
+  [
+   66.8,
+   0,
+   0.141
+  ],
+  [
+   68.2,
+   0,
+   0.137
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   77.0,
+   0,
+   0.146
+  ],
+  [
+   78.5,
+   0,
+   0.158
+  ],
+  [
+   79.9,
+   0,
+   0.142
+  ],
+  [
+   80.8,
+   0,
+   0.14
+  ],
+  [
+   81.0,
+   0,
+   0.14
+  ],
+  [
+   81.2,
+   0,
+   0.14
+  ],
+  [
+   81.4,
+   0,
+   0.14
+  ],
+  [
+   81.6,
+   0,
+   0.14
+  ],
+  [
+   83.1,
+   0,
+   0.166
+  ],
+  [
+   84.5,
+   0,
+   0.154
+  ],
+  [
+   85.9,
+   0,
+   0.163
+  ],
+  [
+   87.3,
+   0,
+   0.137
+  ],
+  [
+   88.6,
+   0,
+   0.143
+  ],
+  [
+   89.9,
+   0,
+   0.131
+  ],
+  [
+   91.0,
+   0,
+   0.139
+  ],
+  [
+   92.3,
+   0,
+   0.133
+  ],
+  [
+   93.9,
+   0,
+   0.141
+  ],
+  [
+   94.1,
+   0,
+   0.137
+  ],
+  [
+   95.6,
+   0,
+   0.138
+  ],
+  [
+   96.2,
+   0,
+   0.152
+  ],
+  [
+   96.4,
+   0,
+   0.152
+  ],
+  [
+   96.6,
+   0,
+   0.152
+  ],
+  [
+   96.8,
+   0,
+   0.152
+  ],
+  [
+   97.0,
+   0,
+   0.152
+  ],
+  [
+   97.0,
+   0,
+   0.152
+  ],
+  [
+   97.2,
+   0,
+   0.152
+  ],
+  [
+   97.4,
+   0,
+   0.152
+  ],
+  [
+   97.6,
+   0,
+   0.152
+  ],
+  [
+   97.8,
+   0,
+   0.152
+  ],
+  [
+   97.8,
+   0,
+   0.152
+  ],
+  [
+   98.0,
+   0,
+   0.152
+  ],
+  [
+   98.2,
+   0,
+   0.152
+  ],
+  [
+   98.4,
+   0,
+   0.152
+  ],
+  [
+   98.6,
+   0,
+   0.152
+  ],
+  [
+   98.6,
+   0,
+   0.152
+  ],
+  [
+   99.6,
+   0,
+   0.152
+  ],
+  [
+   100.9,
+   0,
+   0.136
+  ],
+  [
+   102.2,
+   0,
+   0.127
+  ],
+  [
+   103.6,
+   0,
+   0.168
+  ],
+  [
+   104.8,
+   0,
+   0.134
+  ],
+  [
+   106.1,
+   0,
+   0.155
+  ],
+  [
+   107.4,
+   0,
+   0.143
+  ],
+  [
+   108.7,
+   0,
+   0.148
+  ],
+  [
+   110.1,
+   0,
+   0.145
+  ],
+  [
+   111.4,
+   0,
+   0.124
+  ],
+  [
+   111.4,
+   0,
+   0.124
+  ],
+  [
+   123.9,
+   1,
+   0.392
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   136.4,
+   1,
+   0.396
+  ],
+  [
+   145.8,
+   1,
+   0.394
+  ],
+  [
+   147.0,
+   1,
+   0.393
+  ],
+  [
+   147.2,
+   1,
+   0.393
+  ],
+  [
+   147.4,
+   1,
+   0.393
+  ],
+  [
+   147.6,
+   1,
+   0.393
+  ],
+  [
+   147.8,
+   1,
+   0.393
+  ],
+  [
+   148.0,
+   1,
+   0.403
+  ],
+  [
+   148.2,
+   1,
+   0.403
+  ],
+  [
+   148.4,
+   1,
+   0.403
+  ],
+  [
+   148.6,
+   1,
+   0.403
+  ],
+  [
+   148.8,
+   1,
+   0.403
+  ],
+  [
+   149.0,
+   1,
+   0.4
+  ],
+  [
+   149.2,
+   1,
+   0.4
+  ],
+  [
+   149.4,
+   1,
+   0.4
+  ],
+  [
+   149.6,
+   1,
+   0.4
+  ],
+  [
+   149.8,
+   1,
+   0.4
+  ],
+  [
+   150.0,
+   1,
+   0.409
+  ],
+  [
+   150.6,
+   1,
+   0.406
+  ],
+  [
+   151.7,
+   1,
+   0.403
+  ],
+  [
+   152.5,
+   1,
+   0.41
+  ],
+  [
+   153.2,
+   1,
+   0.396
+  ],
+  [
+   153.6,
+   1,
+   0.412
+  ],
+  [
+   155.0,
+   1,
+   0.398
+  ],
+  [
+   156.5,
+   1,
+   0.403
+  ],
+  [
+   157.9,
+   1,
+   0.395
+  ],
+  [
+   159.1,
+   1,
+   0.396
+  ],
+  [
+   160.5,
+   1,
+   0.392
+  ],
+  [
+   161.9,
+   1,
+   0.405
+  ],
+  [
+   163.2,
+   1,
+   0.403
+  ],
+  [
+   164.5,
+   1,
+   0.396
+  ],
+  [
+   166.1,
+   1,
+   0.381
+  ],
+  [
+   167.4,
+   1,
+   0.402
+  ],
+  [
+   168.8,
+   1,
+   0.388
+  ],
+  [
+   170.2,
+   1,
+   0.398
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   178.7,
+   1,
+   0.39
+  ],
+  [
+   179.0,
+   1,
+   0.388
+  ],
+  [
+   180.4,
+   1,
+   0.384
+  ],
+  [
+   181.8,
+   1,
+   0.368
+  ],
+  [
+   183.2,
+   1,
+   0.382
+  ],
+  [
+   184.5,
+   1,
+   0.384
+  ],
+  [
+   185.9,
+   1,
+   0.383
+  ],
+  [
+   187.2,
+   1,
+   0.409
+  ],
+  [
+   188.6,
+   1,
+   0.403
+  ],
+  [
+   190.1,
+   1,
+   0.406
+  ],
+  [
+   191.5,
+   1,
+   0.419
+  ],
+  [
+   192.8,
+   1,
+   0.417
+  ],
+  [
+   194.1,
+   1,
+   0.418
+  ],
+  [
+   195.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   203.7,
+   1,
+   0.402
+  ],
+  [
+   205.0,
+   1,
+   0.4
+  ],
+  [
+   206.4,
+   1,
+   0.405
+  ],
+  [
+   207.7,
+   1,
+   0.395
+  ],
+  [
+   209.0,
+   1,
+   0.405
+  ],
+  [
+   210.4,
+   1,
+   0.402
+  ],
+  [
+   211.9,
+   1,
+   0.383
+  ],
+  [
+   213.2,
+   1,
+   0.393
+  ],
+  [
+   214.1,
+   1,
+   0.406
+  ],
+  [
+   214.1,
+   1,
+   0.406
+  ],
+  [
+   215.1,
+   1,
+   0.406
+  ],
+  [
+   216.6,
+   1,
+   0.267
+  ],
+  [
+   217.5,
+   1,
+   0.257
+  ],
+  [
+   218.4,
+   1,
+   0.27
+  ],
+  [
+   219.5,
+   1,
+   0.267
+  ],
+  [
+   220.6,
+   1,
+   0.262
+  ],
+  [
+   221.2,
+   1,
+   0.271
+  ],
+  [
+   221.8,
+   1,
+   0.274
+  ],
+  [
+   223.1,
+   1,
+   0.26
+  ],
+  [
+   223.6,
+   1,
+   0.269
+  ],
+  [
+   224.5,
+   1,
+   0.264
+  ],
+  [
+   224.8,
+   1,
+   0.264
+  ],
+  [
+   225.8,
+   1,
+   0.264
+  ],
+  [
+   227.2,
+   1,
+   0.267
+  ],
+  [
+   227.4,
+   1,
+   0.268
+  ],
+  [
+   228.6,
+   1,
+   0.276
+  ],
+  [
+   228.6,
+   1,
+   0.276
+  ],
+  [
+   230.1,
+   1,
+   0.256
+  ],
+  [
+   230.1,
+   1,
+   0.256
+  ],
+  [
+   230.7,
+   1,
+   0.274
+  ],
+  [
+   231.0,
+   1,
+   0.27
+  ],
+  [
+   232.5,
+   1,
+   0.281
+  ],
+  [
+   233.9,
+   1,
+   0.272
+  ],
+  [
+   235.1,
+   1,
+   0.267
+  ],
+  [
+   236.4,
+   1,
+   0.27
+  ],
+  [
+   237.8,
+   1,
+   0.264
+  ],
+  [
+   239.1,
+   1,
+   0.288
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   247.4,
+   1,
+   0.271
+  ],
+  [
+   248.9,
+   1,
+   0.28
+  ],
+  [
+   250.5,
+   1,
+   0.292
+  ],
+  [
+   251.9,
+   1,
+   0.27
+  ],
+  [
+   253.4,
+   1,
+   0.268
+  ],
+  [
+   254.7,
+   1,
+   0.282
+  ],
+  [
+   256.3,
+   1,
+   0.282
+  ],
+  [
+   257.7,
+   1,
+   0.284
+  ],
+  [
+   259.1,
+   1,
+   0.271
+  ],
+  [
+   260.4,
+   1,
+   0.275
+  ],
+  [
+   261.9,
+   1,
+   0.288
+  ],
+  [
+   263.2,
+   1,
+   0.29
+  ],
+  [
+   264.5,
+   1,
+   0.279
+  ],
+  [
+   265.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   273.8,
+   1,
+   0.31
+  ],
+  [
+   275.1,
+   1,
+   0.296
+  ],
+  [
+   276.4,
+   1,
+   0.277
+  ],
+  [
+   277.7,
+   1,
+   0.317
+  ],
+  [
+   278.3,
+   1,
+   0.283
+  ],
+  [
+   278.5,
+   1,
+   0.283
+  ],
+  [
+   278.7,
+   1,
+   0.283
+  ],
+  [
+   278.9,
+   1,
+   0.283
+  ],
+  [
+   279.1,
+   1,
+   0.283
+  ],
+  [
+   279.3,
+   1,
+   0.293
+  ],
+  [
+   279.5,
+   1,
+   0.293
+  ],
+  [
+   279.7,
+   1,
+   0.293
+  ],
+  [
+   279.9,
+   1,
+   0.293
+  ],
+  [
+   280.1,
+   1,
+   0.293
+  ],
+  [
+   280.1,
+   1,
+   0.293
+  ],
+  [
+   280.3,
+   1,
+   0.293
+  ],
+  [
+   280.5,
+   1,
+   0.293
+  ],
+  [
+   280.7,
+   1,
+   0.293
+  ],
+  [
+   280.9,
+   1,
+   0.293
+  ],
+  [
+   281.0,
+   1,
+   0.296
+  ],
+  [
+   281.2,
+   1,
+   0.296
+  ],
+  [
+   281.4,
+   1,
+   0.296
+  ],
+  [
+   281.6,
+   1,
+   0.296
+  ],
+  [
+   281.8,
+   1,
+   0.296
+  ],
+  [
+   281.8,
+   1,
+   0.296
+  ],
+  [
+   282.0,
+   1,
+   0.296
+  ],
+  [
+   282.2,
+   1,
+   0.296
+  ],
+  [
+   282.4,
+   1,
+   0.296
+  ],
+  [
+   282.6,
+   1,
+   0.296
+  ],
+  [
+   282.6,
+   1,
+   0.296
+  ],
+  [
+   282.8,
+   1,
+   0.296
+  ],
+  [
+   283.0,
+   1,
+   0.296
+  ],
+  [
+   283.2,
+   1,
+   0.296
+  ],
+  [
+   283.4,
+   1,
+   0.296
+  ],
+  [
+   284.7,
+   1,
+   0.295
+  ],
+  [
+   286.0,
+   1,
+   0.302
+  ],
+  [
+   287.4,
+   1,
+   0.293
+  ],
+  [
+   288.7,
+   1,
+   0.278
+  ],
+  [
+   290.0,
+   1,
+   0.303
+  ],
+  [
+   291.5,
+   1,
+   0.299
+  ],
+  [
+   292.9,
+   1,
+   0.294
+  ],
+  [
+   294.2,
+   1,
+   0.295
+  ],
+  [
+   295.6,
+   1,
+   0.277
+  ],
+  [
+   297.1,
+   1,
+   0.29
+  ],
+  [
+   298.7,
+   1,
+   0.279
+  ],
+  [
+   300.1,
+   1,
+   0.351
+  ],
+  [
+   301.4,
+   1,
+   0.362
+  ],
+  [
+   302.7,
+   1,
+   0.374
+  ],
+  [
+   304.3,
+   1,
+   0.378
+  ],
+  [
+   305.9,
+   1,
+   0.374
+  ],
+  [
+   307.3,
+   1,
+   0.406
+  ],
+  [
+   308.8,
+   1,
+   0.396
+  ],
+  [
+   310.2,
+   1,
+   0.403
+  ],
+  [
+   311.6,
+   1,
+   0.408
+  ],
+  [
+   312.9,
+   1,
+   0.4
+  ],
+  [
+   314.3,
+   1,
+   0.398
+  ],
+  [
+   315.7,
+   1,
+   0.407
+  ],
+  [
+   317.2,
+   1,
+   0.389
+  ],
+  [
+   318.5,
+   1,
+   0.404
+  ],
+  [
+   319.9,
+   1,
+   0.411
+  ],
+  [
+   321.2,
+   1,
+   0.391
+  ],
+  [
+   322.5,
+   1,
+   0.408
+  ],
+  [
+   324.0,
+   1,
+   0.398
+  ],
+  [
+   325.4,
+   1,
+   0.406
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   334.0,
+   1,
+   0.425
+  ],
+  [
+   335.2,
+   1,
+   0.363
+  ],
+  [
+   336.5,
+   1,
+   0.412
+  ],
+  [
+   337.9,
+   1,
+   0.412
+  ],
+  [
+   339.3,
+   1,
+   0.416
+  ],
+  [
+   340.6,
+   1,
+   0.392
+  ],
+  [
+   342.0,
+   1,
+   0.404
+  ],
+  [
+   343.3,
+   1,
+   0.369
+  ],
+  [
+   344.6,
+   1,
+   0.418
+  ],
+  [
+   346.0,
+   1,
+   0.41
+  ],
+  [
+   347.3,
+   1,
+   0.413
+  ],
+  [
+   348.6,
+   1,
+   0.4
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   357.8,
+   1,
+   0.414
+  ],
+  [
+   359.1,
+   1,
+   0.381
+  ],
+  [
+   360.4,
+   1,
+   0.405
+  ],
+  [
+   361.8,
+   1,
+   0.408
+  ],
+  [
+   363.2,
+   1,
+   0.418
+  ],
+  [
+   364.5,
+   1,
+   0.408
+  ],
+  [
+   366.0,
+   1,
+   0.432
+  ],
+  [
+   367.3,
+   1,
+   0.421
+  ],
+  [
+   368.8,
+   1,
+   0.398
+  ],
+  [
+   370.2,
+   1,
+   0.396
+  ],
+  [
+   371.6,
+   1,
+   0.417
+  ],
+  [
+   372.8,
+   1,
+   0.421
+  ],
+  [
+   374.1,
+   1,
+   0.39
+  ],
+  [
+   375.6,
+   1,
+   0.402
+  ],
+  [
+   377.0,
+   1,
+   0.411
+  ],
+  [
+   378.3,
+   1,
+   0.369
+  ],
+  [
+   379.6,
+   1,
+   0.393
+  ],
+  [
+   381.1,
+   1,
+   0.393
+  ],
+  [
+   382.4,
+   1,
+   0.377
+  ],
+  [
+   382.9,
+   1,
+   0.426
+  ],
+  [
+   395.4,
+   0,
+   0.127
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   407.9,
+   0,
+   0.137
+  ],
+  [
+   417.3,
+   0,
+   0.14
+  ],
+  [
+   418.6,
+   0,
+   0.133
+  ],
+  [
+   420.2,
+   0,
+   0.14
+  ],
+  [
+   421.6,
+   0,
+   0.141
+  ],
+  [
+   422.9,
+   0,
+   0.142
+  ],
+  [
+   424.1,
+   0,
+   0.133
+  ],
+  [
+   425.5,
+   0,
+   0.126
+  ],
+  [
+   426.8,
+   0,
+   0.133
+  ],
+  [
+   428.2,
+   0,
+   0.13
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   436.9,
+   0,
+   0.119
+  ],
+  [
+   438.4,
+   0,
+   0.119
+  ],
+  [
+   439.7,
+   0,
+   0.151
+  ],
+  [
+   441.2,
+   0,
+   0.133
+  ],
+  [
+   442.7,
+   0,
+   0.143
+  ],
+  [
+   444.0,
+   0,
+   0.15
+  ],
+  [
+   445.4,
+   0,
+   0.155
+  ],
+  [
+   446.9,
+   0,
+   0.163
+  ],
+  [
+   448.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   456.4,
+   0,
+   0.125
+  ],
+  [
+   457.8,
+   0,
+   0.165
+  ],
+  [
+   459.3,
+   0,
+   0.159
+  ],
+  [
+   460.8,
+   0,
+   0.149
+  ],
+  [
+   462.1,
+   0,
+   0.143
+  ],
+  [
+   463.4,
+   0,
+   0.154
+  ],
+  [
+   464.8,
+   0,
+   0.161
+  ],
+  [
+   466.1,
+   0,
+   0.145
+  ],
+  [
+   467.3,
+   0,
+   0.151
+  ],
+  [
+   468.8,
+   0,
+   0.15
+  ],
+  [
+   470.2,
+   0,
+   0.136
+  ],
+  [
+   471.4,
+   0,
+   0.133
+  ],
+  [
+   472.9,
+   0,
+   0.143
+  ],
+  [
+   474.3,
+   0,
+   0.148
+  ],
+  [
+   475.8,
+   0,
+   0.136
+  ],
+  [
+   477.4,
+   0,
+   0.168
+  ],
+  [
+   478.6,
+   0,
+   0.155
+  ],
+  [
+   480.2,
+   0,
+   0.131
+  ],
+  [
+   481.6,
+   0,
+   0.181
+  ],
+  [
+   482.9,
+   0,
+   0.162
+  ],
+  [
+   484.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   492.5,
+   0,
+   0.177
+  ],
+  [
+   493.8,
+   0,
+   0.16
+  ],
+  [
+   495.1,
+   0,
+   0.135
+  ],
+  [
+   496.4,
+   0,
+   0.165
+  ],
+  [
+   497.9,
+   0,
+   0.164
+  ],
+  [
+   499.2,
+   0,
+   0.121
+  ],
+  [
+   500.7,
+   0,
+   0.121
+  ],
+  [
+   502.2,
+   0,
+   0.094
+  ],
+  [
+   503.7,
+   0,
+   0.044
+  ],
+  [
+   505.0,
+   0,
+   0.032
+  ],
+  [
+   506.3,
+   0,
+   0.027
+  ],
+  [
+   507.9,
+   0,
+   0.035
+  ],
+  [
+   509.4,
+   0,
+   0.023
+  ],
+  [
+   510.8,
+   0,
+   0.027
+  ],
+  [
+   512.1,
+   0,
+   0.021
+  ],
+  [
+   513.6,
+   0,
+   0.015
+  ],
+  [
+   515.0,
+   0,
+   0.024
+  ],
+  [
+   516.4,
+   0,
+   0.017
+  ],
+  [
+   517.8,
+   0,
+   0.04
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ],
+  [
+   527.0,
+   0,
+   0.023
+  ]
+ ],
+ "real_robot_transitions": [
+  {
+   "t": 7.7,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 2.3,
+   "y": 0.2,
+   "h": 0.083,
+   "gap": 2.955,
+   "clear": 2.872,
+   "dist": 0.35
+  },
+  {
+   "t": 13.4,
+   "floor": 0,
+   "action": "FLY OVER",
+   "x": 3.15,
+   "y": -1.33,
+   "h": 0.134,
+   "gap": 2.963,
+   "clear": 2.829,
+   "dist": 0.15
+  },
+  {
+   "t": 26.6,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 3.35,
+   "y": -0.95,
+   "h": 0.092,
+   "gap": 2.948,
+   "clear": 2.868,
+   "dist": 0.25
+  },
+  {
+   "t": 29.2,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 3.46,
+   "y": 0.36,
+   "h": 0.102,
+   "gap": 2.965,
+   "clear": 2.863,
+   "dist": 0.65
+  },
+  {
+   "t": 32.2,
+   "floor": 0,
+   "action": "BLOCKED",
+   "x": 3.98,
+   "y": 0.88,
+   "h": 0.122,
+   "gap": 0.648,
+   "clear": 0.574,
+   "dist": 0.05
+  },
+  {
+   "t": 33.7,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 4.52,
+   "y": 1.42,
+   "h": 0.055,
+   "gap": 2.975,
+   "clear": 2.92,
+   "dist": 0.25
+  },
+  {
+   "t": 85.9,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 9.48,
+   "y": 2.58,
+   "h": 0.073,
+   "gap": null,
+   "clear": null,
+   "dist": 0.55
+  },
+  {
+   "t": 88.6,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 10.13,
+   "y": 2.85,
+   "h": 0.094,
+   "gap": 2.938,
+   "clear": 2.844,
+   "dist": 0.25
+  },
+  {
+   "t": 102.2,
+   "floor": 0,
+   "action": "CROUCH",
+   "x": 9.75,
+   "y": 2.11,
+   "h": 0.0,
+   "gap": 0.558,
+   "clear": 0.558,
+   "dist": 0.35
+  },
+  {
+   "t": 180.4,
+   "floor": 1,
+   "action": "CRAWL",
+   "x": 7.99,
+   "y": -2.29,
+   "h": 0.084,
+   "gap": null,
+   "clear": null,
+   "dist": 0.75
+  },
+  {
+   "t": 184.5,
+   "floor": 1,
+   "action": "CRAWL",
+   "x": 7.75,
+   "y": -1.21,
+   "h": 0.057,
+   "gap": 2.95,
+   "clear": 2.892,
+   "dist": 0.15
+  },
+  {
+   "t": 185.9,
+   "floor": 1,
+   "action": "CRAWL",
+   "x": 7.55,
+   "y": -0.45,
+   "h": 0.117,
+   "gap": 2.946,
+   "clear": 2.829,
+   "dist": 0.45
+  },
+  {
+   "t": 300.1,
+   "floor": 1,
+   "action": "CRAWL",
+   "x": 6.75,
+   "y": -1.15,
+   "h": 0.101,
+   "gap": 2.961,
+   "clear": 2.86,
+   "dist": 0.15
+  },
+  {
+   "t": 301.4,
+   "floor": 1,
+   "action": "CRAWL",
+   "x": 7.57,
+   "y": -1.27,
+   "h": 0.074,
+   "gap": 2.955,
+   "clear": 2.88,
+   "dist": 0.45
+  },
+  {
+   "t": 305.9,
+   "floor": 1,
+   "action": "FLY OVER",
+   "x": 8.64,
+   "y": -2.34,
+   "h": 0.127,
+   "gap": 2.947,
+   "clear": 2.836,
+   "dist": 0.25
+  },
+  {
+   "t": 379.6,
+   "floor": 1,
+   "action": "FLY OVER",
+   "x": 9.28,
+   "y": -0.48,
+   "h": 0.152,
+   "gap": 2.962,
+   "clear": 2.81,
+   "dist": 0.05
+  },
+  {
+   "t": 505.0,
+   "floor": 0,
+   "action": "FLY OVER",
+   "x": 4.7,
+   "y": -0.15,
+   "h": 0.131,
+   "gap": 2.957,
+   "clear": 2.832,
+   "dist": 0.35
+  },
+  {
+   "t": 507.9,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 4.02,
+   "y": 0.38,
+   "h": 0.118,
+   "gap": 0.648,
+   "clear": 0.53,
+   "dist": 0.05
+  },
+  {
+   "t": 510.8,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 2.58,
+   "y": 0.45,
+   "h": 0.094,
+   "gap": 2.95,
+   "clear": 2.871,
+   "dist": 0.45
+  }
+ ],
+ "real_robot_check": {
+  "geometry_events": 44,
+  "live_events": 19,
+  "FLY OVER": {
+   "geometry": 10,
+   "live": 4,
+   "caught_same_mode": 6,
+   "caught_any_mode": 7,
+   "live_not_in_geometry": 0
+  },
+  "CRAWL": {
+   "geometry": 33,
+   "live": 13,
+   "caught_same_mode": 22,
+   "caught_any_mode": 26,
+   "live_not_in_geometry": 0
+  },
+  "CROUCH": {
+   "geometry": 1,
+   "live": 1,
+   "caught_same_mode": 1,
+   "caught_any_mode": 1,
+   "live_not_in_geometry": 0
+  },
+  "BLOCKED": {
+   "geometry": 0,
+   "live": 1,
+   "caught_same_mode": 0,
+   "caught_any_mode": 0,
+   "live_not_in_geometry": 0
+  },
+  "first_aerial_geometry_t": 11.6,
+  "first_aerial_live_t": 13.4,
+  "geometry_distance_by_mode_m": {
+   "DRIVE": 126.65,
+   "CROUCH": 0.35,
+   "CRAWL": 7.1,
+   "FLY OVER": 2.1,
+   "BLOCKED": 0.0,
+   "WALL": 0.0
+  }
+ },
+ "real_robot_physics": {
+  "frames": 8039,
+  "collision_frames": 0,
+  "over_opening_frames": 0,
+  "max_depth_m": 0.0,
+  "hops_live": 3,
+  "hops_contact": 7,
+  "crawls_live": 6,
+  "crawls_contact": 18,
+  "crouches_live": 0,
+  "crouches_contact": 4,
+  "floor_flights": 2,
+  "rule_frames": 0,
+  "turns_skipped": 121,
+  "hold_calls": 76,
+  "tight_hops": 4,
+  "shortcuts": 17,
+  "flight_from_here": 2,
+  "backed_off": 5,
+  "takeoff_moved": 0,
+  "landing_moved": 2,
+  "replants": 3,
+  "unresolved": 0,
+  "contacts": {},
+  "incidents": []
+ },
+ "noise": 1.0,
+ "slam": true,
+ "pose_err_mean_m": 0.23126486900188112,
+ "pose_err_p95_m": 0.41405389363838585,
+ "pose_err_max_m": 0.43158896914854944,
+ "policy": "ai_search",
+ "decisions": 64,
+ "observations": 470,
+ "wall_time_s": 2888.965577840805,
+ "inference_s_per_obs": 0.03963608765955329,
+ "log": [
+  "bridge: {'ok': True, 'sim_time': 54.08, 'chase': True} | detector person_v4/person_detector.onnx gate 0.50 | policy ai_search | building s137",
+  "recording the dashboard to C:\\Users\\mmbsb\\Desktop\\fyp\\4-loop\\ai_detection_model\\outputs\\search\\gz_mission_s137_ai_search_v16phys.mp4",
+  "t=   0s best next view: go to (0.5, 0.8) and look where a survivor is most likely",
+  "  t=    1s detection p=1.00 at (1.3, -0.4) floor 0 [lidar]",
+  "t=   1s best next view: go to (0.5, 0.8) and look where a survivor is most likely",
+  "  t=    3s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "  t=    3s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "  t=    3s SURVIVOR CONFIRMED at (1.4, -0.5) floor 0",
+  "  t=    3s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "  t=    4s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "  t=    4s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "t=   1s VERIFY possible survivor at (1.3, -0.4) from a new angle (1 sighting so far)",
+  "t=   4s best next view: go to (0.9, 1.2) and look where a survivor is most likely",
+  "t=   4s best next view: go to (1.1, 1.4) and look where a survivor is most likely",
+  "  t=    6s detection p=1.00 at (1.9, -0.6) floor 0 [lidar]",
+  "  t=    8s REAL ROBOT (v3.1 rules): CRAWL - obstacle 8 cm, 0.35 m ahead",
+  "  t=    8s detection p=0.99 at (2.1, -0.8) floor 0 [lidar]",
+  "  t=    9s detection p=0.86 at (2.4, -0.9) floor 0 [lidar]",
+  "  t=   10s detection p=0.85 at (2.6, -0.9) floor 0 [lidar]",
+  "  t=   13s REAL ROBOT (v3.1 rules): FLY OVER - obstacle 13 cm, 0.15 m ahead -> switch to the air (kneel & flip)",
+  "  t=   25s detection p=0.96 at (2.4, -1.0) floor 0 [lidar]",
+  "  t=   25s detection p=1.00 at (2.2, -0.9) floor 0 [lidar]",
+  "  t=   25s detection p=0.51 at (1.3, -0.7) floor 0 [lidar]",
+  "t=   5s best next view: go to (3.0, -2.1) and do a 360 scan",
+  "t=  25s best next view: go to (3.2, -2.0) and look where a survivor is most likely",
+  "  t=   27s REAL ROBOT (v3.1 rules): CRAWL - obstacle 9 cm, 0.25 m ahead",
+  "  t=   29s REAL ROBOT (v3.1 rules): CRAWL - obstacle 10 cm, 0.65 m ahead",
+  "  t=   31s detection p=0.51 at (3.9, 0.6) floor 0 [ground_ray]",
+  "  t=   32s REAL ROBOT (v3.1 rules): BLOCKED - obstacle 12 cm, 0.05 m ahead",
+  "  t=   34s REAL ROBOT (v3.1 rules): CRAWL - obstacle 5 cm, 0.25 m ahead",
+  "  t=   47s detection p=1.00 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   47s detection p=1.00 at (1.5, -0.5) floor 0 [lidar]",
+  "t=  25s best next view: go to (5.6, 2.5) and do a 360 scan",
+  "  t=   47s detection p=0.99 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   47s detection p=0.99 at (1.5, -0.6) floor 0 [lidar]",
+  "  t=   47s detection p=0.99 at (1.5, -0.6) floor 0 [lidar]",
+  "  t=   48s detection p=0.99 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   48s detection p=0.99 at (1.5, -0.5) floor 0 [lidar]",
+  "t=  47s VERIFY possible survivor at (3.9, 0.6) from a new angle (1 sighting so far)",
+  "  t=   48s detection p=0.99 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   48s detection p=0.99 at (1.5, -0.6) floor 0 [lidar]",
+  "  t=   48s detection p=0.99 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   48s detection p=0.99 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   49s detection p=1.00 at (1.5, -0.5) floor 0 [lidar]",
+  "t=  48s VERIFY possible survivor at (3.9, 0.6) from a new angle (1 sighting so far)",
+  "decision 10: t=49s floor 0 at (5.5, 2.4), 1 confirmed, 56 observations",
+  "  t=   49s detection p=1.00 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   49s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "  t=   49s detection p=1.00 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   49s detection p=1.00 at (1.5, -0.5) floor 0 [lidar]",
+  "  t=   49s detection p=0.99 at (1.5, -0.5) floor 0 [lidar]",
+  "t=  49s VERIFY possible survivor at (3.9, 0.6) from a new angle (1 sighting so far)",
+  "t=  49s best next view: go to (6.7, -0.0) and look where a survivor is most likely",
+  "  t=   77s detection p=1.00 at (8.2, 2.7) floor 0 [lidar]",
+  "  t=   77s detection p=0.94 at (7.8, 3.3) floor 0 [lidar]",
+  "t=  57s best next view: go to (10.4, -1.1) and do a 360 scan",
+  "  t=   79s detection p=0.99 at (8.1, 2.7) floor 0 [ground_ray]",
+  "  t=   79s SURVIVOR CONFIRMED at (8.0, 2.9) floor 0",
+  "  t=   80s detection p=1.00 at (8.1, 2.6) floor 0 [ground_ray]",
+  "  t=   81s detection p=1.00 at (8.1, 2.8) floor 0 [lidar]",
+  "  t=   81s detection p=1.00 at (8.1, 2.8) floor 0 [lidar]",
+  "  t=   81s detection p=1.00 at (8.1, 2.8) floor 0 [lidar]",
+  "  t=   81s detection p=1.00 at (8.1, 2.8) floor 0 [lidar]",
+  "  t=   82s detection p=1.00 at (8.1, 2.8) floor 0 [lidar]",
+  "t=  77s VERIFY possible survivor at (8.0, 3.0) from a new angle (2 sightings so far)",
+  "  t=   83s detection p=1.00 at (8.2, 2.8) floor 0 [lidar]",
+  "  t=   85s detection p=1.00 at (8.3, 2.7) floor 0 [lidar]",
+  "  t=   86s REAL ROBOT (v3.1 rules): CRAWL - obstacle 7 cm, 0.55 m ahead",
+  "  t=   89s REAL ROBOT (v3.1 rules): CRAWL - obstacle 9 cm, 0.25 m ahead",
+  "t=  82s best next view: go to (10.4, 2.9) and look where a survivor is most likely",
+  "  t=   94s detection p=0.55 at (12.0, 1.6) floor 0 [lidar]",
+  "t=  91s best next view: go to (11.6, 2.7) and look where a survivor is most likely",
+  "t=  94s VERIFY possible survivor at (12.0, 1.6) from a new angle (1 sighting so far)",
+  "t=  97s VERIFY possible survivor at (12.0, 1.6) from a new angle (1 sighting so far)",
+  "t=  98s VERIFY possible survivor at (12.0, 1.6) from a new angle (1 sighting so far)",
+  "t=  99s best next view: go to (11.0, 3.2) and look where a survivor is most likely",
+  "decision 20: t=100s floor 0 at (10.9, 3.3), 2 confirmed, 118 observations",
+  "  t=  101s detection p=1.00 at (8.3, 2.8) floor 0 [lidar]",
+  "  t=  102s REAL ROBOT (v3.1 rules): CROUCH - obstacle 0 cm, 0.35 m ahead",
+  "  t=  111s detection p=0.96 at (8.4, 2.8) floor 0 [ground_ray]",
+  "  t=  111s detection p=0.97 at (8.5, 2.7) floor 0 [lidar]",
+  "  t=  136s detection p=0.99 at (10.5, -1.5) floor 1 [lidar]",
+  "  t=  136s detection p=1.00 at (10.6, -1.3) floor 1 [lidar]",
+  "t= 100s FLY to floor 1: more survivors expected there per second",
+  "t= 144s VERIFY possible survivor at (10.5, -1.4) from a new angle (2 sightings so far)",
+  "t= 148s VERIFY possible survivor at (10.5, -1.4) from a new angle (2 sightings so far)",
+  "t= 149s VERIFY possible survivor at (10.5, -1.4) from a new angle (2 sightings so far)",
+  "t= 150s best next view: go to (11.9, 1.2) and look where a survivor is most likely",
+  "t= 150s best next view: go to (11.7, 1.2) and look where a survivor is most likely",
+  "t= 151s best next view: go to (11.8, 1.7) and look where a survivor is most likely",
+  "t= 152s best next view: go to (11.6, 1.9) and look where a survivor is most likely",
+  "t= 152s best next view: go to (11.4, 1.8) and look where a survivor is most likely",
+  "t= 153s best next view: go to (11.6, 1.8) and look where a survivor is most likely",
+  "decision 30: t=154s floor 1 at (11.5, 1.8), 2 confirmed, 159 observations",
+  "  t=  156s detection p=1.00 at (10.5, -1.4) floor 1 [lidar]",
+  "  t=  158s detection p=1.00 at (10.7, -1.3) floor 1 [lidar]",
+  "  t=  158s SURVIVOR CONFIRMED at (10.6, -1.4) floor 1",
+  "  t=  163s detection p=0.53 at (9.6, -2.3) floor 1 [ground_ray]",
+  "  t=  179s detection p=1.00 at (10.0, -1.9) floor 1 [lidar]",
+  "  t=  179s detection p=1.00 at (9.9, -1.9) floor 1 [lidar]",
+  "t= 154s best next view: go to (9.2, -3.2) and do a 360 scan",
+  "t= 179s best next view: go to (9.4, -3.3) and look where a survivor is most likely",
+  "  t=  180s REAL ROBOT (v3.1 rules): CRAWL - obstacle 8 cm, 0.75 m ahead",
+  "  t=  185s REAL ROBOT (v3.1 rules): CRAWL - obstacle 6 cm, 0.15 m ahead",
+  "  t=  186s REAL ROBOT (v3.1 rules): CRAWL - obstacle 12 cm, 0.45 m ahead",
+  "  t=  204s detection p=0.76 at (9.9, -1.6) floor 1 [lidar]",
+  "t= 179s best next view: go to (6.8, 2.2) and do a 360 scan",
+  "t= 204s best next view: go to (5.7, -1.0) and look where a survivor is most likely",
+  "t= 214s best next view: go to (5.7, -1.0) and look where a survivor is most likely",
+  "t= 215s best next view: go to (5.0, -0.6) and look where a survivor is most likely",
+  "t= 217s best next view: go to (4.8, -0.3) and look where a survivor is most likely",
+  "t= 218s best next view: go to (5.1, -0.0) and look where a survivor is most likely",
+  "t= 220s best next view: go to (4.7, 0.2) and look where a survivor is most likely",
+  "t= 221s best next view: go to (4.5, 0.1) and look where a survivor is most likely",
+  "decision 40: t=221s floor 1 at (4.5, 0.1), 3 confirmed, 216 observations",
+  "t= 221s best next view: go to (4.6, 0.2) and look where a survivor is most likely",
+  "t= 222s best next view: go to (4.0, 0.2) and look where a survivor is most likely",
+  "t= 224s best next view: go to (3.7, 0.3) and look where a survivor is most likely",
+  "t= 224s best next view: go to (3.7, 0.2) and look where a survivor is most likely",
+  "t= 226s best next view: go to (3.1, 0.6) and look where a survivor is most likely",
+  "t= 227s best next view: go to (3.1, 0.1) and look where a survivor is most likely",
+  "t= 229s best next view: go to (2.5, 0.1) and look where a survivor is most likely",
+  "t= 230s best next view: go to (2.6, 0.2) and look where a survivor is most likely",
+  "t= 231s best next view: go to (2.6, 0.1) and look where a survivor is most likely",
+  "t= 231s best next view: go to (5.5, 0.8) and do a 360 scan",
+  "decision 50: t=247s floor 1 at (5.5, 0.9), 3 confirmed, 244 observations",
+  "  t=  274s detection p=0.64 at (-0.3, 1.6) floor 1 [lidar]",
+  "t= 247s best next view: go to (0.6, -3.5) and do a 360 scan",
+  "  t=  276s detection p=0.68 at (-0.2, 0.1) floor 1 [lidar]",
+  "t= 274s VERIFY possible survivor at (-0.3, 1.6) from a new angle (1 sighting so far)",
+  "t= 279s VERIFY possible survivor at (-0.3, 1.6) from a new angle (1 sighting so far)",
+  "t= 280s VERIFY possible survivor at (-0.3, 1.6) from a new angle (1 sighting so far)",
+  "t= 281s VERIFY possible survivor at (-0.2, 0.1) from a new angle (1 sighting so far)",
+  "t= 282s VERIFY possible survivor at (-0.2, 0.1) from a new angle (1 sighting so far)",
+  "t= 283s VERIFY possible survivor at (-0.2, 0.1) from a new angle (1 sighting so far)",
+  "  t=  300s REAL ROBOT (v3.1 rules): CRAWL - obstacle 10 cm, 0.15 m ahead",
+  "  t=  301s REAL ROBOT (v3.1 rules): CRAWL - obstacle 7 cm, 0.45 m ahead",
+  "  t=  301s detection p=0.61 at (10.1, -1.7) floor 1 [lidar]",
+  "  t=  303s detection p=0.99 at (10.0, -1.7) floor 1 [lidar]",
+  "  t=  304s detection p=1.00 at (9.7, -1.9) floor 1 [lidar]",
+  "  t=  306s REAL ROBOT (v3.1 rules): FLY OVER - obstacle 13 cm, 0.25 m ahead -> switch to the air (kneel & flip)",
+  "  t=  306s detection p=0.99 at (9.8, -2.0) floor 1 [lidar]",
+  "t= 283s best next view: go to (15.1, -2.3) and do a 360 scan",
+  "t= 334s best next view: go to (14.4, 3.2) and do a 360 scan",
+  "  t=  369s detection p=0.76 at (10.0, -1.6) floor 1 [lidar]",
+  "  t=  376s detection p=1.00 at (10.1, -1.5) floor 1 [lidar]",
+  "  t=  377s detection p=0.99 at (10.1, -1.6) floor 1 [lidar]",
+  "  t=  378s detection p=1.00 at (9.9, -1.7) floor 1 [lidar]",
+  "  t=  380s REAL ROBOT (v3.1 rules): FLY OVER - obstacle 15 cm, 0.05 m ahead -> switch to the air (kneel & flip)",
+  "  t=  380s detection p=1.00 at (10.2, -1.5) floor 1 [lidar]",
+  "  t=  381s detection p=1.00 at (10.3, -1.7) floor 1 [lidar]",
+  "  t=  408s detection p=1.00 at (8.3, 2.7) floor 0 [lidar]",
+  "  t=  408s detection p=1.00 at (8.2, 2.8) floor 0 [lidar]",
+  "t= 358s FLY to floor 0: more survivors expected there per second",
+  "decision 60: t=416s floor 0 at (10.5, 0.4), 3 confirmed, 383 observations",
+  "t= 416s best next view: go to (14.7, -0.4) and do a 360 scan",
+  "t= 437s best next view: go to (15.4, 3.5) and do a 360 scan",
+  "  t=  493s detection p=0.94 at (8.1, 3.6) floor 0 [lidar]",
+  "t= 456s best next view: go to (7.7, -3.2) and do a 360 scan",
+  "  t=  495s detection p=0.58 at (8.0, 2.9) floor 0 [lidar]",
+  "  t=  496s detection p=0.94 at (7.9, 2.9) floor 0 [lidar]",
+  "  t=  498s detection p=1.00 at (7.9, 2.9) floor 0 [lidar]",
+  "  t=  499s detection p=1.00 at (8.0, 2.9) floor 0 [lidar]",
+  "  t=  504s detection p=0.76 at (1.9, -0.7) floor 0 [lidar]",
+  "  t=  505s REAL ROBOT (v3.1 rules): FLY OVER - obstacle 13 cm, 0.35 m ahead -> switch to the air (kneel & flip)",
+  "  t=  505s detection p=0.97 at (2.1, -0.7) floor 0 [lidar]",
+  "  t=  506s detection p=0.99 at (2.0, -0.7) floor 0 [lidar]",
+  "  t=  508s REAL ROBOT (v3.1 rules): CRAWL - obstacle 12 cm, 0.05 m ahead",
+  "  t=  511s REAL ROBOT (v3.1 rules): CRAWL - obstacle 9 cm, 0.45 m ahead",
+  "  t=  511s detection p=1.00 at (1.7, -0.6) floor 0 [lidar]",
+  "  t=  512s detection p=1.00 at (1.5, -0.4) floor 0 [lidar]",
+  "  t=  514s detection p=1.00 at (1.3, -0.4) floor 0 [lidar]",
+  "  t=  527s detection p=1.00 at (1.3, -0.4) floor 0 [lidar]",
+  "  t=  527s detection p=1.00 at (1.3, -0.4) floor 0 [lidar]",
+  "  t=  527s detection p=0.50 at (2.6, -0.9) floor 0 [lidar]",
+  "t= 493s best next view: go to (0.5, 1.1) and do a 360 scan",
+  "policy finished the search at t=527s",
+  "RESULT s137 ai_search: found 3/3, false confirmations 0, unsafe steps 1, mission 527s, 136 m, 470 observations in 48.1 min wall time",
+  "position estimate (odometry + scan matching, noise x1 of v3.1): 275/276 scans matched, error mean 23 cm, p95 41 cm, max 43 cm",
+  "real robot (v3.1 rules on the Airy clouds, passive): FLY OVER: geometry 10, LiDAR 4, caught 6 (7 as any mode), not in geometry 0 | CRAWL: geometry 33, LiDAR 13, caught 22 (26 as any mode), not in geometry 0 | CROUCH: geometry 1, LiDAR 1, caught 1 (1 as any mode), not in geometry 0 | BLOCKED: geometry 0, LiDAR 1, caught 0 (0 as any mode), not in geometry 0 | first aerial: geometry t=11.6, LiDAR t=13.4",
+  "real robot v1.6 in the building (v16_exec.py, every frame, every surface point): 8039 frames, 0 with contact (deepest 0.0 cm), 0 with a support over the opening | hops 3 by the LiDAR rules + 7 at contact, crawls 6 + 18, crouches 0 + 4, floor flights 2, backed off 5, turns not made 121, unresolved 0",
+  "INSARAG-style report:\n  WORKSITE S137 \u00b7 2 STOREYS \u00b7 ROBOT MORPHOBOT-1 \u00b7 13/12 1522\u20131531h \u00b7 SEARCH COMPLETE\n  VICTIMS 3 LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)\n  V-1 FL G \u00b7 1.5 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (1.4, -0.5) \u00b7 1522h (T+0.1 min) \u00b7 39 SIGHTINGS \u00b7 DETECTOR 1.00\n  V-2 FL G \u00b7 7.6 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (8.0, 2.9) \u00b7 1523h (T+1.3 min) \u00b7 21 SIGHTINGS \u00b7 DETECTOR 0.98\n  V-3 FL 1 \u00b7 10.1 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (10.6, -1.4) \u00b7 1524h (T+2.6 min) \u00b7 18 SIGHTINGS \u00b7 DETECTOR 1.00\n  HAZARDS: SLAB OPENING FL G\u21921 AT (10.7, 0.5) 1.4\u00d71.5 m\n  AREA SEARCHED: FL G 100% OF 121 m\u00b2 \u00b7 FL 1 100% OF 121 m\u00b2\n  SIGHTINGS NOT CONFIRMED 4 \u00b7 ROBOT NOW FL G AT MAP (0.5, 1.0)"
+ ],
+ "insarag": [
+  "WORKSITE S137 \u00b7 2 STOREYS \u00b7 ROBOT MORPHOBOT-1 \u00b7 13/12 1522\u20131531h \u00b7 SEARCH COMPLETE",
+  "VICTIMS 3 LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)",
+  "V-1 FL G \u00b7 1.5 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (1.4, -0.5) \u00b7 1522h (T+0.1 min) \u00b7 39 SIGHTINGS \u00b7 DETECTOR 1.00",
+  "V-2 FL G \u00b7 7.6 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (8.0, 2.9) \u00b7 1523h (T+1.3 min) \u00b7 21 SIGHTINGS \u00b7 DETECTOR 0.98",
+  "V-3 FL 1 \u00b7 10.1 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (10.6, -1.4) \u00b7 1524h (T+2.6 min) \u00b7 18 SIGHTINGS \u00b7 DETECTOR 1.00",
+  "HAZARDS: SLAB OPENING FL G\u21921 AT (10.7, 0.5) 1.4\u00d71.5 m",
+  "AREA SEARCHED: FL G 100% OF 121 m\u00b2 \u00b7 FL 1 100% OF 121 m\u00b2",
+  "SIGHTINGS NOT CONFIRMED 4 \u00b7 ROBOT NOW FL G AT MAP (0.5, 1.0)"
+ ],
+ "scan_rejected_at_edge": 0
+}

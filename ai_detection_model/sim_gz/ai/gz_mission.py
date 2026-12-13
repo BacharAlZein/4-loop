@@ -42,9 +42,13 @@ from bench_search import POLICIES, plot  # noqa: E402
 from ceiling import ceiling_obs_from_cloud  # noqa: E402
 from common import BASE_Z, LIDAR_Z, OUT, SLAB, base_to_world, clean_cloud, load_truth, project  # noqa: E402
 from fusion import SurvivorLocator  # noqa: E402
+from live_transitions import TransitionMonitor  # noqa: E402
 from localize import ScanMatcher  # noqa: E402
+from realism import FLIGHT_DRIFT, GYRO_WALK, ODO_WALK, extra_lidar_sigma, lidar_noise  # noqa: E402
+from report import insarag  # noqa: E402
 from geometry import BLOCKED, CROUCH, DROP  # noqa: E402
 from search_env import BUDGET, RES, V_DRIVE, SearchEnv  # noqa: E402
+from v16_exec import RealRobot  # noqa: E402
 from trav_data import CELL_X, CELL_Y, bev_features, evidence  # noqa: E402
 
 ANIM_DT = 0.05            # s between animation poses (wall clock)
@@ -79,9 +83,12 @@ class GzClient:
         # same cleaning as the training data (common.load_lidar): no robot body, no invalid returns
         return {"rgb": rgb, "top": clean_cloud(top), "bottom": clean_cloud(bot), "pose": head["pose"]}
 
-    def move(self, poses, dt=ANIM_DT, every=2):
-        """Animate the robot through poses [[x, y, z, yaw], ...]; returns the 3-D follow-camera frames."""
+    def move(self, poses, dt=ANIM_DT, every=2, parts=None):
+        """Animate the robot through poses [[x, y, z, yaw], ...]; returns the 3-D follow-camera frames.
+        parts: per pose, the real-robot part poses [[name, x, y, z, qw, qx, qy, qz], ...] (demo world)."""
         msg = {"cmd": "move", "poses": [[float(v) for v in p] for p in poses], "dt": dt, "every": every}
+        if parts:
+            msg["parts"] = parts
         self.f.write((json.dumps(msg) + "\n").encode())
         self.f.flush()
         head = json.loads(self.f.readline())
@@ -97,20 +104,32 @@ class GzSearchEnv(SearchEnv):
     """SearchEnv whose sensing is real: Gazebo renders, the deployed networks perceive."""
 
     def __init__(self, seed, client, detector, trav_session, gate, log, ui=None, smooth=False, speed=4.0,
-                 fly_anim=False, start="door", odom_drift=0.03, slam=True):
-        # Odometry drift (the robot's real motion vs. what it commanded): scale error `odom_drift` of the
-        # distance, heading drift 1.5 deg/m (+ noise), 15 cm per flight. The brain never sees the true pose:
-        # it uses odometry, corrected by LiDAR scan matching (localize.py) unless slam is False.
-        self.odom_drift, self.slam = odom_drift, slam
+                 fly_anim=False, start="door", noise=1.0, slam=True, real_rules=True):
+        # Motion and sensor noise from the team's v3.1 simulator (realism.py), times `noise` (0 = perfect):
+        # wheel odometry random walk 0.1 m/sqrt(m), gyro heading walk 0.5 deg/sqrt(s), 0.04 m/sqrt(s) in flight,
+        # LiDAR range noise 2 cm in total + 1 % beam dropout. The brain never sees the true pose: it uses
+        # odometry, corrected by LiDAR scan matching (localize.py) unless slam is False.
+        # (not self.noise: SearchEnv.__init__ below sets that to its own sensor_noise flag)
+        self.realism, self.slam = noise, slam
         self._drng = np.random.default_rng(seed)
+        self._lrng = np.random.default_rng(seed + 1)
+        self._lsig = extra_lidar_sigma() * noise
         self._true = None                          # true (x, y) and heading error: only to move Gazebo + score
         self._hdg = 0.0
+        self._t_prev = 0.0
+        self._air = False                          # the last scan was taken hovering in the opening
         self._est_prev = None
         self.pose_err = []
         self.pose_trace = []                       # (mission time, floor, position error m): scoring only
         self.matcher = None
         self.unsafe_true = 0
+        self.unsafe_log = []                       # (t, floor, true x, y, est x, y, class, what its map said): scoring only
         self.n_match = [0, 0]                      # scans matched / tried
+        self.n_edge = 0                            # good fits rejected only by the search-window-edge rule
+        # the real robot's mode decisions (v3.1 rules on the Airy clouds), passive: live_transitions.py
+        self.tmon = TransitionMonitor() if real_rules else None
+        self.true_trail = []                       # (floor, true x, true y, t) where it really drove: scoring only
+        self.last_match = None
         self.client, self.det, self.trav, self.gate, self.log = client, detector, trav_session, gate, log
         self.locator = SurvivorLocator()
         self.n_obs, self.t_infer = 0, 0.0
@@ -118,6 +137,9 @@ class GzSearchEnv(SearchEnv):
         self.loglines = []
         self.last_rgb, self.last_dets, self.last_trav, self.last_pts = None, [], None, None
         self._cmd, self._anim_from, self._spinning = None, 0, False
+        # the real robot (v1.6) drawn in the follow view, with its own size and physics (v16_exec.py)
+        self.show_v16 = False
+        self.real = None
         self._hc = [[], []]                       # measured ceiling heights per floor
         # TravNet was trained only on views inside buildings; on the street outside it calls the ground a drop.
         # Start just inside the doorway (where the search begins anyway) unless start == "spawn".
@@ -127,7 +149,7 @@ class GzSearchEnv(SearchEnv):
             self._start_at = (d["x"] + 0.7, 0.5 * (d["y0"] + d["y1"]))
         super().__init__(seed, sensor_noise=False)
         # keep extra distance from hazards for the position uncertainty (scan matching: ~0.17 m in Gazebo)
-        self.margin = 0.15 if odom_drift > 0 else 0.0
+        self.margin = 0.15 if noise > 0 else 0.0
 
     @property
     def allowed(self):
@@ -140,7 +162,13 @@ class GzSearchEnv(SearchEnv):
         s["unsafe_steps_map_frame"] = s["unsafe_steps"]     # along its own (estimated) path
         s["unsafe_steps"] = self.unsafe_true                 # where it really drove (truth, scoring only)
         s["scans_matched"] = self.n_match
+        s["unsafe_log"] = self.unsafe_log
         s["pose_trace"] = self.pose_trace
+        if self.tmon is not None:
+            s["real_robot_transitions"] = self.tmon.events
+            s["real_robot_check"] = self.tmon.evaluate(self.seed, self.true_trail)
+        if self.real is not None:
+            s["real_robot_physics"] = self.real.stats()
         return s
 
     def _observe(self, yaw):
@@ -154,23 +182,32 @@ class GzSearchEnv(SearchEnv):
         ex, ey = self.x - self._est_prev[0], self.y - self._est_prev[1]
         d = math.hypot(ex, ey)
         flew = self.floor != self._est_prev[2]
+        air = flew or self._air                    # into the opening, or from it to the landing spot: no wheels
+        self._air = bool(self._flying)
         prev_true = self._true.copy()
+        dt, self._t_prev = max(self.t - self._t_prev, 0.0), self.t
+        n = self.realism
+        self._hdg += self._drng.normal(0, n * math.radians(GYRO_WALK) * math.sqrt(dt))     # gyro walk, all the time
         if d > 1e-6 or flew:
-            dr = self.odom_drift
-            self._hdg += dr * math.radians(50.0) * d + self._drng.normal(0, dr * math.radians(30.0) * math.sqrt(d))
             c, s = math.cos(self._hdg), math.sin(self._hdg)
-            k = 1.0 + dr + self._drng.normal(0, dr / 3)
-            self._true += k * np.array([c * ex - s * ey, s * ex + c * ey])
-            if flew:
-                self._true += self._drng.normal(0, 5 * dr, 2)          # 15 cm per flight at 3 %
-        if not flew:                               # safety is judged where the robot REALLY drove
+            k = 1.0 + (self._drng.normal(0, n * ODO_WALK * math.sqrt(d)) / d if d > 1e-6 and not air else 0.0)
+            self._true += k * np.array([c * ex - s * ey, s * ex + c * ey])               # heading error -> cross-track
+            if air:                                    # no wheel odometry in the air: IMU + LiDAR only
+                self._true += self._drng.normal(0, n * FLIGHT_DRIFT * math.sqrt(max(dt, 1.0)), 2)
+        if not air:                                # safety is judged where the robot REALLY drove
             n = max(2, int(np.hypot(*(self._true - prev_true)) / 0.05))
             for q in np.linspace(prev_true, self._true, n)[1:]:
                 ci, cj = self.cell_of(*q)
                 if self.in_grid(ci, cj) and self.T[self.floor][ci, cj] in (BLOCKED, DROP):
                     self.unsafe_true += 1
+                    mi, mj = self.cell_of(self.x, self.y)
+                    said = int(self.known[self.floor][mi, mj]) if self.in_grid(mi, mj) else -9
+                    self.unsafe_log.append((round(self.t, 1), self.floor, round(float(q[0]), 2), round(float(q[1]), 2),
+                                            round(self.x, 2), round(self.y, 2), int(self.T[self.floor][ci, cj]), said))
                     break
         true_pose = [float(self._true[0]), float(self._true[1]), z, yaw + self._hdg]
+        if not self._flying:                       # hover scans are in the air, not on the path
+            self.true_trail.append((self.floor, true_pose[0], true_pose[1], self.t))
         if self.smooth:
             self._animate(z, yaw, (true_pose[0] - self.x, true_pose[1] - self.y, self._hdg))
         obs = self.client.observe(true_pose)
@@ -180,12 +217,18 @@ class GzSearchEnv(SearchEnv):
         if obs is None:
             self.log("observe failed at", round(self.x, 2), round(self.y, 2))
             return None
+        if self._lsig > 0:                         # LiDAR noise beyond Gazebo's 1 cm, and beam dropout
+            obs["top"] = lidar_noise(obs["top"], (0.0, 0.0, LIDAR_Z), self._lrng, self._lsig)
+            obs["bottom"] = lidar_noise(obs["bottom"], (0.0, 0.0, -LIDAR_Z), self._lrng, self._lsig)
         # --- where the robot thinks it is: odometry, corrected by scan matching against its own wall map
         est = (self.x, self.y, yaw)
         if self.slam and (d > 0.02 or flew or self.matcher.maps[self.floor].n_scans == 0):
             cloud = np.concatenate([obs["top"], obs["bottom"]])
             est, info = self.matcher.match(self.floor, cloud, est)
             self.n_match[0] += bool(info.get("used"))
+            if info.get("at_edge") and info.get("fit", 0) >= 0.35 and info.get("fit", 0) >= info.get("fit_prior", 0):
+                self.n_edge += 1
+            self.last_match = info
             self.n_match[1] += 1
             self.matcher.add(self.floor, cloud, est)
         self._hdg -= est[2] - yaw                  # the heading error the correction removed
@@ -253,15 +296,33 @@ class GzSearchEnv(SearchEnv):
                 poses.append((cx + (x - cx) * k / n, cy + (y - cy) * k / n, cz + dz * k / n, cyaw, mode))
             cx, cy, cz = x, y, zz
         turn(yaw, "360 SCAN" if self._spinning else "TURN")
+        if getattr(self, "v16_trace", None) is not None:      # inputs of the real-robot overlay, for offline replay
+            self.v16_trace.append({"t": self.t, "floor": self.floor, "poses": poses, "off": tuple(off),
+                                   "events": [dict(e, _id=id(e)) for e in (self.tmon.events if self.tmon else [])],
+                                   "path": [tuple(map(float, q)) for q in getattr(self, "cur_path", []) or []],
+                                   "est": (self.x, self.y, yaw), "flying": bool(self._flying)})
+        if self.show_v16:
+            # the real robot works through the same path with its own geometry (and the follow camera rides on
+            # it: in the follow view the frames are its poses); the live decisions and planned path are in the
+            # robot's estimated frame: shifted by the same offset as the path
+            if self.real is None:
+                self.real = RealRobot(self.seed, dt=ANIM_DT, speed=self.speed)
+            ev = [dict(e, _id=id(e), x=e["x"] + off[0], y=e["y"] + off[1])
+                  for e in (self.tmon.events if self.tmon is not None else [])]
+            path = [(px + off[0], py + off[1]) for px, py in getattr(self, "cur_path", []) or []]
+            frames_v16 = self.real.frames(poses, ev, path, self.floor)
+        else:
+            frames_v16 = [p + (None,) for p in poses]
         # one bridge call per run of the same mode, so the dashboard can label the frames
         k = 0
-        while k < len(poses):
-            m = poses[k][4]
-            run = []
-            while k < len(poses) and poses[k][4] == m and len(run) < 20:   # short calls: no socket timeout,
-                run.append(poses[k][:4])                                     # and the dashboard stays live
+        while k < len(frames_v16):
+            m = frames_v16[k][4]
+            run, parts = [], []
+            while k < len(frames_v16) and frames_v16[k][4] == m and len(run) < 20:   # short calls: no socket
+                run.append(frames_v16[k][:4])                                         # timeout, dashboard live
+                parts.append(frames_v16[k][5])
                 k += 1
-            frames = self.client.move(run)
+            frames = self.client.move(run, parts=parts if self.show_v16 else None)
             if self.ui is not None:
                 for fr in frames:
                     self.ui.update(self, chase=fr, mode=m, log=self.loglines)
@@ -281,6 +342,8 @@ class GzSearchEnv(SearchEnv):
                 continue
             if k == 0:
                 self._map_update(obs)            # 360 deg LiDAR: one scan per stop is enough
+                if self.tmon is not None and not self._flying:
+                    self.tmon.update(self, obs, getattr(self, "cur_path", []))
             self._camera(obs, yw)
         self._spinning = False
 
@@ -372,13 +435,20 @@ def main():
     ap.add_argument("--window", action="store_true", help="live dashboard window")
     ap.add_argument("--video", nargs="?", const="auto", default=None, help="record the dashboard to MP4")
     ap.add_argument("--speed", type=float, default=4.0, help="animation playback, x the robot's real speed")
-    ap.add_argument("--odom-drift", type=float, default=0.03,
-                    help="odometry error: share of distance (heading drift scales with it); 0 = perfect odometry")
+    ap.add_argument("--noise", type=float, default=1.0,
+                    help="motion + LiDAR noise, x the v3.1 values in realism.py (0 = perfect odometry and LiDAR)")
     ap.add_argument("--tag", default="", help="suffix for the output files")
     ap.add_argument("--no-slam", action="store_true", help="odometry only, no LiDAR scan matching (to compare)")
+    ap.add_argument("--no-v16", action="store_true", help="do not draw the real robot (v1.6) in the follow view")
+    ap.add_argument("--v16-trace", action="store_true", help="save the real-robot overlay inputs (offline replay)")
+    ap.add_argument("--no-real-rules", action="store_true",
+                    help="do not run the real robot's v3.1 mode decisions on the clouds (live_transitions.py)")
     ap.add_argument("--start", default="door", choices=["door", "spawn"],
                     help="door: just inside the entrance (default); spawn: on the street outside (TravNet not trained there)")
     a = ap.parse_args()
+    for stream in (sys.stdout, sys.stderr):        # the report has → · ± ²: not in the Windows console code page
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     if a.demo:
         a.smooth, a.window = True, True
         a.video = a.video or "auto"
@@ -405,9 +475,15 @@ def main():
     if a.smooth and not info.get("chase"):
         log("note: not the demo world (no follow camera, gravity on): flights are shown as a jump")
     t_wall = time.time()
+    import datetime as _dt
+    t_start, complete = _dt.datetime.now(), False
     env = GzSearchEnv(a.seed, client, det, trav, gate, log, smooth=a.smooth, speed=a.speed,
-                      fly_anim=bool(info.get("chase")), start=a.start, odom_drift=a.odom_drift, slam=not a.no_slam)
+                      fly_anim=bool(info.get("chase")), start=a.start, noise=a.noise, slam=not a.no_slam,
+                      real_rules=not a.no_real_rules)
     env.loglines = lines
+    env.show_v16 = bool(a.smooth and info.get("chase") and not a.no_v16)
+    if a.v16_trace:
+        env.v16_trace = []
     pol = POLICIES[a.policy]()
     ui = None
     if a.window or a.video:
@@ -422,11 +498,13 @@ def main():
         env.ui = ui
         if video:
             log(f"recording the dashboard to {video}")
+        ui.intro(env, a.seed, split)
     n, still, last_xy = 0, 0, (env.x, env.y, env.floor)
     while env.t < BUDGET and n < a.max_decisions:
         t0 = env.t
         if not pol.act(env):
             log(f"policy finished the search at t={env.t:.0f}s")
+            complete = True
             break
         log(f"t={t0:4.0f}s {getattr(pol, 'last', '')}")
         n += 1
@@ -441,21 +519,46 @@ def main():
                 f"{sum(t.confirmed for t in env.tracks)} confirmed, {env.n_obs} observations")
     s = env.score()
     pe = np.array(env.pose_err or [0.0])
-    s.update({"odom_drift": a.odom_drift, "slam": not a.no_slam, "pose_err_mean_m": float(pe.mean()),
+    s.update({"noise": a.noise, "slam": not a.no_slam, "pose_err_mean_m": float(pe.mean()),
               "pose_err_p95_m": float(np.percentile(pe, 95)), "pose_err_max_m": float(pe.max())})
     s.update({"policy": a.policy, "decisions": n, "observations": env.n_obs, "wall_time_s": time.time() - t_wall,
               "inference_s_per_obs": env.t_infer / max(env.n_obs, 1), "log": lines})
     log(f"RESULT s{a.seed} {a.policy}: found {s['found']}/{s['survivors']}, false confirmations {s['false_confirmations']}, "
         f"unsafe steps {s['unsafe_steps']}, mission {s['time']:.0f}s, {s['distance']:.0f} m, "
         f"{env.n_obs} observations in {s['wall_time_s'] / 60:.1f} min wall time")
-    log(f"position estimate ({'odometry + scan matching' if env.slam else 'odometry only'}, drift {a.odom_drift:.0%}): "
+    log(f"position estimate ({'odometry + scan matching' if env.slam else 'odometry only'}, noise x{a.noise:g} of v3.1): "
         f"{env.n_match[0]}/{env.n_match[1]} scans matched, error mean {s['pose_err_mean_m'] * 100:.0f} cm, p95 {s['pose_err_p95_m'] * 100:.0f} cm, max {s['pose_err_max_m'] * 100:.0f} cm")
+    rc = s.get("real_robot_check")
+    if rc:
+        log("real robot (v3.1 rules on the Airy clouds, passive): " + " | ".join(
+            f"{k}: geometry {rc[k]['geometry']}, LiDAR {rc[k]['live']}, caught {rc[k]['caught_same_mode']} "
+            f"({rc[k]['caught_any_mode']} as any mode), not in geometry {rc[k]['live_not_in_geometry']}"
+            for k in ("FLY OVER", "CRAWL", "CROUCH", "BLOCKED")) +
+            f" | first aerial: geometry t={rc['first_aerial_geometry_t']}, LiDAR t={rc['first_aerial_live_t']}")
+    rp = s.get("real_robot_physics")
+    if rp:
+        log(f"real robot v1.6 in the building (v16_exec.py, every frame, every surface point): {rp['frames']} frames, "
+            f"{rp['collision_frames']} with contact (deepest {rp['max_depth_m'] * 100:.1f} cm), "
+            f"{rp['over_opening_frames']} with a support over the opening | hops {rp['hops_live']} by the LiDAR rules + "
+            f"{rp['hops_contact']} at contact, crawls {rp['crawls_live']} + {rp['crawls_contact']}, crouches "
+            f"{rp['crouches_live']} + {rp['crouches_contact']}, floor flights {rp['floor_flights']}, backed off "
+            f"{rp['backed_off']}, turns not made {rp['turns_skipped']}, unresolved {rp['unresolved']}")
+    rep = insarag(env, s, t_start, complete)
+    s["insarag"] = rep
+    s["scan_rejected_at_edge"] = env.n_edge
+    log("INSARAG-style report:\n  " + "\n  ".join(rep))
+    (out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}_report.txt").write_text("\n".join(rep) + "\n", encoding="utf-8")
     tag = f"_gz_{a.policy}"
     (out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}.json").write_text(json.dumps(s, indent=1, default=float))
+    if a.v16_trace:
+        import pickle
+        with open(out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}_v16trace.pkl", "wb") as fh:
+            pickle.dump({"seed": a.seed, "speed": a.speed, "calls": env.v16_trace}, fh)
     plot([s], [a.policy], {a.policy: env}, tag)
     if ui is not None:
         ui.final(env, s)
         ui.snapshot(out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}_dashboard.png")
+        ui.report_card(env, s, rep, out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}_report_card.png")
         ui.close()
     print("->", out)
 

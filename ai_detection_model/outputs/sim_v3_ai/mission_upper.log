@@ -1,0 +1,199 @@
+v3 building, storeys (2, 3) (brain floors 0/1), survivors ('V2', 'V3'), policy ai_search, near wall for sensors: False, openings stamped as drop above: False
+detector model: recall by distance {'<2': 0.9774436090225563, '2-4': 0.8090277777777778, '4-6': 0.31527093596059114, '>=6': 0.09090909090909091}, false alarms 0.050/frame
+t=   0s best next view: go to (-6.8, 0.1) and look where a survivor is most likely
+t=   0s best next view: go to (-6.8, 0.2) and look where a survivor is most likely
+t=   1s best next view: go to (-6.8, 0.2) and look where a survivor is most likely
+t=   1s best next view: go to (-6.5, 0.4) and look where a survivor is most likely
+t=   2s best next view: go to (-6.0, 0.2) and look where a survivor is most likely
+t=   3s best next view: go to (-5.8, 0.4) and look where a survivor is most likely
+  t=   11s opening (-1.15, 0.05)
+t=   4s best next view: go to (-2.9, 0.4) and look where a survivor is most likely
+t=  11s best next view: go to (-2.7, 0.4) and look where a survivor is most likely
+t=  12s best next view: go to (-2.4, 0.2) and look where a survivor is most likely
+t=  12s best next view: go to (2.0, 0.2) and do a 360 scan
+  t=   32s opening (4.65, 0.0)
+t=  31s VERIFY possible survivor at (4.3, -0.2) from a new angle (1 sighting so far)
+t=  34s VERIFY possible survivor at (4.3, -0.2) from a new angle (1 sighting so far)
+t=  35s VERIFY possible survivor at (4.3, -0.2) from a new angle (1 sighting so far)
+t=  35s best next view: go to (5.2, -1.3) and look where a survivor is most likely
+  t=   74s floor 1
+t=  44s FLY to floor 1: more survivors expected there per second
+t=  82s best next view: go to (3.4, 0.1) and look where a survivor is most likely
+t=  83s best next view: go to (3.0, -0.0) and look where a survivor is most likely
+t=  84s best next view: go to (-1.8, -0.0) and do a 360 scan
+t= 103s VERIFY possible survivor at (0.2, -0.4) from a new angle (1 sighting so far)
+t= 106s VERIFY possible survivor at (0.2, -0.4) from a new angle (1 sighting so far)
+t= 107s VERIFY possible survivor at (0.2, -0.4) from a new angle (1 sighting so far)
+t= 108s best next view: go to (-6.2, -0.0) and do a 360 scan
+t= 128s VERIFY possible survivor at (-7.4, 0.1) from a new angle (1 sighting so far)
+t= 131s VERIFY possible survivor at (-7.4, 0.1) from a new angle (1 sighting so far)
+t= 132s VERIFY possible survivor at (-7.4, 0.1) from a new angle (1 sighting so far)
+t= 133s best next view: go to (2.5, -1.3) and do a 360 scan
+t= 167s best next view: go to (5.4, -1.4) and do a 360 scan
+t= 188s VERIFY possible survivor at (8.8, 0.4) from a new angle (1 sighting so far)
+t= 190s VERIFY possible survivor at (8.8, 0.4) from a new angle (1 sighting so far)
+t= 190s VERIFY possible survivor at (8.8, 0.4) from a new angle (1 sighting so far)
+t= 191s VERIFY possible survivor at (7.1, 0.6) from a new angle (1 sighting so far)
+t= 195s VERIFY possible survivor at (7.1, 0.6) from a new angle (1 sighting so far)
+t= 196s VERIFY possible survivor at (7.1, 0.6) from a new angle (1 sighting so far)
+  t=  198s SURVIVOR CONFIRMED at (8.6, 0.3) floor 1
+t= 197s VERIFY possible survivor at (8.4, -0.2) from a new angle (12 sightings so far)
+t= 200s VERIFY possible survivor at (8.4, -0.2) from a new angle (12 sightings so far)
+t= 201s VERIFY possible survivor at (8.4, -0.2) from a new angle (12 sightings so far)
+t= 201s best next view: go to (1.4, -1.1) and do a 360 scan
+t= 227s best next view: go to (8.1, -1.4) and do a 360 scan
+t= 258s best next view: go to (8.7, 0.8) and look where a survivor is most likely
+t= 265s best next view: go to (8.1, -0.9) and look where a survivor is most likely
+  t=  272s opening_not_clear {'x0': 4.100000000000001, 'x1': 5.5, 'y0': -0.6999999999999997, 'y1': 0.6000000000000001, 'cx': 4.800000000000001, 'cy': -0.04999999999999982, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 272s best next view: go to (8.2, 0.2) and look where a survivor is most likely
+  t=  275s opening_not_clear {'x0': 4.100000000000001, 'x1': 5.5, 'y0': -0.6999999999999997, 'y1': 0.6000000000000001, 'cx': 4.800000000000001, 'cy': -0.04999999999999982, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 275s best next view: go to (-3.8, -1.6) and do a 360 scan
+t= 324s VERIFY possible survivor at (7.9, -1.7) from a new angle (1 sighting so far)
+t= 348s VERIFY possible survivor at (7.9, -1.7) from a new angle (1 sighting so far)
+t= 349s VERIFY possible survivor at (7.9, -1.7) from a new angle (1 sighting so far)
+t= 350s VERIFY possible survivor at (4.9, -0.2) from a new angle (1 sighting so far)
+t= 354s VERIFY possible survivor at (5.0, -0.2) from a new angle (2 sightings so far)
+t= 357s VERIFY possible survivor at (5.0, -0.2) from a new angle (2 sightings so far)
+t= 358s VERIFY possible survivor at (3.0, 0.6) from a new angle (1 sighting so far)
+t= 363s VERIFY possible survivor at (3.0, 0.6) from a new angle (1 sighting so far)
+t= 364s VERIFY possible survivor at (3.0, 0.6) from a new angle (1 sighting so far)
+t= 365s VERIFY possible survivor at (1.0, 0.6) from a new angle (1 sighting so far)
+t= 369s VERIFY possible survivor at (1.0, 0.6) from a new angle (1 sighting so far)
+t= 370s VERIFY possible survivor at (1.0, 0.6) from a new angle (1 sighting so far)
+t= 371s VERIFY possible survivor at (7.2, -0.3) from a new angle (1 sighting so far)
+t= 382s VERIFY possible survivor at (7.2, -0.3) from a new angle (1 sighting so far)
+t= 383s VERIFY possible survivor at (7.2, -0.3) from a new angle (1 sighting so far)
+t= 383s VERIFY possible survivor at (6.0, -0.3) from a new angle (1 sighting so far)
+t= 384s VERIFY possible survivor at (6.0, -0.3) from a new angle (1 sighting so far)
+t= 385s VERIFY possible survivor at (6.0, -0.3) from a new angle (1 sighting so far)
+t= 386s VERIFY possible survivor at (3.8, 1.7) from a new angle (1 sighting so far)
+t= 387s VERIFY possible survivor at (3.8, 1.7) from a new angle (1 sighting so far)
+t= 387s VERIFY possible survivor at (3.8, 1.7) from a new angle (1 sighting so far)
+t= 388s VERIFY possible survivor at (6.0, -1.6) from a new angle (1 sighting so far)
+t= 391s VERIFY possible survivor at (6.0, -1.6) from a new angle (1 sighting so far)
+t= 392s VERIFY possible survivor at (6.0, -1.6) from a new angle (1 sighting so far)
+  t=  393s opening_not_clear {'x0': 4.100000000000001, 'x1': 5.5, 'y0': -0.6999999999999997, 'y1': 0.6000000000000001, 'cx': 4.800000000000001, 'cy': -0.04999999999999982, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 393s best next view: go to (9.5, -0.8) and do a 360 scan
+  t=  424s opening_not_clear {'x0': 4.100000000000001, 'x1': 5.5, 'y0': -0.6999999999999997, 'y1': 0.6000000000000001, 'cx': 4.800000000000001, 'cy': -0.04999999999999982, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 424s best next view: go to (0.9, -1.5) and do a 360 scan
+  t=  459s opening_not_clear {'x0': -1.8999999999999986, 'x1': -0.1999999999999993, 'y0': -0.5999999999999996, 'y1': 0.7000000000000002, 'cx': -1.049999999999999, 'cy': 0.050000000000000266, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 459s best next view: go to (1.1, 0.8) and look where a survivor is most likely
+  t=  467s opening_not_clear {'x0': -1.8999999999999986, 'x1': -0.1999999999999993, 'y0': -0.5999999999999996, 'y1': 0.7000000000000002, 'cx': -1.049999999999999, 'cy': 0.050000000000000266, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 467s best next view: go to (0.2, -0.0) and look where a survivor is most likely
+  t=  471s opening_not_clear {'x0': 4.100000000000001, 'x1': 5.5, 'y0': -0.6999999999999997, 'y1': 0.6000000000000001, 'cx': 4.800000000000001, 'cy': -0.04999999999999982, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 471s best next view: go to (-5.8, -1.8) and look where a survivor is most likely
+t= 495s VERIFY possible survivor at (-6.1, 0.5) from a new angle (1 sighting so far)
+t= 496s VERIFY possible survivor at (-6.1, 0.5) from a new angle (1 sighting so far)
+t= 497s VERIFY possible survivor at (-6.1, 0.5) from a new angle (1 sighting so far)
+  t=  497s opening_not_clear {'x0': -1.8999999999999986, 'x1': -0.1999999999999993, 'y0': -0.5999999999999996, 'y1': 0.7000000000000002, 'cx': -1.049999999999999, 'cy': 0.050000000000000266, 'floor': 0, 'seen_from': 0, 'mask': array([[False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       ...,
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False],
+       [False, False, False, ..., False, False, False]], shape=(220, 90))}
+t= 497s best next view: go to (2.8, 1.0) and do a 360 scan
+t= 537s VERIFY possible survivor at (-5.3, 1.7) from a new angle (1 sighting so far)
+t= 551s VERIFY possible survivor at (-5.3, 1.7) from a new angle (1 sighting so far)
+t= 552s VERIFY possible survivor at (-5.3, 1.7) from a new angle (1 sighting so far)
+  t=  583s floor 0
+t= 553s FLY to floor 0: more survivors expected there per second
+t= 591s best next view: go to (-7.1, -0.0) and do a 360 scan
+t= 617s VERIFY possible survivor at (-7.3, -1.0) from a new angle (1 sighting so far)
+t= 619s VERIFY possible survivor at (-7.3, -1.0) from a new angle (1 sighting so far)
+t= 620s VERIFY possible survivor at (-7.3, -1.0) from a new angle (1 sighting so far)
+t= 621s best next view: go to (-1.1, -0.9) and look where a survivor is most likely
+t= 636s VERIFY possible survivor at (1.7, 1.2) from a new angle (1 sighting so far)
+t= 637s VERIFY possible survivor at (1.7, 1.2) from a new angle (1 sighting so far)
+t= 638s VERIFY possible survivor at (1.7, 1.2) from a new angle (1 sighting so far)
+t= 639s VERIFY possible survivor at (1.4, -1.5) from a new angle (1 sighting so far)
+t= 640s VERIFY possible survivor at (1.4, -1.5) from a new angle (1 sighting so far)
+t= 641s VERIFY possible survivor at (1.4, -1.5) from a new angle (1 sighting so far)
+t= 642s best next view: go to (-4.5, -0.6) and look where a survivor is most likely
+t= 652s best next view: go to (-2.4, -0.9) and look where a survivor is most likely
+t= 658s best next view: go to (3.0, -1.4) and do a 360 scan
+t= 682s VERIFY possible survivor at (-2.4, -1.5) from a new angle (1 sighting so far)
+t= 690s VERIFY possible survivor at (-2.4, -1.5) from a new angle (1 sighting so far)
+t= 691s VERIFY possible survivor at (-2.4, -1.5) from a new angle (1 sighting so far)
+t= 691s best next view: go to (1.1, -0.3) and look where a survivor is most likely
+t= 693s best next view: go to (-5.0, -1.2) and do a 360 scan
+t= 717s best next view: go to (-4.9, 0.8) and look where a survivor is most likely
+t= 722s best next view: go to (-4.2, -0.8) and look where a survivor is most likely
+t= 727s best next view: go to (-2.8, -0.8) and look where a survivor is most likely
+t= 732s best next view: go to (-4.0, -0.9) and look where a survivor is most likely
+t= 738s best next view: go to (-2.5, -0.0) and look where a survivor is most likely
+t= 743s best next view: go to (-4.5, 0.2) and look where a survivor is most likely
+t= 748s best next view: go to (-2.1, -0.2) and look where a survivor is most likely
+t= 755s best next view: go to (-6.2, -0.4) and look where a survivor is most likely
+t= 766s VERIFY possible survivor at (-6.3, 1.6) from a new angle (1 sighting so far)
+t= 766s VERIFY possible survivor at (-6.3, 1.6) from a new angle (1 sighting so far)
+t= 767s VERIFY possible survivor at (-6.3, 1.6) from a new angle (1 sighting so far)
+t= 768s best next view: go to (-6.8, -0.4) and look where a survivor is most likely
+t= 770s best next view: go to (-2.2, -0.5) and look where a survivor is most likely
+t= 782s VERIFY possible survivor at (-0.4, -0.7) from a new angle (1 sighting so far)
+t= 782s VERIFY possible survivor at (-0.2, -0.5) from a new angle (2 sightings so far)
+  t=  785s SURVIVOR CONFIRMED at (-0.3, -0.3) floor 0
+t= 785s VERIFY possible survivor at (-0.2, -0.5) from a new angle (2 sightings so far)
+t= 786s VERIFY possible survivor at (0.9, 0.3) from a new angle (1 sighting so far)
+t= 787s VERIFY possible survivor at (0.9, 0.3) from a new angle (1 sighting so far)
+t= 788s VERIFY possible survivor at (0.9, 0.3) from a new angle (1 sighting so far)
+t= 788s best next view: go to (1.2, -0.9) and look where a survivor is most likely
+t= 798s best next view: go to (-4.1, -0.2) and look where a survivor is most likely
+t= 812s VERIFY possible survivor at (-3.8, -1.6) from a new angle (1 sighting so far)
+t= 813s VERIFY possible survivor at (-3.8, -1.6) from a new angle (1 sighting so far)
+t= 814s VERIFY possible survivor at (-3.8, -1.6) from a new angle (1 sighting so far)
+  t=  848s floor 1
+t= 815s FLY to floor 1: more survivors expected there per second
+policy finished the search at t=856s
+RESULT v3 upper: found 1/2, false confirmations 1, unsafe steps 215, mission 856s, 234 m, floor changes 3, openings [{'x0': -1.9, 'x1': -0.2, 'y0': -0.7, 'y1': 0.7}, {'x0': 4.1, 'x1': 5.5, 'y0': -0.7, 'y1': 0.6}], position error mean 12 cm / max 27 cm, 4.2 min wall time
+INSARAG-style report:
+  WORKSITE S1000 · 2 STOREYS · ROBOT MORPHOBOT-1 · 12/12 1556–1611h · SEARCH COMPLETE
+  VICTIMS 2 LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)
+  V-1 FL 1 · 15.4 ± 0.8 m FROM ENTRY · MAP (8.6, 0.3) · 1600h (T+3.3 min) · 76 SIGHTINGS · DETECTOR 0.00
+  V-2 FL G · 6.5 ± 0.8 m FROM ENTRY · MAP (-0.3, -0.3) · 1609h (T+13.1 min) · 4 SIGHTINGS · DETECTOR 0.00
+  HAZARDS: SLAB OPENING FL G→1 AT (-1.0, 0.0) 1.7×1.4 m · SLAB OPENING FL G→1 AT (4.8, -0.0) 1.4×1.3 m
+  AREA SEARCHED: FL G 97% OF 36 m² · FL 1 100% OF 45 m²
+  SIGHTINGS NOT CONFIRMED 22 · ROBOT NOW FL 1 AT MAP (-1.3, -1.3)
+-> C:\Users\mmbsb\Desktop\fyp\4-loop\ai_detection_model\outputs\sim_v3_ai\mission_upper.json

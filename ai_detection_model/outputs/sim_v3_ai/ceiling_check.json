@@ -1,0 +1,58 @@
+{
+ "storey 2": {
+  "scans": 27,
+  "ceiling_height_m": 2.7749999999999972,
+  "openings": [
+   {
+    "x": [
+     -1.9,
+     -0.3
+    ],
+    "y": [
+     -0.7,
+     0.7
+    ],
+    "true_hole": {
+     "hole": "A",
+     "err_x0": 0.0,
+     "err_x1": 0.0,
+     "err_y0": 0.0,
+     "err_y1": 0.0
+    }
+   },
+   {
+    "x": [
+     3.9,
+     5.3
+    ],
+    "y": [
+     -0.7,
+     0.7
+    ],
+    "true_hole": {
+     "hole": "B",
+     "err_x0": 0.0,
+     "err_x1": 0.0,
+     "err_y0": 0.0,
+     "err_y1": 0.0
+    }
+   }
+  ],
+  "missed": [],
+  "false_openings": 0
+ },
+ "storey 0": {
+  "scans": 10,
+  "ceiling_height_m": 2.7749999999999972,
+  "openings": [],
+  "missed": [],
+  "false_openings": 0
+ },
+ "storey 3": {
+  "scans": 27,
+  "ceiling_height_m": 2.7749999999999972,
+  "openings": [],
+  "missed": [],
+  "false_openings": 0
+ }
+}

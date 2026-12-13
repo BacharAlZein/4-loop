@@ -7,8 +7,9 @@ door frames: 0.05-2.3 m above the chassis) are fitted to the map of those surfac
     map      5 cm grid of wall points seen so far -> "how far is the nearest wall" (distance transform)
     match    try poses around the odometry guess (+-0.4 m, +-6 deg, then finer) and keep the one where the
              scan's points land closest to the mapped walls (correlative scan matching)
-    accept   if enough points fit and the fit is at least as good as at the odometry guess;
-             otherwise keep the odometry pose (e.g. featureless space)
+    accept   if enough points fit, the fit is at least as good as at the odometry guess, and the best pose is not
+             at the edge of the search window (a fit there is almost always a wrong wall: between two scans 0.5 m
+             apart odometry drifts ~7 cm, v3.1 values); otherwise keep the odometry pose (e.g. featureless space)
     add      the scan is added to the map at the matched pose
 
 No ground truth and no GPS: the first scan of the mission defines the map frame; the first scan on the other
@@ -118,9 +119,10 @@ class ScanMatcher:
         s0 = float(m.score(_transform(pts, prior)[None])[0])
         sc, pose = self._search(m, pts, prior, 0.05, 17, math.radians(1.0), 13)          # +-0.4 m, +-6 deg
         sc, pose = self._search(m, pts, pose, 0.01, 11, math.radians(0.2), 11)           # +-5 cm, +-1 deg
-        ok = sc >= 0.35 and sc >= s0            # a fit at least as good as the odometry guess: small
-                                                 # corrections matter, or drift accumulates between them
-        self.last = {"used": bool(ok), "fit": sc, "fit_prior": s0,
+        edge = max(abs(pose[0] - prior[0]), abs(pose[1] - prior[1])) > 0.35 or abs(pose[2] - prior[2]) > math.radians(5.0)
+        ok = sc >= 0.35 and sc >= s0 and not edge   # a fit at least as good as the odometry guess: small
+                                                     # corrections matter, or drift accumulates between them
+        self.last = {"used": bool(ok), "fit": sc, "fit_prior": s0, "at_edge": bool(edge),
                      "shift": math.hypot(pose[0] - prior[0], pose[1] - prior[1]), "turn": math.degrees(pose[2] - prior[2])}
         return (pose if ok else prior), self.last
 

@@ -1,0 +1,113 @@
+v3 building, storeys (0, 1) (brain floors 0/1), survivors ('V1',), policy ai_search, near wall for sensors: False
+detector model: recall by distance {'<2': 0.9774436090225563, '2-4': 0.8090277777777778, '4-6': 0.31527093596059114, '>=6': 0.09090909090909091}, false alarms 0.050/frame
+t=   0s best next view: go to (-7.0, 0.2) and look where a survivor is most likely
+t=   1s best next view: go to (-7.0, 0.4) and look where a survivor is most likely
+t=   1s best next view: go to (-7.0, 0.2) and look where a survivor is most likely
+t=   1s best next view: go to (-7.2, 0.2) and look where a survivor is most likely
+t=   2s best next view: go to (-7.1, 0.1) and look where a survivor is most likely
+  t=    9s SURVIVOR CONFIRMED at (-1.7, -0.2) floor 0
+t=   3s VERIFY possible survivor at (-1.3, 0.4) from a new angle (1 sighting so far)
+t=  10s VERIFY possible survivor at (-1.3, 0.4) from a new angle (1 sighting so far)
+t=  11s VERIFY possible survivor at (-1.3, 0.4) from a new angle (1 sighting so far)
+t=  12s VERIFY possible survivor at (-2.7, 2.8) from a new angle (1 sighting so far)
+t=  14s VERIFY possible survivor at (-2.7, 2.8) from a new angle (1 sighting so far)
+t=  15s VERIFY possible survivor at (-2.7, 2.8) from a new angle (1 sighting so far)
+t=  16s VERIFY possible survivor at (-0.6, 1.7) from a new angle (1 sighting so far)
+t=  19s VERIFY possible survivor at (-0.6, 1.7) from a new angle (1 sighting so far)
+t=  20s VERIFY possible survivor at (-0.6, 1.7) from a new angle (1 sighting so far)
+t=  20s VERIFY possible survivor at (-2.8, 1.8) from a new angle (1 sighting so far)
+t=  23s VERIFY possible survivor at (-2.8, 1.8) from a new angle (1 sighting so far)
+t=  24s VERIFY possible survivor at (-2.8, 1.8) from a new angle (1 sighting so far)
+t=  25s best next view: go to (-3.0, 0.1) and look where a survivor is most likely
+t=  25s best next view: go to (-2.9, -0.0) and look where a survivor is most likely
+t=  26s best next view: go to (-1.5, 0.6) and do a 360 scan
+t=  39s best next view: go to (-6.8, -0.9) and do a 360 scan
+t=  64s best next view: go to (-3.8, 1.5) and do a 360 scan
+t=  85s best next view: go to (-2.3, -0.5) and do a 360 scan
+t= 101s best next view: go to (-2.1, -0.8) and look where a survivor is most likely
+t= 102s best next view: go to (-1.3, 0.9) and do a 360 scan
+t= 118s best next view: go to (-5.1, 0.7) and look where a survivor is most likely
+t= 129s best next view: go to (-1.6, -0.6) and do a 360 scan
+t= 147s best next view: go to (-1.8, 1.2) and look where a survivor is most likely
+t= 155s best next view: go to (-3.8, 1.4) and look where a survivor is most likely
+t= 162s best next view: go to (-4.1, -0.3) and look where a survivor is most likely
+t= 167s best next view: go to (-1.5, -1.0) and look where a survivor is most likely
+t= 174s best next view: go to (-5.8, -1.6) and do a 360 scan
+t= 196s VERIFY possible survivor at (-4.6, -0.1) from a new angle (1 sighting so far)
+t= 197s VERIFY possible survivor at (-4.6, -0.1) from a new angle (1 sighting so far)
+t= 197s VERIFY possible survivor at (-4.6, -0.1) from a new angle (1 sighting so far)
+t= 198s best next view: go to (-3.7, -1.8) and look where a survivor is most likely
+t= 204s best next view: go to (-7.6, -1.6) and do a 360 scan
+t= 223s best next view: go to (-6.8, -1.8) and look where a survivor is most likely
+t= 225s best next view: go to (-8.1, -1.1) and look where a survivor is most likely
+t= 230s best next view: go to (-7.5, -1.8) and look where a survivor is most likely
+t= 233s best next view: go to (-8.2, -1.0) and look where a survivor is most likely
+t= 236s best next view: go to (-1.8, 0.7) and look where a survivor is most likely
+t= 258s VERIFY possible survivor at (-6.9, 1.8) from a new angle (1 sighting so far)
+t= 264s VERIFY possible survivor at (-6.9, 1.8) from a new angle (1 sighting so far)
+t= 265s VERIFY possible survivor at (-6.9, 1.8) from a new angle (1 sighting so far)
+t= 265s VERIFY possible survivor at (-3.4, 0.8) from a new angle (1 sighting so far)
+t= 269s VERIFY possible survivor at (-3.4, 0.8) from a new angle (1 sighting so far)
+t= 270s VERIFY possible survivor at (-3.4, 0.8) from a new angle (1 sighting so far)
+t= 271s best next view: go to (-3.8, 0.2) and look where a survivor is most likely
+t= 273s best next view: go to (-2.9, 0.2) and look where a survivor is most likely
+t= 275s best next view: go to (-3.0, -0.4) and look where a survivor is most likely
+t= 277s best next view: go to (-3.0, -0.4) and look where a survivor is most likely
+t= 278s best next view: go to (-1.6, 0.9) and look where a survivor is most likely
+t= 284s VERIFY possible survivor at (-0.0, -0.5) from a new angle (1 sighting so far)
+t= 288s VERIFY possible survivor at (-0.0, -0.5) from a new angle (1 sighting so far)
+t= 289s VERIFY possible survivor at (-0.0, -0.5) from a new angle (1 sighting so far)
+t= 289s best next view: go to (-2.7, 0.4) and look where a survivor is most likely
+t= 291s best next view: go to (-1.6, -1.1) and do a 360 scan
+t= 305s best next view: go to (-1.8, -0.9) and look where a survivor is most likely
+t= 305s best next view: go to (-1.4, 0.8) and do a 360 scan
+t= 322s best next view: go to (-4.0, 1.5) and do a 360 scan
+t= 339s best next view: go to (-4.0, 1.5) and do a 360 scan
+t= 347s best next view: go to (-4.6, -0.3) and look where a survivor is most likely
+t= 352s best next view: go to (-4.0, 0.5) and look where a survivor is most likely
+t= 355s best next view: go to (-3.8, 1.2) and look where a survivor is most likely
+t= 357s best next view: go to (-3.8, 1.0) and look where a survivor is most likely
+t= 358s best next view: go to (-3.8, 1.2) and look where a survivor is most likely
+t= 358s best next view: go to (-1.9, -0.9) and look where a survivor is most likely
+t= 366s best next view: go to (-1.4, 1.0) and look where a survivor is most likely
+t= 375s best next view: go to (-5.5, 0.4) and look where a survivor is most likely
+t= 388s VERIFY possible survivor at (-7.3, -0.6) from a new angle (1 sighting so far)
+t= 389s VERIFY possible survivor at (-7.3, -0.6) from a new angle (1 sighting so far)
+t= 390s VERIFY possible survivor at (-7.3, -0.6) from a new angle (1 sighting so far)
+t= 390s best next view: go to (-5.8, 0.9) and look where a survivor is most likely
+t= 392s best next view: go to (-2.3, -1.0) and look where a survivor is most likely
+t= 405s best next view: go to (-4.0, 0.9) and look where a survivor is most likely
+t= 412s best next view: go to (-2.3, 1.0) and look where a survivor is most likely
+t= 417s best next view: go to (-3.7, -0.1) and look where a survivor is most likely
+t= 422s best next view: go to (-3.4, -0.2) and look where a survivor is most likely
+t= 422s best next view: go to (-2.9, -0.2) and look where a survivor is most likely
+t= 423s best next view: go to (-2.9, -0.0) and look where a survivor is most likely
+t= 424s best next view: go to (-1.9, 0.9) and look where a survivor is most likely
+t= 428s best next view: go to (-3.8, 0.9) and look where a survivor is most likely
+t= 434s best next view: go to (-2.1, 1.0) and look where a survivor is most likely
+t= 440s best next view: go to (-1.8, 1.0) and do a 360 scan
+t= 449s best next view: go to (-2.3, 1.0) and look where a survivor is most likely
+t= 450s best next view: go to (-5.3, 0.6) and look where a survivor is most likely
+t= 459s best next view: go to (-5.9, 0.6) and look where a survivor is most likely
+t= 463s best next view: go to (-5.9, 0.6) and look where a survivor is most likely
+t= 464s best next view: go to (-4.0, 1.4) and look where a survivor is most likely
+t= 474s best next view: go to (-4.0, 1.5) and do a 360 scan
+t= 482s best next view: go to (-4.0, 1.5) and look where a survivor is most likely
+t= 482s best next view: go to (-2.5, 1.0) and look where a survivor is most likely
+t= 490s best next view: go to (-3.2, -0.8) and look where a survivor is most likely
+t= 495s best next view: go to (-3.2, -0.8) and look where a survivor is most likely
+t= 496s best next view: go to (-2.8, 0.1) and look where a survivor is most likely
+t= 499s best next view: go to (-3.7, 0.7) and look where a survivor is most likely
+t= 502s best next view: go to (-3.2, 0.2) and do a 360 scan
+t= 512s best next view: go to (-3.7, 0.4) and look where a survivor is most likely
+t= 514s best next view: go to (-3.0, 0.1) and look where a survivor is most likely
+policy finished the search at t=515s
+RESULT v3 ground: found 1/1, false confirmations 0, unsafe steps 0, mission 515s, 145 m, floor changes 0, openings [], position error mean 5 cm / max 30 cm, 2.6 min wall time
+INSARAG-style report:
+  WORKSITE S1000 · 2 STOREYS · ROBOT MORPHOBOT-1 · 12/12 1552–1601h · SEARCH COMPLETE
+  VICTIMS 1 LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)
+  V-1 FL G · 5.1 ± 0.8 m FROM ENTRY · MAP (-1.7, -0.2) · 1552h (T+0.1 min) · 142 SIGHTINGS · DETECTOR 0.00
+  HAZARDS: NONE SEEN
+  AREA SEARCHED: FL G 85% OF 26 m²
+  SIGHTINGS NOT CONFIRMED 11 · ROBOT NOW FL G AT MAP (-3.1, 0.1)
+-> C:\Users\mmbsb\Desktop\fyp\4-loop\ai_detection_model\outputs\sim_v3_ai\mission_ground.json

@@ -110,6 +110,15 @@ class MissionDashboard:
         a.set_title("Gazebo 3-D view (follow camera)", color=FG, fontsize=11, loc="left")
         self.t_nochase = a.text(320, 180, "3-D follow view needs the demo world:\nbash run_mission_sim.sh <seed> --demo",
                                 color=MUTED, ha="center", va="center", fontsize=11)
+        noise = getattr(env, "realism", 0.0)
+        a.text(8, 10, (f"v3.1 NOISE ON (x{noise:g}): LiDAR 2 cm + 1% dropout, wheel slip,\ngyro drift, flight drift"
+                       if noise > 0 else "NO NOISE: perfect odometry and LiDAR"),
+               color=BG, fontsize=9, weight="bold", va="top", linespacing=1.2,
+               bbox=dict(boxstyle="square,pad=0.3", fc=YELLOW if noise > 0 else MUTED, ec="none", alpha=0.92))
+        # the real robot's mode decision (v3.1 rules on the Airy clouds): a banner while it would act
+        self.t_real = a.text(320, 350, "", color=FG, fontsize=9.5, weight="bold", ha="center", va="bottom",
+                             bbox=dict(boxstyle="square,pad=0.35", fc=RED, ec="none", alpha=0.93))
+        self.t_real.set_visible(False)
 
         # robot camera
         a = self.ax_cam
@@ -130,10 +139,16 @@ class MissionDashboard:
         self.p_robot = Polygon([[0, 0]] * 4, closed=True, color=CYAN, ec="white", lw=0.8, zorder=6)
         a.add_patch(self.p_fov)
         a.add_patch(self.p_robot)
+        # where the robot REALLY is (Gazebo truth): for the audience only, the brain never sees it
+        self.p_true = Polygon([[0, 0]] * 4, closed=True, fill=False, ec="white", lw=1.3, ls=(0, (2, 1.5)), zorder=7)
+        a.add_patch(self.p_true)
         self.s_cand = a.scatter([], [], s=160, facecolors="none", edgecolors=YELLOW, linewidths=2.0, zorder=7)
         self.s_conf = a.scatter([], [], s=320, marker="*", color=GREEN, edgecolors="white", linewidths=0.8, zorder=8)
         self.s_found = a.scatter([], [], s=520, facecolors="none", edgecolors=GREEN, linewidths=2.5, zorder=9)
         self.s_miss = a.scatter([], [], s=260, marker="x", color=RED, linewidths=3.0, zorder=9)
+        # where the REAL robot would have switched to the air (live, v3.1 rules on the clouds)
+        self.s_air = a.scatter([], [], s=110, marker="^", facecolors="none", edgecolors=RED, linewidths=1.8, zorder=8)
+        self.s_crawl = a.scatter([], [], s=60, marker="s", facecolors="none", edgecolors=CYAN, linewidths=1.4, zorder=8)
         ix0, ix1, iy0, iy1 = e.truth["interior"]
         sx, sy = e.truth["robot_spawn"][:2]
         xs, ys = [ix0, ix1, sx], [iy0, iy1, sy]
@@ -171,7 +186,7 @@ class MissionDashboard:
         self.t_nobel = a.text(0.5, 0.5, "", color=MUTED, ha="center", va="center", fontsize=11, transform=a.transAxes)
 
         # status
-        self.t_stat = self.ax_stat.text(0.01, 0.98, "", color=FG, fontsize=10.5, va="top", family="monospace",
+        self.t_stat = self.ax_stat.text(0.01, 0.99, "", color=FG, fontsize=10, va="top", family="monospace",
                                         transform=self.ax_stat.transAxes, linespacing=1.35)
         self.inferno = colormaps["inferno"]
 
@@ -193,6 +208,32 @@ class MissionDashboard:
         if self.chase is not None:
             self.im_chase.set_data(self.chase)
             self.t_nochase.set_visible(False)
+
+        # the real robot's decision
+        tm = getattr(e, "tmon", None)
+        if tm is not None:
+            now = tm.now
+            if getattr(e, "_flying", False) and getattr(e, "openings", None):
+                o = e.openings[0]
+                txt, col = (f"REAL ROBOT: FLY {'UP' if f == 1 else 'DOWN'} through opening "
+                            f"{o['x1'] - o['x0']:.1f} x {o['y1'] - o['y0']:.1f} m (>= 1.19 m)"), RED
+            elif now.get("triggered") and now["action"] != "DRIVE":
+                what = {"FLY OVER": "SWITCH TO AIR: FLY OVER", "CRAWL": "CRAWL OVER", "CROUCH": "CROUCH UNDER",
+                        "BLOCKED": "BLOCKED: no mode passes"}[now["action"]]
+                size = (f"gap {100 * now['gap']:.0f} cm" if now["action"] == "CROUCH" and now.get("gap") is not None
+                        else f"obstacle {100 * now['h']:.0f} cm")
+                txt = f"REAL ROBOT WOULD {what}  ({size}, {now['dist']:.2f} m ahead)"
+                col = {"FLY OVER": RED, "CRAWL": CYAN, "CROUCH": YELLOW, "BLOCKED": "#a371f7"}[now["action"]]
+            else:
+                txt = None
+            self.t_real.set_visible(txt is not None)
+            if txt:
+                self.t_real.set_text(txt)
+                self.t_real.get_bbox_patch().set_facecolor(col)
+                self.t_real.set_color(BG if col in (CYAN, YELLOW) else "white")
+            ev = [d for d in tm.events if d["floor"] == f]
+            self.s_air.set_offsets(np.array([(d["x"], d["y"]) for d in ev if d["action"] == "FLY OVER"]).reshape(-1, 2))
+            self.s_crawl.set_offsets(np.array([(d["x"], d["y"]) for d in ev if d["action"] == "CRAWL"]).reshape(-1, 2))
 
         # camera + detections
         if getattr(e, "last_rgb", None) is not None:
@@ -224,12 +265,18 @@ class MissionDashboard:
         p = np.array(getattr(e, "cur_path", []) or [(np.nan, np.nan)])
         self.l_path.set_data(p[:, 0], p[:, 1])
         self.p_robot.set_xy(_robot_poly(e.x, e.y, e.yaw))
+        tru = getattr(e, "_true", None)
+        if tru is not None and getattr(e, "realism", 0) > 0:
+            self.p_true.set_xy(_robot_poly(float(tru[0]), float(tru[1]), e.yaw + getattr(e, "_hdg", 0.0)))
+            self.p_true.set_visible(True)
+        else:
+            self.p_true.set_visible(False)
         a = np.linspace(e.yaw - HFOV / 2, e.yaw + HFOV / 2, 12)
         self.p_fov.set_xy([(e.x, e.y)] + [(e.x + CAM_R * 0.5 * math.cos(v), e.y + CAM_R * 0.5 * math.sin(v)) for v in a])
         cand = [t.pos for t in e.tracks if t.floor == f and not t.confirmed]
         self.s_cand.set_offsets(np.array(cand).reshape(-1, 2))
         self.s_conf.set_offsets(np.array([t.pos for t in conf if t.floor == f]).reshape(-1, 2))
-        self.ax_map.set_title(f"robot's own map, floor {f}   (- - path   o candidate   * confirmed)",
+        self.ax_map.set_title(f"robot's own map, floor {f}  (- - plan  o candidate  * confirmed  [::] true pose)",
                               color=FG, fontsize=11, loc="left")
 
         # LiDAR + TravNet
@@ -259,19 +306,46 @@ class MissionDashboard:
         self.p_robot2.set_xy(_robot_poly(e.x, e.y, e.yaw))
 
         # status
-        lines = [f"policy       {getattr(pol, 'name', '?')}",
-                 f"mode         {mode or 'SENSE'}",
-                 f"observations {e.n_obs}   models {1000 * e.t_infer / max(e.n_obs, 1):.0f} ms/frame",
+        lines = [f"mode         {mode or 'SENSE'}   observations {e.n_obs}   "
+                 f"models {1000 * e.t_infer / max(e.n_obs, 1):.0f} ms/frame",
                  f"candidates   {len([t for t in e.tracks if not t.confirmed])}   "
-                 f"(confirmed after 3 sightings from 2 viewpoints)",
-                 "", "CONFIRMED SURVIVORS"]
+                 f"(confirmed after 3 sightings from 2 viewpoints)"]
+        nm = getattr(e, "n_match", None)
+        if nm is not None:
+            lm = getattr(e, "last_match", None) or {}
+            if not lm:
+                last = "-"
+            elif lm.get("used"):
+                last = f"accepted (fit {lm.get('fit', 0):.2f}, moved {100 * lm.get('shift', 0):.0f} cm)"
+            elif lm.get("at_edge"):
+                last = "REJECTED: fit at the search-window edge"
+            else:
+                last = f"not used ({lm.get('why', 'fit no better than odometry')})"
+            pe = getattr(e, "pose_err", None) or [0.0]
+            lines += ["", "POSITION  wheels + gyro + LiDAR scan matching (no GPS)",
+                      f"  scans matched {nm[0]}/{nm[1]}   rejected at window edge {getattr(e, 'n_edge', 0)}",
+                      f"  last match   {last}"[:66],
+                      f"  error vs truth* {100 * pe[-1]:3.0f} cm now, {100 * float(np.mean(pe)):.0f} cm mean   "
+                      f"unsafe moves* {getattr(e, 'unsafe_true', 0)}   (*truth)"]
+        if tm is not None:
+            n = {k: sum(d["action"] == k for d in tm.events) for k in ("FLY OVER", "CRAWL", "CROUCH", "BLOCKED")}
+            nf = sum(1 for (a_, b_) in zip(e.trail[:-1], e.trail[1:]) if a_[0] != b_[0])
+            nw = tm.now
+            cur = ("idle (at a stop)" if nw.get("idle") else "DRIVE" if nw["action"] == "DRIVE" else
+                   f"{nw['action']} in {nw['dist']:.2f} m" + ("  -> ACT" if nw.get("triggered") else ""))
+            lines += ["", "REAL ROBOT  v3.1 rules on the Airy clouds (Gazebo robot drives on)",
+                      f"  now {cur}"[:66],
+                      f"  fly-over {n['FLY OVER']}  floor flights {nf}  crawl {n['CRAWL']}  "
+                      f"crouch {n['CROUCH']}  blocked {n['BLOCKED']}"]
+        lines += ["", "CONFIRMED SURVIVORS"]
         for k, t in enumerate(conf):
             lines.append(f"  #{k + 1}  floor {t.floor}  ({t.pos[0]:5.1f}, {t.pos[1]:5.1f})  at t = {t.t_confirmed:.0f} s")
         if not conf:
             lines.append("  none yet")
-        lines += ["", "DECISION"] + ["  " + s for s in textwrap.wrap(getattr(pol, "last", "") or "", 58)[:3]]
+        lines += ["", "DECISION"] + ["  " + s for s in textwrap.wrap(getattr(pol, "last", "") or "", 62)[:2]]
         if log:     # decisions and confirmations (single detections are drawn on the camera instead)
-            keep = [s for s in log[-60:] if "detection p=" not in s and not s.startswith(("bridge:", "recording"))][-6:]
+            keep = [s for s in log[-60:] if "detection p=" not in s and "REAL ROBOT" not in s
+                    and not s.startswith(("bridge:", "recording"))][-2:]
             lines += ["", "LOG"] + ["  " + s.strip()[:62] for s in keep]
         self.t_stat.set_text("\n".join(lines))
         self._emit()
@@ -296,6 +370,68 @@ class MissionDashboard:
                               color=FG, fontsize=11, loc="left")
         for _ in range(max(1, int(hold_s * self.fps))):
             self._emit(redraw=_ == 0)
+
+    # ------------------------------------------------------------------------------ title / end cards
+    def _card(self, title, sub, rows, hold_s, path=None, top=0.70):
+        """A full-frame text card (rows: (text, colour, size)) held for hold_s in the video."""
+        fig = Figure(figsize=(19.2, 10.8), dpi=100, facecolor=BG)
+        canvas = FigureCanvasAgg(fig)
+        fig.text(0.06, 0.88, title, color=FG, fontsize=32, weight="bold", va="center")
+        fig.text(0.06, 0.81, sub, color=MUTED, fontsize=15, va="center")
+        y = top
+        for text, col, size in rows:
+            if text:
+                fig.text(0.06, y, text, color=col, fontsize=size, va="center",
+                         family="monospace" if size < 16 else None)
+            y -= 0.0115 * size / 3.2 if text else 0.022
+        canvas.draw()
+        buf = self.cv2.cvtColor(np.asarray(canvas.buffer_rgba())[:, :, :3], self.cv2.COLOR_RGB2BGR)
+        if path is not None:
+            fig.savefig(path, facecolor=BG)
+        keep, self._buf = getattr(self, "_buf", None), buf
+        for _ in range(max(1, int(hold_s * self.fps))):
+            self._emit(redraw=False)
+        if keep is not None:
+            self._buf = keep
+
+    def intro(self, env, seed, split, hold_s=7.0):
+        n = getattr(env, "realism", 0.0)
+        rows = [(f"Building s{seed}: {split}. Same networks as before, no retraining (PersonNet v4 + TravNet).", FG, 16),
+                ("", None, 0),
+                ("NEW 1  Realistic noise, values from the team's v3.1 simulator" + ("" if n > 0 else "  (OFF in this run)"), YELLOW, 16),
+                ("       LiDAR 2 cm + 1 % beam dropout · wheel slip 0.1 m/√m · gyro drift 0.5°/√s · flight drift 0.04 m/√s", FG, 13.5),
+                ("", None, 0),
+                ("NEW 2  The robot never sees its true position", CYAN, 16),
+                ("       wheels + gyro, corrected by LiDAR scan matching against its own wall map", FG, 13.5),
+                ("       fits at the edge of the search window are rejected (the bug the noise exposed)", FG, 13.5),
+                ("       on the map: cyan = where it thinks it is, white dashed = where it really is (audience only)", FG, 13.5),
+                ("", None, 0),
+                ("NEW 3  An INSARAG-style report at the end, built only from the robot's own map", GREEN, 16),
+                ("       victims V-1, V-2 ... by floor, distance from the entry ± 0.8 m, time, the slab opening, area searched", FG, 13.5),
+                ("", None, 0),
+                ("NEW 4  The real robot's mode decisions, live, from the two Airy LiDARs", RED, 16),
+                ("       v3.1 rules: step 5 cm · crawl <= 12 cm · fly over if >= 0.8 m clear · crouch gap 0.47 m", FG, 13.5),
+                ("       red banner = the real robot would switch to the air here (the Gazebo robot drives on)", FG, 13.5),
+                ]
+        self._card("MORPHOBOT  |  AI search in Gazebo, v3.1 realism", "what is new in this run", rows, hold_s, top=0.74)
+
+    def report_card(self, env, score, report, path=None, hold_s=14.0):
+        pe = getattr(env, "pose_err", None) or [0.0]
+        rows = [(line, GREEN if line.startswith("V-") else FG, 15) for line in report]
+        rows += [("", None, 0),
+                 (f"Scored against the Gazebo truth (not part of the report): found {score['found']} of {score['survivors']}, "
+                  f"{score['false_confirmations']} false reports, {score['unsafe_steps']} unsafe moves", MUTED, 15),
+                 (f"position error mean {100 * float(np.mean(pe)):.0f} cm, max {100 * float(np.max(pe)):.0f} cm · "
+                  f"scans matched {env.n_match[0]}/{env.n_match[1]} · rejected at window edge {getattr(env, 'n_edge', 0)}",
+                  MUTED, 15)]
+        rc = score.get("real_robot_check")
+        if rc:
+            fo = rc["FLY OVER"]
+            rows += [(f"Real robot (v3.1 rules, LiDAR): {fo['live']} fly-overs called, {fo['caught_any_mode']} of "
+                      f"{fo['geometry']} needed ones caught in time, first aerial at t = {rc['first_aerial_live_t']} s",
+                      RED, 15)]
+        self._card("INSARAG-style mission report", "sent to the rescue team; built only from the robot's own map and estimates",
+                   rows, hold_s, path)
 
     def snapshot(self, path):
         self.fig.savefig(path, facecolor=BG)

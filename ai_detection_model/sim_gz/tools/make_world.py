@@ -213,9 +213,14 @@ def build(seed: int, people: bool = True):
             for _ in range(rng.randint(6, 18)):
                 h = rng.uniform(0.03, 0.15)
                 s = rng.uniform(0.08, 0.35)
-                models.append(box(f"rubble_{k}", cx + rng.gauss(0, 0.5), cy + rng.gauss(0, 0.5), z0 + h / 2,
-                                  s, s * rng.uniform(0.4, 1.0), h, grey(0.5, 1.0), yaw=rng.uniform(-3, 3),
-                                  tex=rng.choice(TEXTURES["rubble"])))
+                rx, ry = cx + rng.gauss(0, 0.5), cy + rng.gauss(0, 0.5)
+                sw, rgb, ryaw, rtex = s * rng.uniform(0.4, 1.0), grey(0.5, 1.0), rng.uniform(-3, 3), rng.choice(TEXTURES["rubble"])
+                # nothing rests on the open air of the slab opening (same random draws either way, so the rest of
+                # the building is unchanged): a piece whose footprint reaches over the opening is left out
+                r = 0.5 * math.hypot(s, sw)
+                if f == 1 and hole[0] - r < rx < hole[1] + r and hole[2] - r < ry < hole[3] + r:
+                    continue
+                models.append(box(f"rubble_{k}", rx, ry, z0 + h / 2, s, sw, h, rgb, yaw=ryaw, tex=rtex))
                 k += 1
 
     # survivors: 2-4, on either floor, often next to debris or walls (partly hidden)

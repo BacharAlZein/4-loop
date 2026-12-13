@@ -69,13 +69,20 @@ python sim_gz/ai/run_pipeline.py --wait-capture     # everything, in order, afte
 | `geometry.py` | exact traversability ground truth from the generator: free / crouch / blocked / drop per 5 cm | `data/sim_gz/trav_cache/` |
 | `trav_data.py` | BEV input from both Airy clouds (height bands, overhang, free space from the lower Airy) | |
 | `train_trav.py` | **TravNet** (BEV U-Net, 1.2 M parameters): train, test against a height-band rule (unsafe rate, missed hazards), ONNX | `outputs/trav_v1/` |
+| `realism.py` | the team's v3.1 realism numbers (LiDAR 2 cm + dropout + smoke, odometry / gyro / flight random walks, 100 trials, Wilson interval), one place to change them | |
+| `report.py` | INSARAG-style mission report from the robot's own map (victims V-n by floor, distance from entry +-0.8 m, time, opening, area searched) | `..._report.txt` |
+| `eval_trav_noise.py` | TravNet (deployed ONNX) on the 1200 test scans with the v3.1 LiDAR noise and smoke dropout, no retraining | `outputs/trav_v1/metrics/noise_report.md` |
 | `ceiling.py` | upper Airy -> ceiling map: the building's extent (under a ceiling) and the opening between floors, no plan given | |
 | `localize.py` | LiDAR scan matching against the robot's own wall map: position from odometry + Airy, no ground truth | |
 | `search_env.py` | fast search environment (exact geometry + the networks' measured error rates); `pose_err` = experimental localisation-error model | |
 | `policies.py` | frontier baseline, frontier + 360 deg scan baseline, **AI search** (survivor belief map, next best view, multi-view verification, floor changes) | |
-| `bench_search.py` | policies over many unseen buildings; `--recall-scale 0.4` for smoke / dust / darkness | `outputs/search/` |
-| `gz_mission.py` | closed loop in Gazebo with the real networks (start `run_mission_sim.sh SEED` in WSL first); `--demo` = live dashboard + MP4 + smooth motion; `--odom-drift 0.03` (default) / `--no-slam` | `outputs/search/gz_mission_*` |
-| `run_live_eval.ps1` | live missions over several buildings, simulator restarted for each (`stop_sim.sh` stops it) | `outputs/pipeline_logs/gz_auto_s*.log` |
+| `bench_search.py` | policies over 100 unseen buildings (seeds 300-399, 1 trial each), every rate with its Wilson 95 % interval; `--recall-scale 0.4` for smoke / dust / darkness | `outputs/search/` |
+| `gz_mission.py` | closed loop in Gazebo with the real networks (start `run_mission_sim.sh SEED` in WSL first); `--demo` = live dashboard + MP4 + smooth motion; `--noise 1` (default: v3.1 values, 0 = perfect) / `--no-slam`; `--v16-trace` records the inputs of the real-robot executor for `v16_replay.py`; writes the INSARAG report | `outputs/search/gz_mission_*` |
+| `v16.py` | the real v1.6 robot's mode tree, joint angles, servo rate and crawl gait (from the v1.6 simulator); part poses for the 70 exported meshes | |
+| `v16_physics.py` | ground-truth physics for the v1.6 model only (never fed to the AI): the world SDF's collision boxes, mesh surface points of every part (2.5 cm), ground fit (tilt, lift, supports over the opening), point-in-box contacts | |
+| `v16_exec.py` | `RealRobot`: the real v1.6 robot follows the AI robot's path as a separate, physically checked executor. Every frame is checked against the building; every move (drive line, turn, back-off, transformation, take-off, landing, floor flight) is simulated frame by frame before it is chosen; flights keep 10 cm (5 cm when nothing else fits) from everything; step rule: wheels 5 cm, crawl 12 cm, and after transforming on taller rubble it may only move down off it | stats in the mission JSON (`real_robot_physics`) |
+| `v16_replay.py` | replays a `--v16-trace` recording of a live mission through `RealRobot` offline (seconds of tuning instead of a 12-minute Gazebo run) | `*_v16physics.json`, plan-view png |
+| `run_live_eval.ps1` | live missions over several buildings, simulator restarted for each (`stop_sim.sh` stops it); `-Tag _v31 136 137 138 139` | `outputs/pipeline_logs/gz<tag>_s*.log` |
 | `dashboard.py` | mission dashboard: 3-D follow view, robot camera with detections, the robot's map, LiDAR + TravNet, survivor belief, status | `..._dashboard.png`, `.mp4` |
 | `run_pipeline.py` | runs all of the above in order, one log per step | `outputs/pipeline_logs/sim_gz_*.log` |
 
@@ -100,7 +107,7 @@ works out everything else from its own sensors:
 | the opening between floors | an enclosed, robot-sized patch where upward beams pass the ceiling height and hit the slab / roof above | real Airy scans, 3 test buildings: within 0.1 m of the true opening |
 | is the opening still clear (before descending) | TravNet's drop patch over it, seen from the upper floor (too coarse to *find* an opening: up to 1 m too big, one false patch) | safety check only |
 | where to land | scan taken while hovering in the opening; a safe spot with >= 1.5 m2 of drivable floor around it | |
-| its own position | odometry (3% drift + 1.5 deg/m heading drift in the simulation) corrected by `localize.py` scan matching every 0.5 m; a new floor takes its heading from the outer walls mapped on the other floor | live: 9-23 cm mean, max 47 cm (odometry alone: 5-7 m) |
+| its own position | odometry (v3.1 noise: 0.1 m/sqrt(m) wheel walk, 0.5 deg/sqrt(s) gyro walk, 0.04 m/sqrt(s) in flight) corrected by `localize.py` scan matching every 0.5 m; a match at the edge of its +-0.4 m window is rejected (a wrong wall); a new floor takes its heading from the outer walls mapped on the other floor | live: 7-17 cm mean, max 37 cm |
 | is a sighting a real survivor | 3 sightings, 2 viewpoints 0.5 m apart, inside the building's mapped extent (+0.2 m), mean detector score >= 0.8 | live: 0 false reports in 4 buildings |
 | safety under position uncertainty | paths keep 0.15 m extra from hazards where they can (a cost, not a hard limit: doorways stay passable) | |
 
@@ -110,22 +117,50 @@ partly hidden survivor; the locator then takes the cluster at the expected dista
 
 ### Results
 
-Live closed loop in Gazebo, final code (`run_live_eval.ps1 136 137 138 139`: the 4 test buildings, real
-PersonNet / TravNet / fusion / scan matching, 3% odometry drift, no building plan, start inside the door):
+Realism and reporting follow the team's v3.1 simulator (`realism.py`, all values [A] as in v3.1's table):
+LiDAR range noise 2 cm in total (Gazebo adds 1 cm, the mission the rest along each beam) + 1 % beam dropout,
+wheel-odometry random walk 0.1 m/sqrt(m), gyro heading walk 0.5 deg/sqrt(s), 0.04 m/sqrt(s) per axis in flight.
+
+Live closed loop in Gazebo, final code (`run_live_eval.ps1 -Tag _v31 136 137 138 139`: the 4 test buildings, real
+PersonNet / TravNet / fusion / scan matching, v3.1 noise, no building plan, start inside the door):
 
 | Building | Found | False reports | Unsafe steps | Position error mean / max | Mission |
 |---|---|---|---|---|---|
-| 136 | 2/2 | 0 | 2 | 18 / 47 cm | 732 s |
-| 137 | 3/3 | 0 | 1 | 23 / 39 cm | 601 s |
-| 138 | 2/2 | 0 | 3 | 9 / 37 cm | 597 s |
-| 139 | 2/2 | 0 | 2 | 13 / 28 cm | 900 s |
-| **all** | **9/9** | **0** | **8** | | |
+| 136 | 2/2 | 0 | 2 | 9 / 20 cm | 553 s |
+| 137 | 3/3 | 0 | 0 | 17 / 37 cm | 572 s |
+| 138 | 2/2 | 0 | 1 | 14 / 27 cm | 852 s |
+| 139 | 2/2 | 0 | 10 | 7 / 17 cm | 549 s |
+| **all** | **9/9** | **0** | **13** | | |
 
-Every mission found the opening itself, flew up and back down on its own decision, and (3 of 4) ended the search
-itself. Unsafe steps are counted where the robot really drove (true pose), not along its own estimate.
+Every mission found the opening itself, flew up and back down on its own decision and ended the search itself
+(SEARCH COMPLETE in its report, `gz_mission_s*_ai_search_v31_report.txt`). Unsafe steps are counted where the robot
+really drove (true pose); each is logged with its place and what the robot's map said (`unsafe_log` in the JSON).
+10 of the 13 are one leg in s139 where TravNet called a blocked strip free (position error < 15 cm then): a map error,
+not localisation. With the old drift model (3 % of distance + 1.5 deg/m) the same buildings gave 9/9, 0 false, 8 unsafe,
+18 / 47 cm.
 
-Fast benchmark, 40 unseen buildings, 15 min budget, no building plan (`outputs/search/bench_report_auto*.md`;
-`bench_report_fix*.md` = the same with the plan given, for comparison):
+What the v3.1 noise exposed: the old model drifted slowly and steadily; v3.1's random walk is larger over short legs
+(7 cm per 0.5 m instead of 1.5 cm). On the first scans after flying up, the floor-1 wall map is only one or two
+scans, and the matcher accepted a wrong wall 50 cm away (at the edge of its search window): the whole upper-floor map
+then sat 0.5-1.3 m off, and the robot drove into the opening it had mapped from below (first v3.1 runs: 42 unsafe
+steps over the 4 buildings, the worst 70 cm into the opening). Fix: reject a match at the window edge (`localize.py`); the move from hovering to landing uses
+the flight drift, not wheel odometry. TravNet with the v3.1 LiDAR noise, offline on the 1200 test scans: mIoU (<2 m)
+0.703 -> 0.715, unsafe rate 0.071 -> 0.066 (no change); with smoke 0.3 (19 % dropout) 0.710 / 0.067
+(`outputs/trav_v1/metrics/noise_report.md`).
+
+Fast benchmark, 100 unseen buildings (seeds 300-399, 1 trial each, as v3.1's 100-trial batch), 15 min budget, no
+building plan, every rate with its Wilson 95 % interval (`outputs/search/bench_report_v31*.md`). Success = everyone
+found, 0 false confirmations and 0 unsafe steps:
+
+| Policy | Success, normal | Survivors found | Success, recall x0.4 | Survivors found x0.4 | No false confirmation (both) |
+|---|---|---|---|---|---|
+| frontier | 69% [59-77] | 83% [78-87] | 25% [18-34] | 57% [51-62] | 100% [96-100] |
+| frontier + 360 deg scan | 76% [67-83] | 87% [83-91] | 46% [37-56] | 72% [67-77] | 100% [96-100] |
+| AI search | **90% [83-94]** | **97% [95-99]** | **86% [78-91]** | **97% [95-99]** | 100% [96-100] |
+
+The AI search found everyone in 93% of buildings (both cases) and never reported a false survivor; its failures to
+"succeed" are unsafe steps (6 and 7 in 100 buildings, 5-7 % of missions). The 40-building results below are the
+same code on seeds 300-339 (`bench_report_auto*.md`; `bench_report_fix*.md` = with the plan given):
 
 | Policy | Found, normal sensing | All found | Found, recall x0.4 | All found | Unsafe moves (normal / x0.4) |
 |---|---|---|---|---|---|
@@ -154,8 +189,11 @@ Known limits:
   the doorway (where the operator puts the robot down); outdoor/entrance captures are needed to start on the street.
 * PersonNet sometimes fires on a wooden beam (score ~0.6-0.9); the 0.8 mean-score rule stops it being reported, but
   that rule rests on 9 survivors and 2 false clusters: hard-negative training on beams is the real fix.
-* motion is still kinematic (teleport + animation) and odometry drift is simulated; real wheel / IMU odometry and
-  the CAD robot with joints come next.
+* motion is still kinematic (teleport + animation) and odometry noise is simulated (v3.1 values, all [A]); real
+  wheel / IMU odometry and the CAD robot with joints come next. The fast benchmark has no motion noise (exact pose):
+  localisation is judged on the live runs.
+* the report's +-0.8 m victim location error is the fusion p90 on test boxes combined with ~0.2 m localisation;
+  the camera cannot tell live from deceased (INSARAG L / D is left to the rescuers).
 
 ## Sensors (Gazebo topics)
 

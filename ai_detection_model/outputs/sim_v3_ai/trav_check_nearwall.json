@@ -1,0 +1,306 @@
+{
+ "poses": 200,
+ "near_wall_for_sensors": true,
+ "per_group": {
+  "all inside (0, 2, 3)": {
+   "travnet": {
+    "accuracy": 0.8518839665773293,
+    "miou": 0.4173110180129141,
+    "unsafe_rate": 0.2489487489071152,
+    "missed_hazard_10cm": 0.20606302530326215,
+    "false_hazard_rate": 0.059423338267244885,
+    "recall": {
+     "free": 0.935,
+     "crouch": 0.5854,
+     "blocked": 0.8156,
+     "drop": 0.1034
+    },
+    "cells": 279092
+   },
+   "rule": {
+    "accuracy": 0.8376019377122956,
+    "miou": 0.30203869861343735,
+    "unsafe_rate": 0.6180315583496399,
+    "missed_hazard_10cm": 0.466480384982148,
+    "false_hazard_rate": 0.020242021345659455,
+    "recall": {
+     "free": 0.9728,
+     "crouch": 0.3053,
+     "blocked": 0.3756,
+     "drop": 0.001
+    },
+    "cells": 279092
+   },
+   "travnet_confusion": [
+    [
+     216035,
+     1289,
+     12477,
+     1253
+    ],
+    [
+     115,
+     1724,
+     1106,
+     0
+    ],
+    [
+     1838,
+     1299,
+     17557,
+     832
+    ],
+    [
+     8697,
+     10,
+     12422,
+     2438
+    ]
+   ]
+  },
+  "storey 0 (inside)": {
+   "travnet": {
+    "accuracy": 0.8868450268846464,
+    "miou": 0.4514237422349549,
+    "unsafe_rate": 0.1075075749074178,
+    "missed_hazard_10cm": 0.03235294117647059,
+    "false_hazard_rate": 0.07589261599956787,
+    "recall": {
+     "free": 0.9097,
+     "crouch": 0.602,
+     "blocked": 0.8281,
+     "drop": 0.0
+    },
+    "cells": 91874
+   },
+   "rule": {
+    "accuracy": 0.8502949691969437,
+    "miou": 0.33505143998920583,
+    "unsafe_rate": 0.6500392772977219,
+    "missed_hazard_10cm": 0.4726604278074866,
+    "false_hazard_rate": 0.01949981094366121,
+    "recall": {
+     "free": 0.9719,
+     "crouch": 0.2991,
+     "blocked": 0.3538,
+     "drop": 0.0
+    },
+    "cells": 91874
+   },
+   "travnet_confusion": [
+    [
+     67366,
+     1066,
+     5619,
+     1
+    ],
+    [
+     112,
+     1723,
+     1027,
+     0
+    ],
+    [
+     514,
+     1290,
+     12389,
+     767
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  },
+  "storey 2": {
+   "travnet": {
+    "accuracy": 0.881585931319039,
+    "miou": 0.26855021431089027,
+    "unsafe_rate": 0.101363236587511,
+    "missed_hazard_10cm": 0.06607299912049253,
+    "false_hazard_rate": 0.04718093370208359,
+    "recall": {
+     "free": 0.9521,
+     "crouch": 0.0,
+     "blocked": 0.6764,
+     "drop": 0.004
+    },
+    "cells": 99853
+   },
+   "rule": {
+    "accuracy": 0.8980901925830972,
+    "miou": 0.2669403767159681,
+    "unsafe_rate": 0.31299472295514513,
+    "missed_hazard_10cm": 0.1203825857519789,
+    "false_hazard_rate": 0.0192712407858347,
+    "recall": {
+     "free": 0.9765,
+     "crouch": 0.0,
+     "blocked": 0.4461,
+     "drop": 0.0
+    },
+    "cells": 99853
+   },
+   "travnet_confusion": [
+    [
+     86407,
+     68,
+     3608,
+     674
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     700,
+     4,
+     1595,
+     59
+    ],
+    [
+     215,
+     3,
+     6493,
+     27
+    ]
+   ]
+  },
+  "storey 3": {
+   "travnet": {
+    "accuracy": 0.7811709494648886,
+    "miou": 0.30851368538931656,
+    "unsafe_rate": 0.4318655303030303,
+    "missed_hazard_10cm": 0.3901221657080382,
+    "false_hazard_rate": 0.05778549324477319,
+    "recall": {
+     "free": 0.9399,
+     "crouch": 0.012,
+     "blocked": 0.8491,
+     "drop": 0.1433
+    },
+    "cells": 87365
+   },
+   "rule": {
+    "accuracy": 0.7551193269615979,
+    "miou": 0.25078294252564426,
+    "unsafe_rate": 0.7223958333333333,
+    "missed_hazard_10cm": 0.6117317107952654,
+    "false_hazard_rate": 0.022401690693637257,
+    "recall": {
+     "free": 0.9686,
+     "crouch": 0.5181,
+     "blocked": 0.4135,
+     "drop": 0.0014
+    },
+    "cells": 87365
+   },
+   "travnet_confusion": [
+    [
+     62262,
+     155,
+     3250,
+     578
+    ],
+    [
+     3,
+     1,
+     79,
+     0
+    ],
+    [
+     624,
+     5,
+     3573,
+     6
+    ],
+    [
+     8482,
+     7,
+     5929,
+     2411
+    ]
+   ]
+  },
+  "street": {
+   "travnet": {
+    "accuracy": 0.910431057220048,
+    "miou": 0.45854862417507036,
+    "unsafe_rate": 0.0816837885241794,
+    "missed_hazard_10cm": 0.023329129886506934,
+    "false_hazard_rate": 0.08461244974026355,
+    "recall": {
+     "free": 0.9115,
+     "crouch": 0.591,
+     "blocked": 0.9477,
+     "drop": 0.0
+    },
+    "cells": 140283
+   },
+   "rule": {
+    "accuracy": 0.9808743753697882,
+    "miou": 0.38192158571191664,
+    "unsafe_rate": 0.5001252818842395,
+    "missed_hazard_10cm": 0.1692938209331652,
+    "false_hazard_rate": 0.003954744225633199,
+    "recall": {
+     "free": 0.995,
+     "crouch": 0.0256,
+     "blocked": 0.6189,
+     "drop": 0.0
+    },
+    "cells": 140283
+   },
+   "travnet_confusion": [
+    [
+     124228,
+     532,
+     1976,
+     9556
+    ],
+    [
+     190,
+     484,
+     145,
+     0
+    ],
+    [
+     131,
+     5,
+     3006,
+     30
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ },
+ "gazebo_test_reference": {
+  "accuracy": 0.9636308264124771,
+  "miou": 0.657722869341116,
+  "unsafe_rate": 0.08215779111957176,
+  "missed_hazard_10cm": 0.04388249748687591,
+  "false_hazard_rate": 0.026567388574201007,
+  "recall": {
+   "free": 0.97,
+   "crouch": 0.8918,
+   "blocked": 0.9247,
+   "drop": 0.7091
+  },
+  "cells": 2249240
+ },
+ "hole_cells_predicted": {
+  "free": 7487,
+  "crouch": 0,
+  "blocked": 1,
+  "drop": 2299
+ }
+}

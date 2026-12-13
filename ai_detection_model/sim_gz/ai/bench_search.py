@@ -1,11 +1,13 @@
 """Benchmark search policies over many unseen buildings: how many survivors, how fast, how safely?
 
-    python sim_gz/ai/bench_search.py                          # 40 new buildings (seeds 300-339), both policies
+    python sim_gz/ai/bench_search.py                          # 100 new buildings (seeds 300-399), all policies
     python sim_gz/ai/bench_search.py --seeds 300-304 --plot 300
 
 Metrics per policy (15 min mission budget): survivors confirmed (share and all-found rate), time to the first and
 to every survivor, false confirmations (must be 0), unsafe steps (path cells that were really blocked: map
 errors, must be ~0), floor-1 reached, explored share. Writes outputs/search/bench_report.{json,md} and plots.
+As in the team's v3.1 simulator, each building is one trial and every rate comes with its Wilson 95 % interval;
+a mission is a success when it found everyone, with no false confirmation and no unsafe step.
 The sensor model is the measured one when the evaluation reports exist (see search_env.load_sensor_model).
 """
 
@@ -21,6 +23,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import OUT  # noqa: E402
+from realism import TRIALS, wilson  # noqa: E402
 from policies import AISearchPolicy, FrontierPolicy, FrontierScanPolicy  # noqa: E402
 from search_env import BUDGET, SearchEnv, load_sensor_model  # noqa: E402
 
@@ -51,7 +54,7 @@ def parse_seeds(txt):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seeds", default="300-339", help="buildings, e.g. 300-339 or 300,305 (never used for training)")
+    ap.add_argument("--seeds", default=f"300-{299 + TRIALS}", help="buildings, e.g. 300-399 or 300,305 (never used for training)")
     ap.add_argument("--policies", default="frontier,frontier_scan,ai_search")
     ap.add_argument("--recall-scale", type=float, default=1.0,
                     help="multiply detector recall (stress test for smoke / dust / darkness, e.g. 0.5)")
@@ -81,8 +84,20 @@ def main():
         R = [r for r in rows if r["policy"] == n]
         tot = sum(r["survivors"] for r in R)
         firsts = [r["find_times"][0] for r in R if r["find_times"]]
+        nm = len(R)
+        k_found = sum(r["found"] for r in R)
+        k_all = sum(r["found"] == r["survivors"] for r in R)
+        k_nofalse = sum(r["false_confirmations"] == 0 for r in R)
+        k_safe = sum(r["unsafe_steps"] == 0 for r in R)
+        k_ok = sum(r["found"] == r["survivors"] and r["false_confirmations"] == 0 and r["unsafe_steps"] == 0 for r in R)
         rep["summary"][n] = {
-            "found_share": sum(r["found"] for r in R) / max(tot, 1),
+            "trials": nm,
+            "success_rate": k_ok / max(nm, 1), "success_wilson95": wilson(k_ok, nm),
+            "all_found_wilson95": wilson(k_all, nm),
+            "found_share_wilson95": wilson(k_found, tot),      # survivors in one building are not independent
+            "no_false_rate": k_nofalse / max(nm, 1), "no_false_wilson95": wilson(k_nofalse, nm),
+            "no_unsafe_rate": k_safe / max(nm, 1), "no_unsafe_wilson95": wilson(k_safe, nm),
+            "found_share": k_found / max(tot, 1),
             "all_found_rate": float(np.mean([r["found"] == r["survivors"] for r in R])),
             "median_time_first_s": float(np.median(firsts)) if firsts else None,
             "mean_find_time_s": float(np.mean([t for r in R for t in r["find_times"]])) if any(r["find_times"] for r in R) else None,
@@ -92,14 +107,21 @@ def main():
             "explored_floor0": float(np.mean([r["explored_floor0"] for r in R])),
             "mean_distance_m": float(np.mean([r["distance"] for r in R]))}
     (RUN / f"bench_report{a.tag}.json").write_text(json.dumps(rep, indent=1, default=float))
-    L = [f"# Search benchmark: {len(seeds)} unseen buildings, {BUDGET / 60:.0f} min budget, detector recall x{a.recall_scale}"
+    L = [f"# Search benchmark: {len(seeds)} unseen buildings (1 trial each), {BUDGET / 60:.0f} min budget, detector recall x{a.recall_scale}"
          + (f", localisation error ~{a.pose_err * 100:.0f} cm" if a.pose_err else ""), "",
-         "| policy | survivors found | all found | median time to first | mean find time | false confirmations | unsafe steps | floor 1 reached |",
-         "|---|---|---|---|---|---|---|---|"]
+         "Rates with the Wilson 95 % interval [low-high]. Success = everyone found, 0 false confirmations, 0 unsafe steps.", "",
+         "| policy | success | all found | survivors found | no false confirmation | no unsafe step | median time to first | mean find time | false conf. | unsafe steps | floor 1 reached |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
+
+    def ci(rate, w):
+        return f"{rate:.0%} [{w[0]:.0%}-{w[1]:.0%}]"
+
     for n, s in rep["summary"].items():
         ft = f"{s['median_time_first_s']:.0f} s" if s["median_time_first_s"] is not None else "-"
         mt = f"{s['mean_find_time_s']:.0f} s" if s["mean_find_time_s"] is not None else "-"
-        L.append(f"| {n} | {s['found_share']:.0%} | {s['all_found_rate']:.0%} | {ft} | {mt} | "
+        L.append(f"| {n} | {ci(s['success_rate'], s['success_wilson95'])} | {ci(s['all_found_rate'], s['all_found_wilson95'])} | "
+                 f"{ci(s['found_share'], s['found_share_wilson95'])} | {ci(s['no_false_rate'], s['no_false_wilson95'])} | "
+                 f"{ci(s['no_unsafe_rate'], s['no_unsafe_wilson95'])} | {ft} | {mt} | "
                  f"{s['false_confirmations']} | {s['unsafe_steps']} | {s['floor1_reached']:.0%} |")
     (RUN / f"bench_report{a.tag}.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))

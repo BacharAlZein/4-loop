@@ -1,0 +1,65 @@
+{
+ "drive": {
+  "length": 0.83,
+  "width": 0.32,
+  "height": 0.535,
+  "lowest": -0.005,
+  "body_clearance": 0.215,
+  "body_top": 0.535,
+  "frame_height": 0.435
+ },
+ "crouch": {
+  "length": 1.249,
+  "width": 0.32,
+  "height": 0.417,
+  "lowest": -0.008,
+  "body_clearance": 0.098,
+  "body_top": 0.417,
+  "frame_height": 0.318
+ },
+ "gait": {
+  "length": 0.999,
+  "width": 0.744,
+  "height": 0.463,
+  "lowest": -0.006,
+  "body_clearance": 0.143,
+  "body_top": 0.463,
+  "frame_height": 0.363
+ },
+ "kneel": {
+  "length": 1.31,
+  "width": 0.32,
+  "height": 0.42,
+  "lowest": 0.0,
+  "body_clearance": 0.0,
+  "body_top": 0.32,
+  "frame_height": 0.22
+ },
+ "flipped": {
+  "length": 0.55,
+  "width": 1.08,
+  "height": 0.42,
+  "lowest": 0.0,
+  "body_clearance": 0.0,
+  "body_top": 0.32,
+  "frame_height": 0.22
+ },
+ "flat": {
+  "length": 0.83,
+  "width": 1.08,
+  "height": 0.32,
+  "lowest": 0.0,
+  "body_clearance": 0.0,
+  "body_top": 0.32,
+  "frame_height": 0.22
+ },
+ "air": {
+  "length": 0.83,
+  "width": 1.08,
+  "height": 0.32,
+  "lowest": 0.0,
+  "body_clearance": 0.0,
+  "body_top": 0.32,
+  "frame_height": 0.22
+ }
+}

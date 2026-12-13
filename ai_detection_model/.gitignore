@@ -26,3 +26,9 @@ outputs/person_v3/checkpoints/
 outputs/terrain_v3/checkpoints/
 outputs/pipeline_logs/
 *.equations.json
+# large local-only data (FYP2): recordings, screenshot dumps, mission traces
+*.webm
+outputs/sim_v3_ai/video_tmp/
+outputs/sim_v3_ai/*_shots/
+outputs/search/*_v16trace.pkl
+outputs/transitions/transitions_300-399.json

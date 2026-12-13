@@ -1,0 +1,113 @@
+v3.1 simulator at http://127.0.0.1:8772/ | storeys (0, 1) | detector person_v4/person_detector.onnx gate 0.50 | fixes False
+t=   0s best next view: go to (-7.0, 0.2) and look where a survivor is most likely
+t=   1s best next view: go to (-7.0, 0.4) and look where a survivor is most likely
+t=   1s best next view: go to (-7.0, 0.2) and look where a survivor is most likely
+t=   1s best next view: go to (-7.2, 0.2) and look where a survivor is most likely
+t=   2s best next view: go to (-7.1, 0.1) and look where a survivor is most likely
+  t=    6s detection p=0.76 at (-5.3, 0.8) floor 0 [lidar]
+t=   3s best next view: go to (-6.1, 0.7) and look where a survivor is most likely
+t=   6s VERIFY possible survivor at (-5.3, 0.8) from a new angle (1 sighting so far)
+t=   9s VERIFY possible survivor at (-5.3, 0.8) from a new angle (1 sighting so far)
+t=   9s VERIFY possible survivor at (-5.3, 0.8) from a new angle (1 sighting so far)
+  t=   12s detection p=0.63 at (-4.6, -0.3) floor 0 [lidar]
+  t=   15s detection p=0.71 at (-4.7, 0.9) floor 0 [lidar]
+  t=   18s detection p=1.00 at (-1.6, -0.1) floor 0 [lidar]
+  t=   19s detection p=0.99 at (-2.1, -0.0) floor 0 [lidar]
+  t=   21s detection p=0.99 at (-2.1, 0.0) floor 0 [lidar]
+  t=   21s SURVIVOR CONFIRMED at (-2.0, -0.0) floor 0
+  t=   31s detection p=0.62 at (-2.1, -0.1) floor 0 [lidar]
+  t=   31s detection p=0.99 at (-1.6, -0.1) floor 0 [lidar]
+  t=   31s detection p=0.62 at (-1.6, 0.1) floor 0 [lidar]
+t=  10s best next view: go to (-2.8, 0.9) and do a 360 scan
+t=  31s VERIFY possible survivor at (-4.6, -0.3) from a new angle (1 sighting so far)
+t=  32s VERIFY possible survivor at (-4.6, -0.3) from a new angle (1 sighting so far)
+t=  33s VERIFY possible survivor at (-4.6, -0.3) from a new angle (1 sighting so far)
+t=  34s best next view: go to (-3.8, 0.5) and look where a survivor is most likely
+t=  37s best next view: go to (-3.7, 0.4) and look where a survivor is most likely
+  t=   39s detection p=0.56 at (-1.6, -0.2) floor 0 [lidar]
+t=  38s best next view: go to (-2.8, -0.5) and look where a survivor is most likely
+t=  41s best next view: go to (-2.9, -0.4) and look where a survivor is most likely
+t=  42s best next view: go to (-2.8, -0.4) and look where a survivor is most likely
+t=  42s best next view: go to (-4.5, -1.6) and look where a survivor is most likely
+  t=   51s detection p=0.98 at (-1.7, -0.1) floor 0 [lidar]
+  t=   56s detection p=0.81 at (-4.6, 1.7) floor 0 [lidar]
+  t=   64s detection p=0.70 at (-4.7, 1.6) floor 0 [lidar]
+  t=   64s detection p=0.99 at (-1.6, -0.1) floor 0 [lidar]
+  t=   64s detection p=0.97 at (-1.6, 0.0) floor 0 [lidar]
+t=  48s best next view: go to (-4.4, 1.2) and do a 360 scan
+  t=   66s detection p=0.92 at (-1.7, -0.1) floor 0 [lidar]
+t=  64s VERIFY possible survivor at (-4.7, 1.7) from a new angle (2 sightings so far)
+t=  68s VERIFY possible survivor at (-4.7, 1.7) from a new angle (2 sightings so far)
+t=  69s VERIFY possible survivor at (-4.7, 1.7) from a new angle (2 sightings so far)
+  t=   75s detection p=0.84 at (-5.6, -1.8) floor 0 [lidar]
+t=  69s best next view: go to (-5.8, -1.6) and do a 360 scan
+  t=   90s detection p=0.98 at (-2.2, -0.2) floor 0 [ground_ray]
+  t=   92s detection p=0.95 at (-1.6, -0.1) floor 0 [lidar]
+  t=  101s detection p=0.60 at (-1.5, -0.3) floor 0 [lidar]
+  t=  101s detection p=0.97 at (-1.7, 0.0) floor 0 [lidar]
+  t=  101s detection p=0.66 at (-2.1, -0.2) floor 0 [lidar]
+  t=  101s detection p=0.54 at (-2.0, 0.1) floor 0 [lidar]
+  t=  101s detection p=0.75 at (-5.7, 0.1) floor 0 [ground_ray]
+  t=  101s detection p=0.63 at (-3.7, -2.5) floor 0 [lidar]
+  t=  101s detection p=0.57 at (-2.6, -2.2) floor 0 [lidar]
+t=  86s best next view: go to (-3.3, -1.8) and do a 360 scan
+t= 101s VERIFY possible survivor at (-5.7, 0.1) from a new angle (1 sighting so far)
+t= 104s VERIFY possible survivor at (-5.7, 0.1) from a new angle (1 sighting so far)
+t= 105s VERIFY possible survivor at (-5.7, 0.1) from a new angle (1 sighting so far)
+  t=  108s detection p=0.74 at (-5.2, -0.7) floor 0 [lidar]
+  t=  111s detection p=0.96 at (-1.7, -0.1) floor 0 [lidar]
+  t=  113s detection p=0.98 at (-2.1, -0.1) floor 0 [lidar]
+  t=  114s detection p=0.82 at (-1.6, 0.1) floor 0 [lidar]
+  t=  119s detection p=0.98 at (-1.5, 0.1) floor 0 [lidar]
+  t=  120s detection p=0.95 at (-1.5, 0.1) floor 0 [lidar]
+t= 106s best next view: go to (-1.8, 0.7) and look where a survivor is most likely
+t= 120s VERIFY possible survivor at (-5.2, -0.7) from a new angle (1 sighting so far)
+t= 121s VERIFY possible survivor at (-5.2, -0.7) from a new angle (1 sighting so far)
+t= 122s VERIFY possible survivor at (-5.2, -0.7) from a new angle (1 sighting so far)
+  t=  123s detection p=0.99 at (-1.6, -0.0) floor 0 [lidar]
+t= 123s best next view: go to (-2.0, 0.5) and look where a survivor is most likely
+  t=  130s detection p=0.68 at (-5.3, 0.5) floor 0 [ground_ray]
+  t=  131s detection p=0.65 at (-5.8, 0.5) floor 0 [ground_ray]
+t= 123s best next view: go to (-6.6, -0.9) and look where a survivor is most likely
+  t=  141s detection p=0.81 at (-1.6, -0.1) floor 0 [lidar]
+  t=  145s detection p=0.55 at (-2.1, -0.1) floor 0 [lidar]
+  t=  146s detection p=0.99 at (-2.1, -0.1) floor 0 [lidar]
+  t=  147s detection p=0.99 at (-2.1, -0.0) floor 0 [lidar]
+  t=  152s detection p=0.59 at (-1.4, -0.3) floor 0 [lidar]
+  t=  162s detection p=0.93 at (-1.6, -0.3) floor 0 [lidar]
+  t=  162s detection p=0.80 at (-1.9, -0.3) floor 0 [lidar]
+  t=  162s detection p=0.63 at (-1.9, -2.0) floor 0 [lidar]
+t= 137s best next view: go to (-1.5, -1.1) and do a 360 scan
+  t=  171s detection p=0.71 at (-3.9, 1.9) floor 0 [ground_ray]
+t= 162s best next view: go to (-4.0, 1.2) and look where a survivor is most likely
+  t=  173s detection p=0.96 at (-1.7, -0.1) floor 0 [lidar]
+t= 171s VERIFY possible survivor at (-3.9, 1.9) from a new angle (1 sighting so far)
+t= 174s VERIFY possible survivor at (-3.9, 1.9) from a new angle (1 sighting so far)
+t= 175s VERIFY possible survivor at (-3.9, 1.9) from a new angle (1 sighting so far)
+t= 176s best next view: go to (-4.2, 0.8) and look where a survivor is most likely
+  t=  179s detection p=0.97 at (-1.6, -0.1) floor 0 [lidar]
+t= 177s best next view: go to (-4.1, 0.1) and look where a survivor is most likely
+  t=  182s detection p=1.00 at (-1.6, -0.1) floor 0 [lidar]
+  t=  185s detection p=0.90 at (-1.5, -0.3) floor 0 [lidar]
+  t=  186s detection p=0.72 at (-1.0, -1.0) floor 0 [ground_ray]
+  t=  186s detection p=0.50 at (-1.2, -1.1) floor 0 [ground_ray]
+  t=  186s detection p=0.74 at (-1.5, -0.3) floor 0 [lidar]
+t= 179s best next view: go to (-1.6, -0.8) and look where a survivor is most likely
+t= 186s best next view: go to (-1.8, 1.0) and look where a survivor is most likely
+  t=  203s detection p=0.88 at (-5.7, 0.6) floor 0 [ground_ray]
+t= 195s best next view: go to (-7.0, -0.8) and look where a survivor is most likely
+t= 211s best next view: go to (-7.1, -0.6) and look where a survivor is most likely
+t= 211s best next view: go to (-7.1, -0.6) and look where a survivor is most likely
+t= 212s best next view: go to (-6.8, -0.5) and look where a survivor is most likely
+t= 213s best next view: go to (-6.5, 0.2) and look where a survivor is most likely
+policy finished the search at t=215s
+RESULT v3.1 live ground: found 1/1, false confirmations 0, unsafe steps 0, mission 215s, floor changes 0, 255 camera frames, 5.0 min wall time
+INSARAG-style report:
+  WORKSITE S1000 · 2 STOREYS · ROBOT MORPHOBOT-1 · 12/12 1629–1633h · SEARCH COMPLETE
+  VICTIMS 1 LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)
+  V-1 FL G · 4.8 ± 0.8 m FROM ENTRY · MAP (-2.0, -0.0) · 1629h (T+0.3 min) · 37 SIGHTINGS · DETECTOR 0.99
+  HAZARDS: NONE SEEN
+  AREA SEARCHED: FL G 84% OF 25 m²
+  SIGHTINGS NOT CONFIRMED 6 · ROBOT NOW FL G AT MAP (-6.6, 0.1)
+video -> C:\Users\mmbsb\Desktop\fyp\4-loop\ai_detection_model\outputs\sim_v3_ai\live_ground.webm
+-> C:\Users\mmbsb\Desktop\fyp\4-loop\ai_detection_model\outputs\sim_v3_ai\live_ground.json

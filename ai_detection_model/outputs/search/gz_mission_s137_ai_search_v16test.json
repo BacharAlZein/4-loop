@@ -1,0 +1,318 @@
+{
+ "seed": 137,
+ "survivors": 3,
+ "found": 1,
+ "false_confirmations": 0,
+ "find_times": [
+  4.003552558029084
+ ],
+ "time": 35.90038455884601,
+ "distance": 10.840153823538397,
+ "unsafe_steps": 0,
+ "explored_floor0": 0.5428125,
+ "explored_floor1": 0.0,
+ "reached_floor1": false,
+ "floor_changes": 0,
+ "unsafe_steps_map_frame": 0,
+ "scans_matched": [
+  24,
+  25
+ ],
+ "unsafe_log": [],
+ "pose_trace": [
+  [
+   0.0,
+   0,
+   0.0
+  ],
+  [
+   0.6,
+   0,
+   0.014
+  ],
+  [
+   1.8,
+   0,
+   0.008
+  ],
+  [
+   3.1,
+   0,
+   0.012
+  ],
+  [
+   3.8,
+   0,
+   0.021
+  ],
+  [
+   4.0,
+   0,
+   0.021
+  ],
+  [
+   4.2,
+   0,
+   0.021
+  ],
+  [
+   4.4,
+   0,
+   0.021
+  ],
+  [
+   4.6,
+   0,
+   0.021
+  ],
+  [
+   5.0,
+   0,
+   0.013
+  ],
+  [
+   6.4,
+   0,
+   0.022
+  ],
+  [
+   7.7,
+   0,
+   0.012
+  ],
+  [
+   9.1,
+   0,
+   0.023
+  ],
+  [
+   10.6,
+   0,
+   0.011
+  ],
+  [
+   12.1,
+   0,
+   0.01
+  ],
+  [
+   13.5,
+   0,
+   0.012
+  ],
+  [
+   14.7,
+   0,
+   0.02
+  ],
+  [
+   16.1,
+   0,
+   0.016
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   24.4,
+   0,
+   0.002
+  ],
+  [
+   25.9,
+   0,
+   0.024
+  ],
+  [
+   26.8,
+   0,
+   0.015
+  ],
+  [
+   27.2,
+   0,
+   0.015
+  ],
+  [
+   28.4,
+   0,
+   0.024
+  ],
+  [
+   29.9,
+   0,
+   0.019
+  ],
+  [
+   31.4,
+   0,
+   0.018
+  ],
+  [
+   32.7,
+   0,
+   0.025
+  ],
+  [
+   34.0,
+   0,
+   0.017
+  ],
+  [
+   35.4,
+   0,
+   0.009
+  ],
+  [
+   35.9,
+   0,
+   0.015
+  ]
+ ],
+ "real_robot_transitions": [
+  {
+   "t": 7.7,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 2.33,
+   "y": 0.37,
+   "h": 0.1,
+   "gap": 2.987,
+   "clear": 2.888,
+   "dist": 0.65
+  },
+  {
+   "t": 10.6,
+   "floor": 0,
+   "action": "CRAWL",
+   "x": 2.87,
+   "y": -0.37,
+   "h": 0.105,
+   "gap": 2.969,
+   "clear": 2.864,
+   "dist": 0.55
+  }
+ ],
+ "real_robot_check": {
+  "geometry_events": 7,
+  "live_events": 2,
+  "FLY OVER": {
+   "geometry": 2,
+   "live": 0,
+   "caught_same_mode": 0,
+   "caught_any_mode": 0,
+   "live_not_in_geometry": 0
+  },
+  "CRAWL": {
+   "geometry": 5,
+   "live": 2,
+   "caught_same_mode": 3,
+   "caught_any_mode": 3,
+   "live_not_in_geometry": 0
+  },
+  "CROUCH": {
+   "geometry": 0,
+   "live": 0,
+   "caught_same_mode": 0,
+   "caught_any_mode": 0,
+   "live_not_in_geometry": 0
+  },
+  "BLOCKED": {
+   "geometry": 0,
+   "live": 0,
+   "caught_same_mode": 0,
+   "caught_any_mode": 0,
+   "live_not_in_geometry": 0
+  },
+  "first_aerial_geometry_t": 12.5,
+  "first_aerial_live_t": null,
+  "geometry_distance_by_mode_m": {
+   "DRIVE": 8.7,
+   "CROUCH": 0.0,
+   "CRAWL": 1.45,
+   "FLY OVER": 0.35,
+   "BLOCKED": 0.0,
+   "WALL": 0.0
+  }
+ },
+ "noise": 1.0,
+ "slam": true,
+ "pose_err_mean_m": 0.013227194828394497,
+ "pose_err_p95_m": 0.02391013273389851,
+ "pose_err_max_m": 0.0246021136963178,
+ "policy": "ai_search",
+ "decisions": 8,
+ "observations": 36,
+ "wall_time_s": 165.75391364097595,
+ "inference_s_per_obs": 0.04222680555560348,
+ "log": [
+  "bridge: {'ok': True, 'sim_time': 121.212, 'chase': True} | detector person_v4/person_detector.onnx gate 0.50 | policy ai_search | building s137",
+  "recording the dashboard to C:\\Users\\mmbsb\\Desktop\\fyp\\4-loop\\ai_detection_model\\outputs\\search\\gz_mission_s137_ai_search_v16test.mp4",
+  "t=   0s best next view: go to (0.5, 0.8) and look where a survivor is most likely",
+  "  t=    2s detection p=1.00 at (1.3, -0.4) floor 0 [lidar]",
+  "t=   1s best next view: go to (0.0, 0.8) and look where a survivor is most likely",
+  "  t=    4s detection p=1.00 at (1.4, -0.4) floor 0 [lidar]",
+  "  t=    4s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "  t=    4s SURVIVOR CONFIRMED at (1.3, -0.4) floor 0",
+  "  t=    4s detection p=1.00 at (1.3, -0.5) floor 0 [lidar]",
+  "  t=    4s detection p=1.00 at (1.3, -0.5) floor 0 [lidar]",
+  "  t=    5s detection p=1.00 at (1.4, -0.5) floor 0 [lidar]",
+  "t=   2s VERIFY possible survivor at (1.3, -0.4) from a new angle (1 sighting so far)",
+  "t=   5s best next view: go to (0.7, 1.2) and look where a survivor is most likely",
+  "  t=    6s detection p=1.00 at (1.6, -0.5) floor 0 [lidar]",
+  "  t=    8s REAL ROBOT (v3.1 rules): CRAWL - obstacle 10 cm, 0.65 m ahead",
+  "  t=    9s detection p=0.98 at (2.3, -0.9) floor 0 [lidar]",
+  "  t=   11s REAL ROBOT (v3.1 rules): CRAWL - obstacle 10 cm, 0.55 m ahead",
+  "  t=   24s detection p=1.00 at (1.9, -0.6) floor 0 [lidar]",
+  "  t=   24s detection p=1.00 at (1.9, -0.8) floor 0 [lidar]",
+  "t=   5s best next view: go to (3.1, -1.4) and do a 360 scan",
+  "t=  24s best next view: go to (3.5, -0.6) and look where a survivor is most likely",
+  "t=  27s best next view: go to (3.5, -0.8) and look where a survivor is most likely",
+  "t=  27s best next view: go to (6.7, -0.2) and look where a survivor is most likely",
+  "RESULT s137 ai_search: found 1/3, false confirmations 0, unsafe steps 0, mission 36s, 11 m, 36 observations in 2.8 min wall time",
+  "position estimate (odometry + scan matching, noise x1 of v3.1): 24/25 scans matched, error mean 1 cm, p95 2 cm, max 2 cm",
+  "real robot (v3.1 rules on the Airy clouds, passive): FLY OVER: geometry 2, LiDAR 0, caught 0 (0 as any mode), not in geometry 0 | CRAWL: geometry 5, LiDAR 2, caught 3 (3 as any mode), not in geometry 0 | CROUCH: geometry 0, LiDAR 0, caught 0 (0 as any mode), not in geometry 0 | BLOCKED: geometry 0, LiDAR 0, caught 0 (0 as any mode), not in geometry 0 | first aerial: geometry t=12.5, LiDAR t=None",
+  "INSARAG-style report:\n  WORKSITE S137 \u00b7 2 STOREYS \u00b7 ROBOT MORPHOBOT-1 \u00b7 13/12 0101\u20130102h \u00b7 SEARCH INCOMPLETE (TIME)\n  VICTIMS 1 LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)\n  V-1 FL G \u00b7 1.4 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (1.3, -0.4) \u00b7 0101h (T+0.1 min) \u00b7 10 SIGHTINGS \u00b7 DETECTOR 1.00\n  HAZARDS: NONE SEEN\n  AREA SEARCHED: FL G 56% OF 116 m\u00b2\n  SIGHTINGS NOT CONFIRMED 0 \u00b7 ROBOT NOW FL G AT MAP (6.7, -0.1)"
+ ],
+ "insarag": [
+  "WORKSITE S137 \u00b7 2 STOREYS \u00b7 ROBOT MORPHOBOT-1 \u00b7 13/12 0101\u20130102h \u00b7 SEARCH INCOMPLETE (TIME)",
+  "VICTIMS 1 LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)",
+  "V-1 FL G \u00b7 1.4 \u00b1 0.8 m FROM ENTRY \u00b7 MAP (1.3, -0.4) \u00b7 0101h (T+0.1 min) \u00b7 10 SIGHTINGS \u00b7 DETECTOR 1.00",
+  "HAZARDS: NONE SEEN",
+  "AREA SEARCHED: FL G 56% OF 116 m\u00b2",
+  "SIGHTINGS NOT CONFIRMED 0 \u00b7 ROBOT NOW FL G AT MAP (6.7, -0.1)"
+ ],
+ "scan_rejected_at_edge": 0
+}
