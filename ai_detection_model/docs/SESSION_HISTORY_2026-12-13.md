@@ -77,43 +77,44 @@ Deadline: **15/12/2026, 23:59 Beirut time.**
   ceiling map, fusion, belief map, AI search, planner, mode rules, report; ESP32-S3 = servos + wheels;
   Pixhawk 6X = take-off, flight, landing.
 
-## 4. Work in progress when this file was written (NOT committed)
+## 4. A + B + D: done (14/12/2026, about 01:30)
 
-Ali chose fixes **A, B and D** (not C):
+Ali chose fixes **A, B and D** (not C). All committed; the two recordings' mp4 / pkl stay local.
 
-- **A. A more natural, faster search** (not just faster playback). Problems seen in the s137 log: 45 view
-  decisions, many 0.1-0.5 m apart (16 stops in 17 s at t=214-231 s); 17 VERIFY attempts, the same false detection
-  retried 3 times in a row; 13 full 360° scans of 8 s each.
-  Change in `sim_gz/ai/policies.py`, `AISearchPolicy.__init__` new options (defaults = old behaviour):
-  `stop_s` (time per stop, was fixed 2 s), `min_move` (no short shuffles unless nothing else is worth it),
-  `verify_max` (was 3), `turn_s` (time charged for a half turn before setting off), `spin_bias` (a 360° scan
-  must beat the best single view by this factor).
-  Benchmark on seeds 300-399 (tuning script was in the scratchpad: runs variants in parallel, counts short moves,
-  spins and verifies):
+- **A. Natural, faster search** (`sim_gz/ai/policies.py`, `AISearchPolicy` defaults): a stop costs 6 s, a half
+  turn before setting off 4 s, no 0.1-1 m shuffles (unless nothing else is worth it), at most 2 second looks per
+  detection, a 360° scan only when 2.5× better than one look, stop with < 6 % of the belief left. Old values:
+  `stop_s=2, min_move=0, verify_max=3, turn_s=0, spin_bias=1, done_fraction=0.03`.
+  Benchmark, seeds 300-399 (variants tried: A, B, C, D, E, F; E chosen):
 
-  | variant | success | all found | survivors | unsafe | time to find all | short moves | spins | verifies |
+  | settings | success | all found | survivors | time to find all | mission | 360° scans | short moves | verifies |
   |---|---|---|---|---|---|---|---|---|
-  | base (old) | 90 | 93 | 97.2 % | 6 | 197 s | 5.4 | 19.4 | 8.7 |
-  | A: stop_s 6, min_move 1.0, verify_max 2, turn_s 4 | 88 | 93 | 97.6 % | 5 | 170 s | 2.0 | 19.9 | 5.8 |
+  | old | 90 % [83-94] | 93 | 97.2 % | 197 s | 725 s | 19.4 | 5.4 | 8.7 |
+  | new (E) | 88 % [80-93] | 93 | 97.2 % | 175 s | 555 s | 0.1 | 2.3 | 5.5 |
+  | new, recall × 0.4 | 82 % [73-88] (old 86 %) | 89 (old 93) | 95.9 % | 251 s | 893 s | 0.1 | 7.3 | 7.5 |
 
-  Running at the time of writing: B = A + spin_bias 1.5; C = A + spin_bias 2.5; D = B + done_fraction 0.06.
-  **Next:** pick the variant that keeps success ≥ 88-90 % with the fewest spins and short moves, then make
-  those values the defaults in `AISearchPolicy` (and update the README benchmark table).
-- **B1. No accidental fly-over** (`sim_gz/ai/live_transitions.py`): `CRAWL_BAND = 0.02` [A]. A height within
-  the 2 cm LiDAR noise above the 12 cm crawl limit is a crawl, not a fly-over (s137 t=13 s: 8 cm then 13 cm
-  turned a crawl into a kneel-flip-fly). The physical check still hops at contact if it is really higher.
-- **B2. No take-off straight after landing** (`sim_gz/ai/v16_exec.py`): `RUNWAY = 0.6` [A]. Hops first look
-  for a pad where the wheels fit for the next 0.6 m of the path; floor-flight landings move up to 3 m further
-  along the path if the path right after the landing spot cannot be driven or crawled (counter
-  `landing_ahead`). Seen in s137: hop 23 s after landing on floor 1 (t=124-147 s), a 0.89 m hop after landing
-  on floor 0 (t=395-421 s), and a chain of three short hops at t=304-310 s.
-  **Next:** replay the 3 traces (`*_v16trace.pkl`, local) with `v16_replay.py` and check 0 collisions /
-  0 over opening / 0 rule frames / 0 unresolved, and fewer hops right after landings.
-  Backups of the files before these changes were in the scratchpad (temporary).
-- **D. New recordings** after A and B pass: building 137 again and building 136 (cleanest result), with
-  `--demo --v16-trace` (about 45 min each, see `RUN_GUIDE.md`).
-- Then: commit code + docs (not the mp4 / pkl), update the report numbers and slide 26-27 if they change,
-  and correct `PROJECT_KNOWLEDGE.md` §5b "per 5 cm" → TravNet uses **10 cm cells** (reported to Ali, not yet changed).
+  Trade-off: without 360° scans it gets fewer second looks in smoke.
+- **B1. Crawl band** (`live_transitions.py`, `CRAWL_BAND = 0.02` [A]): within the LiDAR noise above the 12 cm crawl
+  limit it crawls instead of flying over.
+- **B2. Landings** (`v16_exec.py`, `RUNWAY = 0.6`, `LAND_TRIES = 25` [A]): hops prefer a pad with 0.6 m of
+  drivable path after it; floor-flight landings prefer a pad from which it can drive to the AI robot's spot.
+  Replays of the 2 local traces: 0 / 0 / 0 / 0. Limitation: near the opening in building 137 no such pad exists
+  within 2 m, so a hop back to the path a few seconds after landing can still happen (fixing it means changing
+  where the AI robot lands).
+- **D. Recordings** (`outputs/search/gz_mission_s13{7,6}_ai_search_v17.*`, mp4 local):
+
+  | building | found | false | unsafe | last found | search complete | error mean / max | real robot | fly-overs caught |
+  |---|---|---|---|---|---|---|---|---|
+  | 137 (before, 13/12) | 3/3 | 0 | 1 | 158 s | 527 s | 23 / 43 cm | 0 / 0 / 0 / 0 | 7 of 10 |
+  | **137 (v17)** | 3/3 | 0 | 1 | 115 s | **391 s** | 9 / 27 cm | 0 / 0 / 0 / 0 (6,901 frames) | **7 of 7** |
+  | **136 (v17)** | 2/2 | 0 | 0 | 43 s | **308 s** | 15 / 36 cm | 0 / 0 / 0 / 0 (5,006 frames) | **5 of 5** |
+
+- Updated with these results: `sim_gz/README.md` (benchmark row + text), the report (Table V.8 row, Table V.10
+  last rows, a natural-motion paragraph, disclosure now says 137 and 136 were repeated; 85 pages), slides 25-27 of
+  the script, `PROJECT_KNOWLEDGE.md` §5b.
+- Still open: `PROJECT_KNOWLEDGE.md` §5b says TravNet works "per 5 cm"; the code uses **10 cm cells** (reported,
+  not changed). Buildings 138 and 139 were not re-recorded. README's four-building table says "v3.1 noise" while
+  the report (Table V.9) says those runs had LiDAR noise only (the 12/12 configuration fault): check which is right.
 
 ## 5. Presentation advice given
 

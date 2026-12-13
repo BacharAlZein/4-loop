@@ -290,17 +290,17 @@ text under "Notes" into the speaker notes of each slide, not on the slide.
 
 ### Slide 25: Live closed-loop missions: all survivors found, no false reports
 - Section label: Implementation · Analysis
-- Stat cards: "9 / 9 survivors" · "0 false reports" · "11 cm position error (full noise)"
-- Image (right): `ai_detection_model/outputs/search/gz_mission_s137_ai_search_v31_real_demo_report_card.png`
-- Small text box (grey): "Disclosure: the four-building table was run with LiDAR noise only (a configuration fault, found 12/12); building 137 repeated with the full noise; full rerun in progress."
-- Notes: Each live mission found the opening, flew up and down by itself, ended the search itself and wrote an INSARAG-style report. We disclose a fault we found ourselves: the motion noise was off in the first four-building runs. With the full noise, building 137 still found 3 of 3 with 11 cm average error.
+- Stat cards: "9 / 9 survivors" · "0 false reports" · "9–15 cm position error (full noise)"
+- Image (right): `ai_detection_model/outputs/search/gz_mission_s137_ai_search_v17_report_card.png`
+- Small text box (grey): "Disclosure: the four-building table was run with LiDAR noise only (a configuration fault, found 12/12). Buildings 137 and 136 were repeated with the full noise and the final code: 3/3 and 2/2, 0 false reports, search complete at 391 s and 308 s."
+- Notes: Each live mission found the opening, flew up and down by itself, ended the search itself and wrote an INSARAG-style report. We disclose a fault we found ourselves: the motion noise was off in the first four-building runs. With the full noise and the final code, building 137 found 3 of 3 with 9 cm average error and building 136 found 2 of 2 with 15 cm.
 
 ### Slide 26: The real robot would need its first flight about one minute into a mission
 - Section label: Implementation · Analysis
 - Stat cards: "100 / 100 buildings need a fly-over" · "median 61 s to first flight" · "96% of fly-overs: 12–16 cm rubble"
 - Image (right): `ai_detection_model/outputs/transitions/transitions_s137.png`
-- Bullet: Final run: the live LiDAR monitor caught 7 of 10 fly-overs and 26 of 33 crawls, 0 false events; the physical check catches the rest at contact
-- Notes: We applied the real v1.6 rules to every AI path. Almost every flight is for rubble just above the 12 cm crawl limit, so raising the crawl limit to about 16 cm would remove most flights. That is a concrete design change found in simulation. The live monitor reads sparse LiDAR rings and underestimates heights by about 5 cm, so in the final run it called 7 of the 10 fly-overs early; the other 3 were found by the real robot's own contact check, and it flew over them safely.
+- Bullet: Final runs: the live LiDAR rules caught every fly-over (7 of 7 in building 137, 5 of 5 in 136) and 28 of 33 / 17 of 17 crawls; the physical check catches the rest at contact
+- Notes: We applied the real v1.6 rules to every AI path. Almost every flight is for rubble just above the 12 cm crawl limit, so raising the crawl limit to about 16 cm would remove most flights. That is a concrete design change found in simulation. The live monitor reads sparse LiDAR rings and underestimates heights by about 5 cm, so in the first recording it called 7 of the 10 fly-overs early and the real robot's contact check found the other 3. A height within the 2 cm LiDAR noise of the crawl limit is now crawled instead of flown over, and in the final runs the rules called every fly-over in time.
 
 ### Slide 27: The real v1.6 robot in Gazebo: measured, and checked against every wall
 - Section label: Implementation · Analysis
@@ -309,8 +309,9 @@ text under "Notes" into the speaker notes of each slide, not on the slide.
 - Bullets:
   - Every frame checked with 13,600 surface points against the building (1.5 cm tolerance)
   - No transformation over the floor opening; flights keep 10 cm from everything
-  - Final mission (8,039 frames): 0 collisions, 0 over the opening, 0 step-rule breaks
-  - Same result replaying 3 recorded missions; never left behind
+  - Final missions (buildings 137 and 136, 6,901 + 5,006 frames): 0 collisions, 0 over the opening, 0 step-rule breaks
+  - Same result replaying the earlier recorded missions; never left behind
+  - Natural search: no 360° spins, no short shuffles; search complete in 391 s instead of 527 s (building 137)
 - Notes: In the first version the real robot only copied the AI robot's path, so it could transform over the opening and fly through walls: the AI body is 0.40 by 0.30 m, the real robot up to 1.31 by 1.08 m. Now the real robot is its own executor. It follows the AI robot's path but checks every move first with the measured size of each mode. When there is no room it backs out, turns, re-plants its feet, flies clear of a wall or finds a clear take-off spot, and it never touches a wall. The AI robot underneath still moves kinematically; the check uses the building geometry, which the AI never sees.
 
 ### Slide 28: What simulation cannot prove yet

@@ -80,7 +80,7 @@ python sim_gz/ai/run_pipeline.py --wait-capture     # everything, in order, afte
 | `gz_mission.py` | closed loop in Gazebo with the real networks (start `run_mission_sim.sh SEED` in WSL first); `--demo` = live dashboard + MP4 + smooth motion; `--noise 1` (default: v3.1 values, 0 = perfect) / `--no-slam`; `--v16-trace` records the inputs of the real-robot executor for `v16_replay.py`; writes the INSARAG report | `outputs/search/gz_mission_*` |
 | `v16.py` | the real v1.6 robot's mode tree, joint angles, servo rate and crawl gait (from the v1.6 simulator); part poses for the 70 exported meshes | |
 | `v16_physics.py` | ground-truth physics for the v1.6 model only (never fed to the AI): the world SDF's collision boxes, mesh surface points of every part (2.5 cm), ground fit (tilt, lift, supports over the opening), point-in-box contacts | |
-| `v16_exec.py` | `RealRobot`: the real v1.6 robot follows the AI robot's path as a separate, physically checked executor. Every frame is checked against the building; every move (drive line, turn, back-off, transformation, take-off, landing, floor flight) is simulated frame by frame before it is chosen; flights keep 10 cm (5 cm when nothing else fits) from everything; step rule: wheels 5 cm, crawl 12 cm, and after transforming on taller rubble it may only move down off it | stats in the mission JSON (`real_robot_physics`) |
+| `v16_exec.py` | `RealRobot`: the real v1.6 robot follows the AI robot's path as a separate, physically checked executor. Every frame is checked against the building; every move (drive line, turn, back-off, transformation, take-off, landing, floor flight) is simulated frame by frame before it is chosen; flights keep 10 cm (5 cm when nothing else fits) from everything; step rule: wheels 5 cm, crawl 12 cm, and after transforming on taller rubble it may only move down off it; hops prefer a pad with 0.6 m of drivable path after it, floor-flight landings a pad it can drive back to the AI's spot from [A] | stats in the mission JSON (`real_robot_physics`) |
 | `v16_replay.py` | replays a `--v16-trace` recording of a live mission through `RealRobot` offline (seconds of tuning instead of a 12-minute Gazebo run) | `*_v16physics.json`, plan-view png |
 | `run_live_eval.ps1` | live missions over several buildings, simulator restarted for each (`stop_sim.sh` stops it); `-Tag _v31 136 137 138 139` | `outputs/pipeline_logs/gz<tag>_s*.log` |
 | `dashboard.py` | mission dashboard: 3-D follow view, robot camera with detections, the robot's map, LiDAR + TravNet, survivor belief, status | `..._dashboard.png`, `.mp4` |
@@ -157,6 +157,17 @@ found, 0 false confirmations and 0 unsafe steps:
 | frontier | 69% [59-77] | 83% [78-87] | 25% [18-34] | 57% [51-62] | 100% [96-100] |
 | frontier + 360 deg scan | 76% [67-83] | 87% [83-91] | 46% [37-56] | 72% [67-77] | 100% [96-100] |
 | AI search | **90% [83-94]** | **97% [95-99]** | **86% [78-91]** | **97% [95-99]** | 100% [96-100] |
+| AI search, natural motion (default from 13/12) | 88% [80-93] | 97% [95-99] | 82% [73-88] | 96% [93-98] | 100% [96-100] |
+
+Natural-motion settings (`AISearchPolicy` defaults since 13/12/2026, chosen for the presentation video): a stop costs
+6 s and a half turn before setting off 4 s, no 0.1-1 m shuffles, 2 second looks per detection, a 360 deg scan only
+when it is 2.5 x better than one look, stop with < 6 % of the belief left. Normal sensing: same survivors found and
+everyone found in 93 % of buildings (as before), everyone found after 175 s instead of 197 s, missions 555 s instead
+of 725 s, 0.1 instead of 19 scans per mission. With the detector at 0.4 x recall it loses the extra looks of the
+scans: everyone found in 89 % instead of 93 %. The rows above are the earlier settings (`stop_s=2, min_move=0,
+verify_max=3, turn_s=0, spin_bias=1, done_fraction=0.03`). Live, building 137 (`gz_mission_s137_ai_search_v17.*`):
+3/3, 0 false, last survivor at 115 s (158 s before), search complete at 391 s (527 s), position error 9 / 27 cm,
+the real robot 0 contact / 0 over the opening / 0 rule frames, the LiDAR rules caught 7 of 7 fly-overs.
 
 The AI search found everyone in 93% of buildings (both cases) and never reported a false survivor; its failures to
 "succeed" are unsafe steps (6 and 7 in 100 buildings, 5-7 % of missions). The 40-building results below are the
