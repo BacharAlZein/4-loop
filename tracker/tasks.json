@@ -1,7 +1,7 @@
 {
   "project": "Multi-Modal Morphobot",
   "deadline": "2026-12-15T23:59:00+02:00",
-  "updated": "2026-12-11",
+  "updated": "2026-12-13",
   "updated_by": "Bashar",
   "team": ["Ahmad", "Ali", "Bashar", "Mohammad"],
   "sections": [
@@ -25,7 +25,7 @@
         { "id": "sim-2", "title": "arm-wheel 1.2: single-leg teardown", "status": "done", "owner": "", "note": "" },
         { "id": "sim-3", "title": "v2.0: collapsed-building rescue scenario", "status": "done", "owner": "", "note": "0 mm scrub, 20.7 kg·cm peak" },
         { "id": "sim-4", "title": "Flooded / disaster zone scenario", "status": "todo", "owner": "", "note": "" },
-        { "id": "sim-5", "title": "Burning building scenario (smoke, gas, heat)", "status": "todo", "owner": "", "note": "" },
+        { "id": "sim-5", "title": "Burning building scenario (smoke, gas, heat)", "status": "done", "owner": "Bashar", "note": "v4.1 single storey, v5.0 four storeys" },
         { "id": "sim-6", "title": "v3.1: N key realism toggle, seeded noise (same seed = same run)", "status": "done", "owner": "Bashar", "note": "SIM_REALISM_PLAN item 1" },
         { "id": "sim-7", "title": "v3.1: LiDAR range noise and smoke-scaled beam dropout", "status": "done", "owner": "Bashar", "note": "sigma [A] until T-mini Plus datasheet check" },
         { "id": "sim-8", "title": "v3.1: GNSS only outdoors / near windows, EKF odometry + uncertainty ellipse indoors", "status": "done", "owner": "Bashar", "note": "victim positions reported with ± error" },
@@ -38,14 +38,15 @@
         { "id": "sim-15", "title": "v3.1: final report in INSARAG marking style", "status": "done", "owner": "Bashar", "note": "" },
         { "id": "sim-16", "title": "v3.1: Run 100 trials batch mode (success rate, Wilson 95 % bound)", "status": "done", "owner": "Bashar", "note": "Most important for the defence. 100/100, Wilson 95 % lower bound 96.3 % (seeds 5-104)" },
         { "id": "sim-17", "title": "New simulation", "status": "todo", "owner": "Bashar", "note": "", "due": "2026-12-11" },
-        { "id": "sim-18", "title": "Ground station: multi-operator live dashboard (bot position, heading, path, status)", "status": "todo", "owner": "", "note": "Ground Station 3.1" },
-        { "id": "sim-19", "title": "Ground station: thermal heat overlay, auto hot-spot highlight, operator mark/confirm", "status": "todo", "owner": "", "note": "Ground Station 3.2" },
-        { "id": "sim-20", "title": "Ground station: stream LiDAR map to operators and store it for review", "status": "todo", "owner": "", "note": "Ground Station 3.3" },
-        { "id": "sim-21", "title": "Ground station: victim reports (ID, time, coords on our map, confidence, thermal snapshot), confirm/reject, shared list", "status": "todo", "owner": "", "note": "Ground Station 3.4" },
-        { "id": "sim-22", "title": "Ground station: drone feedback panel (battery, link, sensor health, progress, hazards, alerts, mission log)", "status": "todo", "owner": "", "note": "Ground Station 3.5, items needing new hardware are [A]" },
-        { "id": "sim-23", "title": "Ground station: operator commands (pause/resume, return to base, waypoint, re-scan, no-go zones, e-stop, teleop)", "status": "todo", "owner": "", "note": "Ground Station 3.6" },
-        { "id": "sim-24", "title": "Ground station: single-controller rule, roles, handover, link-loss failsafe, command log", "status": "todo", "owner": "", "note": "Ground Station 3.6 safety" },
-        { "id": "sim-25", "title": "Ground station: demo scenario with two operators and a control handover", "status": "todo", "owner": "", "note": "Ground Station 3.7" }
+        { "id": "sim-18", "title": "Ground station: multi-operator live dashboard (bot position, heading, path, status)", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.1 · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-19", "title": "Ground station: thermal heat overlay, auto hot-spot highlight, operator mark/confirm", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.2 · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-20", "title": "Ground station: stream LiDAR map to operators and store it for review", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.3 · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-21", "title": "Ground station: victim reports (ID, time, coords on our map, confidence, thermal snapshot), confirm/reject, shared list", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.4 · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-22", "title": "Ground station: drone feedback panel (battery, link, sensor health, progress, hazards, alerts, mission log)", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.5, items needing new hardware are [A] · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-23", "title": "Ground station: operator commands (pause/resume, return to base, waypoint, re-scan, no-go zones, e-stop, teleop)", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.6 · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-24", "title": "Ground station: single-controller rule, roles, handover, link-loss failsafe, command log", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.6 safety · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-25", "title": "Ground station: demo scenario with two operators and a control handover", "status": "doing", "owner": "Bashar", "note": "Ground Station 3.7 · first version: ops/ (port 8766) + morphobot-v5.0" },
+        { "id": "sim-26", "title": "v5.0: 4-storey burning block (v4.1 3-D + nets, v3.0 storeys), floor-by-floor search, façade survey, holes", "status": "doing", "owner": "Bashar", "note": "morphobot-v5.0 · headless seeds 1-12: 40/48 victims, 0 FP, 0 crashes, 9/12 home; real-net full run pending" }
       ]
     },
     {
