@@ -251,6 +251,55 @@ Full details and every result: `ai_detection_model/sim_gz/README.md`. Gazebo Har
 | `trials` | 100 | [A] | trials per batch (seed, seed+1, …) | Wilson score interval, 95 %: standard reliability reporting |
 | `timeLimit` | 900 s | [A] | mission time limit per trial | assumed |
 
+- **v4.0 full 3-D search with the trained networks in the loop (FYP2, 11/12/2026):** source `morphobot-v4.0/` (no build step: ES modules + vendored three.js 0.186.1 and onnxruntime-web 1.20.1). Serve `4-loop` over HTTP (`npx http-server C:\cloud\fyp\4-loop -p 8765`) and open `/morphobot-v4.0/?seed=N`. Details, keys, assumptions and limitations in `morphobot-v4.0/README.md`.
+  - The robot moves in **x and z with yaw** (skid-steer) and flies in y; 24 × 18 m collapsed block (house with a crouch door under a 0.48 m beam, a heap-blocked door, a wall-to-wall rubble ridge, a car, a 1.6 m pancaked slab), 3 victims per seed.
+  - **AI use:** PersonNet (`person_v3`, int8 SSD) runs on the robot camera frames at 5 Hz → bearing + raycast range → approach → second look ≥ 80 % confirms or rejects. TerrainNet (`terrain_v3`, MobileNetV2) gates every fly-over at ≥ 85 %; refused → mark blocked and re-route. Search coverage = frames the detector analysed. This **replaces the "modelled confidences" note in §5 for v4.0** (the modelled path remains only as a labelled fallback).
+  - 2.5-D 0.1 m map from both LiDARs with the §5 decision rules; ground/air Dijkstra; mission FSM with viewpoints, scout/aerial looks, landing scan, probes of top-LiDAR-only obstacles, return to base.
+  - **Results:** headless (stand-in nets) seeds 1–8: 16 / 24 victims, 0 false alarms, 7 / 8 back at the start. Browser, real nets, seed 5: 1 / 3 found (98 %), 2 TerrainNet-gated fly-overs (93 %, 96 %), back at the start at 296 s; the misses were PersonNet recall on rendered figures (out of distribution).
+- **v4.1 burning building (FYP2, 12/12/2026):** source `morphobot-v4.1/` (v4.0 copy, new scenario; details in its README). Single-storey apartment block with a corridor gas fire, smoke (hazes the camera frames, drops LiDAR beams) and heat inferred from the barometer (no thermal camera). One victim is always behind the fire. Headless seeds 1–8: 20 / 24 victims (stand-in nets). Browser, real nets, seed 3: 2 / 3 found (99 %, 95 %) plus **1 false positive at 96 %**. Multi-storey is not modelled.
+- **v5.0 four-storey burning block + Ground Station link (FYP2, 13/12/2026, Bashar; tracker sim-26, sim-18…sim-25):**
+  source `morphobot-v5.0/` (v4.1 copy). Details in its README; the control room is in `ops/` (README there).
+  - **Building:**
+    - 4 storeys of 3.0 m (2.8 m clear) plus a roof, in the v4.1 yard;
+    - floor 0 = the v4.1 flats (beam crouch, 0.55 m heap) with a punched-through hole in the hall ceiling;
+    - floors 1–3 = offices: a collapsed bay hole between floors 1 and 2, a desk fire on floor 2, floor 3
+      smoke-logged;
+    - one blown-out balcony opening per upper floor;
+    - one victim per floor (4 per seed).
+    The robot is given only the outline, the storey count and the storey height [A].
+  - **Software:**
+    - one 2.5-D map per storey. LiDAR returns go to the storey they belong to; returns ≥ 2.6 m above a floor
+      are its ceiling;
+    - new map class **DROP**: a beam crossed a slab level without a return, or open air outside the outline;
+    - the planner works over (storey, cell, ground/air). Storey changes happen only in the air, outside the outline
+      or through a hole that has been seen and is wide enough for the prop span (0.72 m round the centre);
+    - slabs hold the robot up; driving over a hole = a fall = mission over;
+    - the search runs floor by floor, with façade surveys from outside to find a way in.
+    - recovery order:
+      1. back out along its own track;
+      2. escape by air;
+      3. fly to a checked landing spot;
+      4. forced landing, logged as a risk.
+  - **Flight limits indoors:** fly over obstacles ≤ 1.6 m under a 2.8 m ceiling [A] (v4.x: 2.0 m outdoors); cruise
+    1.0–2.3 m above the floor, kept under lintels; take-off and landing spots 0.68 m clear of anything overhead [A].
+    Time limit 2400 s [A]; the battery reserve (30 %) usually decides first.
+  - **Headless results (seeds 1–12, stand-in nets):**
+    - 40 / 48 victims (83 %): floor 0 10/12, floor 1 11/12, floor 2 (fire) 10/12, floor 3 9/12;
+    - 7 / 12 seeds found all four on all four floors;
+    - 0 false positives, 0 crashes, 9 / 12 back at the start.
+    A full browser mission with the real networks is not yet timed (~1 h of inference).
+  - **Ground Station (`ops/server.mjs`, port 8766, plain Node, HTTP + SSE [A]):**
+    - several operators on their own laptops;
+    - roles: lead, analyst, observer. Single-controller rule (the lead grants or takes control); e-stop open to all;
+    - live per-floor map, path and route, camera frame (1/s), robot health, heat view from the barometer (**no
+      thermal camera fitted**);
+    - victim reports (floor + x, z on our map, ±, confidence, still) that operators confirm or reject;
+    - commands: pause, resume, return to base, go to a point, search an area again, no-go area, drive by hand;
+    - every command logged with name and time;
+    - mission stored under `ops/data/<mission>/` for review.
+    **Radio modelled with the v3.1 COST 231 numbers** (base on a 2 m mast at the start). Link down → no telemetry,
+    commands not delivered, reports stored and forwarded later. Failsafes [A]: driven by hand + link down > 3 s →
+    autonomous; paused + link down > 30 s → resume.
 - **Gazebo AI sim:** `ai_detection_model/sim_gz/` (worlds, Airy robot model, AI scripts, live evaluation). v3 building with the AI: `ai_detection_model/sim_v3_ai/`. See §5b.
 - **Planned scenarios:** flooded / disaster zone (fly over water and debris, maybe drop a supply), and burning building (navigate through smoke with LiDAR, gas and heat sensors).
 

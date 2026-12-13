@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morphobot v4.1 · burning building search &amp; rescue with the trained networks in the loop</title>
+<script type="importmap">
+{"imports": {"three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/"}}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="view"></div>
+
+<header id="top">
+  <div class="brand"><i></i><div><b>MORPHOBOT v4.1</b><span>BURNING BUILDING · AI IN THE LOOP</span></div></div>
+  <div id="phase"><b id="ph-name">LOADING</b><span id="ph-why">starting…</span></div>
+  <div class="stats">
+    <div><span>TIME</span><b id="st-t">0 s</b></div>
+    <div><span>MODE</span><b id="st-mode">DRIVE</b></div>
+    <div><span>SMOKE</span><b id="st-smoke">0 %</b></div>
+    <div><span>HEAT</span><b id="st-heat">0 %</b></div>
+    <div><span>BATTERY</span><b id="st-bat">100 %</b></div>
+    <div><span>FOUND</span><b id="st-found">0</b></div>
+  </div>
+</header>
+
+<aside id="panel">
+  <section>
+    <h3><i></i>WHAT THE NETWORKS SEE <em id="ai-src">…</em></h3>
+    <div class="camwrap"><canvas id="cam" width="448" height="252"></canvas><div id="cam-note">onboard camera · 448×252 · 64° · as sent to the networks</div></div>
+    <div class="gauge" id="g-imp"><label>TerrainNet · P(impassable)</label><div class="bar"><i></i><s style="left:85%"></s></div><b>–</b></div>
+    <div class="gauge" id="g-per"><label>PersonNet · P(person)</label><div class="bar"><i></i><s style="left:80%"></s></div><b>–</b></div>
+    <div class="row small" id="ai-detail">loading…</div>
+    <div class="row seg" id="degrade"><span>camera feed:</span>
+      <button data-d="none" class="on">clean</button><button data-d="smoke">smoke</button><button data-d="dark">dark</button><button data-d="noise">noise</button><button data-d="lens">dirty lens</button>
+    </div>
+  </section>
+  <section>
+    <h3><i></i>ROBOT'S OWN MAP <em>2 LiDARs + camera coverage</em></h3>
+    <canvas id="map" width="480" height="360"></canvas>
+    <div class="legend"><span class="k free"></span>free <span class="k crouch"></span>crouch <span class="k fly"></span>fly-over <span class="k wall"></span>wall <span class="k cov"></span>seen by camera <span class="k path"></span>route</div>
+  </section>
+  <section class="grow">
+    <h3><i></i>DECISIONS</h3>
+    <div id="log"></div>
+  </section>
+</aside>
+
+<footer id="bar">
+  <button id="b-pause" title="Space">❚❚ PAUSE</button>
+  <div class="seg" id="speed"><span>speed</span><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button><button data-s="8">8×</button></div>
+  <div class="seg" id="views"><span>view</span><button data-v="follow" class="on">1 follow</button><button data-v="orbit">2 free</button><button data-v="top">3 top</button><button data-v="chase">4 chase</button></div>
+  <div class="seg"><button id="b-manual" title="M">M manual drive</button><button id="b-rays" class="on" title="Y">Y LiDAR</button><button id="b-truth" title="G">G show victims</button><button id="b-ai" title="I">I nets: on</button></div>
+  <div class="seg"><button id="b-new" title="N">N new scenario</button><span id="seed"></span></div>
+  <div id="keys"></div>
+</footer>
+
+<div id="report" hidden></div>
+<div id="tags"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

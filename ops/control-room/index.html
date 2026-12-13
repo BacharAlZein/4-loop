@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorphoBot control room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- join -->
+<dialog id="join">
+  <form method="dialog" id="join-form">
+    <h1>MorphoBot control room</h1>
+    <p class="lede">Join the live mission. Everyone sees the same robot, map and reports. One operator at a time can command the robot; the emergency stop works for everyone.</p>
+    <label>Your name <input id="j-name" required maxlength="24" autocomplete="nickname" placeholder="e.g. Bashar"></label>
+    <fieldset>
+      <legend>Your role</legend>
+      <label class="role"><input type="radio" name="role" value="lead" checked><span><b>Lead operator</b> gives and takes control, can command the robot</span></label>
+      <label class="role"><input type="radio" name="role" value="analyst"><span><b>Analyst</b> confirms or rejects reports, can be given control</span></label>
+      <label class="role"><input type="radio" name="role" value="observer"><span><b>Observer</b> watches only</span></label>
+    </fieldset>
+    <p class="err" id="j-err"></p>
+    <button class="primary" id="j-go">Join mission</button>
+  </form>
+</dialog>
+
+<header id="strip">
+  <div class="mission"><b id="m-name">No mission yet</b><span id="m-sub">Start the v5.0 simulation to connect the robot</span></div>
+  <div class="vitals">
+    <div class="vital" id="v-clock"><span>Mission time</span><b>–</b></div>
+    <div class="vital" id="v-link"><span>Radio link</span><b>–</b><i class="meter"><i></i></i></div>
+    <div class="vital" id="v-bat"><span>Battery</span><b>–</b><i class="meter"><i></i></i></div>
+    <div class="vital" id="v-mode"><span>Robot</span><b>–</b></div>
+  </div>
+  <div class="crew" id="crew"></div>
+  <button id="estop" title="Stops the robot now. Works for every operator. In the air it lands in place.">Emergency stop</button>
+</header>
+
+<main id="deck">
+  <!-- the building, storey by storey -->
+  <nav id="section" aria-label="Floors">
+    <div class="roof"></div>
+    <div id="floors"></div>
+    <div class="yard">Yard · base station</div>
+    <p class="section-note">Click a floor to see its map. The robot's own sensors made these maps; grey is not yet seen.</p>
+  </nav>
+
+  <!-- the floor map -->
+  <section id="mapwrap">
+    <div class="maphead">
+      <h2 id="map-title">Floor 0</h2>
+      <div class="phase"><b id="ph">Waiting for the robot</b><span id="why"></span></div>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="map" width="960" height="720" aria-label="Floor map"></canvas>
+      <div id="tooltip" hidden></div>
+    </div>
+    <div class="mapfoot">
+      <div class="layers" id="layers">
+        <label><input type="checkbox" data-l="cov" checked> Searched by camera</label>
+        <label><input type="checkbox" data-l="heat" checked> Heat (barometer)</label>
+        <label><input type="checkbox" data-l="trail" checked> Path so far</label>
+        <label><input type="checkbox" data-l="route" checked> Planned route</label>
+        <label><input type="checkbox" data-l="follow" checked> Follow the robot's floor</label>
+      </div>
+      <div class="legend"><i class="k free"></i>free <i class="k crouch"></i>crouch under <i class="k fly"></i>fly over <i class="k wall"></i>wall <i class="k drop"></i>no floor (hole, open air) <i class="k cov"></i>searched <i class="k nogo"></i>no-go</div>
+    </div>
+  </section>
+
+  <!-- right column -->
+  <aside id="side">
+    <section class="cam">
+      <h3>Robot camera <small id="cam-age"></small></h3>
+      <div class="camframe"><img id="cam" alt="Latest frame from the robot camera"><span id="cam-none">No picture yet</span></div>
+    </section>
+    <section>
+      <h3>Victim reports <small id="vic-count"></small></h3>
+      <div id="victims" class="list"><p class="empty">No reports yet. The robot sends one after a second look confirms a person.</p></div>
+    </section>
+    <section>
+      <h3>Robot health</h3>
+      <dl id="health" class="health"></dl>
+      <div id="alerts"></div>
+    </section>
+    <section>
+      <h3>Hot spots <small>no thermal camera fitted: heat comes from the barometer</small></h3>
+      <div id="hot" class="list"><p class="empty">None yet.</p></div>
+    </section>
+  </aside>
+</main>
+
+<footer id="console">
+  <div class="control" id="ctl">
+    <div class="holder" id="holder">Nobody has control</div>
+    <div class="ctl-buttons" id="ctl-buttons"></div>
+  </div>
+  <div class="commands" id="commands">
+    <button data-cmd="pause">Pause</button>
+    <button data-cmd="resume">Resume</button>
+    <button data-cmd="rtb">Return to base</button>
+    <span class="sep"></span>
+    <button data-tool="goto" title="Click on the map">Send robot to a point</button>
+    <button data-tool="rescan" title="Click on the map">Search an area again</button>
+    <button data-tool="nogo" title="Drag a rectangle on the map">Mark a no-go area</button>
+    <span class="sep"></span>
+    <button data-cmd="teleop" id="b-teleop">Drive by hand</button>
+  </div>
+  <div class="teleop" id="teleop-help" hidden>Driving by hand · <kbd>W</kbd><kbd>S</kbd> forward, back · <kbd>A</kbd><kbd>D</kbd> turn · <kbd>T</kbd> take off or land · <kbd>C</kbd> crouch · in the air <kbd>Q</kbd><kbd>E</kbd> sideways, <kbd>R</kbd><kbd>F</kbd> up, down. The robot still refuses to hit obstacles or drive into a hole.</div>
+  <div class="logwrap">
+    <div class="logtabs"><button class="on" data-log="all">Mission log</button><button data-log="cmd">Commands</button><form id="note"><input id="note-text" placeholder="Add a note to the log" maxlength="300"><button>Add</button></form></div>
+    <div id="log" aria-live="polite"></div>
+  </div>
+</footer>
+
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
