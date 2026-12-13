@@ -37,6 +37,8 @@ STEP, CRAWL_MAX = 0.05, 0.12            # v3.1 RULES: wheel step, crawl gait obs
 STOP_AT, CRAWL_AT = 0.85, 0.40          # v3.1 RULES: halt distance before transforming / crawling
 OPEN_MARGIN = 0.20                      # v3.1 RULES.openMargin: each side of the flight footprint in an opening
 CLEAR = 0.10                            # [A] m kept from every surface in flight
+LAND_TRIES = 25                          # clear pads tried for one it can drive back from, before the nearest
+RUNWAY = 0.6                             # [A] m of path the wheels must fit after a landing (else land further on)
 TIGHT_CLEAR = 0.05                      # [A] m, only when no flight exists with CLEAR (counted: tight_hops)
 EDGE = 0.15                             # [A] m of floor kept beyond the flat-arm footprint when landing
 DWELL = 12                              # path poses (~0.5 m) in a contact stance before standing up again
@@ -77,7 +79,7 @@ class RealRobot:
         self.T = {m: _template(m) for m in ("drive", "crouch", "gait", "air")}
         self.n = {"frames": 0, "collision_frames": 0, "over_opening_frames": 0, "max_depth_m": 0.0,
                   "hops_live": 0, "hops_contact": 0, "crawls_live": 0, "crawls_contact": 0, "crouches_live": 0,
-                  "crouches_contact": 0, "floor_flights": 0, "rule_frames": 0, "turns_skipped": 0, "hold_calls": 0, "tight_hops": 0, "shortcuts": 0, "flight_from_here": 0, "backed_off": 0, "takeoff_moved": 0, "landing_moved": 0, "replants": 0,
+                  "crouches_contact": 0, "floor_flights": 0, "rule_frames": 0, "turns_skipped": 0, "hold_calls": 0, "tight_hops": 0, "shortcuts": 0, "flight_from_here": 0, "backed_off": 0, "takeoff_moved": 0, "landing_moved": 0, "landing_ahead": 0, "landing_drive_back": 0, "replants": 0,
                   "unresolved": 0}
         self.hits = {}
         self.incidents = []
@@ -590,7 +592,9 @@ class RealRobot:
         """From the hover: nearest pad to the AI's landing spot, fly there clear of everything, land, transform,
         drive to the AI's spot if the pad is not on it."""
         zf = self.zf
-        best = None
+        best, first, n_ok = None, None, 0
+        # nearest pad from which it can drive (or crawl) to the AI's spot; else the nearest pad at all (it would
+        # otherwise land beside the opening and hop back to the search robot's path a few seconds later)
         for r in np.arange(0.0, 2.01, 0.1):
             n = max(1, int(2 * math.pi * r / 0.1))
             for k in range(n):
@@ -602,12 +606,19 @@ class RealRobot:
                         continue
                     a = self._cruise(self._leg(self.x, self.y, self.yaw, px, py, w), zf, 0.3, 2.2, a0=self.st.alt)
                     if a is not None and self._pad_ok(px, py, w, zf):
-                        best = (px, py, w, a)
+                        first = first or (px, py, w, a)
+                        n_ok += 1
+                        if r < 0.06 or self._drive_back_ok(px, py, w, gx, gy):
+                            best = (px, py, w, a)
                         break
-                if best:
+                if best or n_ok >= LAND_TRIES:
                     break
-            if best:
+            if best or n_ok >= LAND_TRIES:
                 break
+        if best is None and first is not None:
+            best = first
+        elif best is not None and first is not None and best is not first:
+            self.n["landing_drive_back"] += 1
         if best is None:
             self.n["unresolved"] += 1
             self.incidents.append(("no landing pad", round(gx, 2), round(gy, 2), zf))
@@ -623,6 +634,16 @@ class RealRobot:
             if self._drive_line_ok(gx, gy, self.st.node):
                 self._travel(out, gx, gy, self._heading(gx, gy), V_DRIVE, "REAL ROBOT: DRIVING TO THE SEARCH ROBOT'S SPOT",
                              turn_first=True)
+
+    def _drive_back_ok(self, px, py, w, gx, gy):
+        """After landing on (px, py, w): can it drive (or crawl) straight to the AI's spot (gx, gy)?"""
+        keep = (self.x, self.y, self.yaw)
+        try:
+            self.x, self.y, self.yaw = px, py, w
+            node = "drive" if self._fits("drive", px, py, w, self.zf)[0] else "gait"
+            return self._fits(node, gx, gy, self._line_yaw(gx, gy, False), self.zf)[0] and self._drive_line_ok(gx, gy, node)
+        finally:
+            self.x, self.y, self.yaw = keep
 
     def _takeoff_spot(self):
         return next(self._takeoff_spots(), None)
@@ -757,13 +778,22 @@ class RealRobot:
         altitude free along the whole hop (under a beam if it fits, over it if not). Returns the tag or None."""
         zf = self.zf
         cands = list(cands)
-        plan = [(c, True) for c in cands] + [(c, False) for c in cands]   # land where it can drive off, else crawl
+        # land where it can drive on (wheels fit for the next RUNWAY m of the path: no second hop straight after),
+        # else where it can drive off, else crawl
+        plan = [(m, c, True, True) for m, c in enumerate(cands)] + [(m, c, True, False) for m, c in enumerate(cands)] + \
+               [(m, c, False, False) for m, c in enumerate(cands)]
         found = None
+        runway_ok = {}
         for j, x0, y0, w0, first in self._takeoff_spots(n=6):  # here, back along its track, or straight on
-            for (qx, qy, qw, tag), wheels in plan:
+            for m, (qx, qy, qw, tag), wheels, runway in plan:
                 d = math.hypot(qx - x0, qy - y0)
                 if d < 0.6 or d > 4.0:
                     continue
+                if runway:
+                    if m not in runway_ok:
+                        runway_ok[m] = self._run_ahead("drive", qx, qy, cands[m + 1:], RUNWAY) >= RUNWAY
+                    if not runway_ok[m]:
+                        continue
                 if obstacle is not None:
                     ox, oy = obstacle
                     hd = math.atan2(oy - y0, ox - x0)
@@ -900,8 +930,22 @@ class RealRobot:
                 while k + 1 < len(Q) and Q[k + 1][4] != "FLY" and \
                         math.hypot(Q[k + 1][0] - Q[k][0], Q[k + 1][1] - Q[k][1]) > 1e-3:
                     k += 1
-                self._land(out, Q[k][0], Q[k][1], Q[k][3])
-                del Q[:k + 1]
+                # land where the path after the landing can be driven or crawled (RUNWAY m), up to 3 m further on
+                # (it is flying anyway): no take-off again straight after the landing
+                k2, run = k, 0.0
+                while True:
+                    ahead = [(q[0], q[1], q[3], i) for i, q in enumerate(Q[k2 + 1:k2 + 60]) if q[4] != "FLY"]
+                    if any(self._run_ahead(nd, Q[k2][0], Q[k2][1], ahead, RUNWAY) >= RUNWAY for nd in ("drive", "gait")):
+                        break
+                    if k2 + 1 >= len(Q) or Q[k2 + 1][4] == "FLY" or run > 3.0:
+                        k2 = k
+                        break
+                    run += math.hypot(Q[k2 + 1][0] - Q[k2][0], Q[k2 + 1][1] - Q[k2][1])
+                    k2 += 1
+                if k2 != k:
+                    self.n["landing_ahead"] += 1
+                self._land(out, Q[k2][0], Q[k2][1], Q[k2][3])
+                del Q[:k2 + 1]
                 continue
             if self.wait_at is not None:                        # landed ahead: hold until the AI's robot is here
                 d = math.hypot(x - self.wait_at[0], y - self.wait_at[1])

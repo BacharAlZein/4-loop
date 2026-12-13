@@ -84,8 +84,19 @@ class AISearchPolicy:
     name = "ai_search"
 
     def __init__(self, n_rays: int = 72, n_cand: int = 160, explore_w: float = 0.02, rng_seed: int = 0,
-                 done_fraction: float = 0.03, min_rate: float = 0.05):
+                 done_fraction: float = 0.06, min_rate: float = 0.05, stop_s: float = 6.0, min_move: float = 1.0,
+                 verify_max: int = 2, turn_s: float = 4.0, spin_bias: float = 2.5):
+        # Defaults tuned 13/12/2026 on 100 unseen buildings (300-399) for natural motion: a stop costs 6 s, a half
+        # turn before setting off 4 s, no 0.1-1 m shuffles, 2 second looks per detection, a 360 deg scan only if it
+        # is 2.5x better than one look (in practice: none), stop with < 6 % of the belief left. Against the v3.1
+        # settings (2 s, 0, 3, 0, 1.0, 3 %): same survivors found (97.2 %, all found 93 %), everyone found 175 s
+        # instead of 197 s, missions 555 s instead of 725 s, 0.1 instead of 19 scans; success 88 % vs 90 %.
         self.n_rays, self.n_cand, self.explore_w = n_rays, n_cand, explore_w
+        # stop_s: time charged per stop (brake, turn, settle); min_move: viewpoints closer than this (m) are not
+        # driven to (turning on the spot is still allowed); verify_max: second-look attempts per detection;
+        # turn_s: time charged for a half turn before setting off (0 = turning is free, as before)
+        self.stop_s, self.min_move, self.verify_max, self.turn_s = stop_s, min_move, verify_max, turn_s
+        self.spin_bias = spin_bias      # a 360 deg scan is chosen only when it beats the best single view by this factor
         # stop when < done_fraction of the survivor belief is left on every reachable floor, or when the best
         # view gains < min_rate belief cells per second (re-searching is worth it while the budget lasts)
         self.done_fraction, self.min_rate = done_fraction, min_rate
@@ -166,7 +177,7 @@ class AISearchPolicy:
 
         # 1. verify an unconfirmed detection from a second viewpoint
         for tr in env.tracks:
-            if tr.floor != f or tr.confirmed or self.verify_tries.get(id(tr), 0) >= 3:
+            if tr.floor != f or tr.confirmed or self.verify_tries.get(id(tr), 0) >= self.verify_max:
                 continue
             self.verify_tries[id(tr)] = self.verify_tries.get(id(tr), 0) + 1
             cand = np.argwhere(reach)
@@ -219,11 +230,24 @@ class AISearchPolicy:
                 n_used = sum(self._view_key(f, cx[k], cy[k], a) in self.used_views for a in ang[::self.n_rays // 12])
                 g_spin[k] *= 1.0 - n_used / 12.0
             explore = self.explore_w * unk_ray.sum(1)
-            t = T[C[:, 0], C[:, 1]] + 2.0
+            t = T[C[:, 0], C[:, 1]] + self.stop_s
+            dist = np.hypot(cx - env.x, cy - env.y)
+            if self.turn_s > 0:
+                # turning to set off costs time too (turn_s per half turn): no back-and-forth zig-zag
+                hd = np.arctan2(cy - env.y, cx - env.x)
+                dturn = np.abs((hd - env.yaw + np.pi) % (2 * np.pi) - np.pi)
+                t = t + np.where(dist > RES * 1.5, dturn / np.pi * self.turn_s, 0.0)
             u_single = (g_single + explore) / t
             u_spin = (g_spin + explore) / (t + T_SPIN)
+            if self.min_move > 0:
+                # no short shuffles: a viewpoint closer than min_move is used only as a turn on the spot, unless
+                # nothing farther is worth the time (then the short one is allowed, so the search never stops early)
+                short = (dist < self.min_move) & (dist > RES * 1.5)
+                ms, mp = np.where(short, 0.0, u_single), np.where(short, 0.0, u_spin)
+                if max(ms.max(), mp.max()) >= self.min_rate:
+                    u_single, u_spin = ms, mp
             k1, k2 = int(np.argmax(u_single)), int(np.argmax(u_spin))
-            if u_spin[k2] > u_single[k1]:
+            if u_spin[k2] > self.spin_bias * u_single[k1]:
                 best_u, best = u_spin[k2], (C[k2], None, True)
             else:
                 face = ang[(h[k1] + w // 2) % self.n_rays]

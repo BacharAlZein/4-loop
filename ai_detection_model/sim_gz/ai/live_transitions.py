@@ -37,6 +37,10 @@ MATCH_R = 0.6       # m: a live decision and a geometry event this close are the
 # looks down from 0.20 m, the upper one up from 0.42 m, so nothing between those heights is ever hit at range.
 BAND_LO = BASE_Z + 0.01 - LIDAR_Z
 BAND_HI = BASE_Z + 0.01 + LIDAR_Z
+# [A] A height within the LiDAR noise (v3.1 lidarSigma 2 cm) above the crawl limit is not taken as proof that the
+# robot must fly: it crawls, and the physical check at contact still makes it hop if the rubble is really higher.
+# (Without this, a 13 cm reading after an 8 cm one turned a crawl into a full kneel-flip-fly at t=13 s, s137.)
+CRAWL_BAND = 0.02
 WALL_GAP = 0.35     # m: on a wall 1-2 m away the upper dome's rings (2.8 deg apart) land up to ~0.3 m apart
 
 
@@ -148,6 +152,8 @@ class TransitionMonitor:
                 gp = min(r[2] for r in rows[k:j + 1])
                 h = max(hs)
                 a = classify(h, gp, cl)
+                if a == "FLY OVER" and h <= CRAWL_MAX + CRAWL_BAND:
+                    a = "CRAWL"
                 gap, clear = gp, cl
             act, info = a, (dist, h, gap, clear, bins[k])
             break
