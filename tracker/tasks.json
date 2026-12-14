@@ -16,7 +16,8 @@
         { "id": "ai-5", "title": "Connect the 85 % impassable rule to the Pi 5 state machine", "status": "todo", "owner": "", "note": "" },
         { "id": "ai-6", "title": "New AI model", "status": "done", "owner": "Ali", "note": "PersonNet v4 + TravNet + AI search policy, in Gazebo", "due": "2026-12-11" },
         { "id": "ai-7", "title": "Real v1.6 robot follows the AI path in Gazebo (mode changes, physics check)", "status": "done", "owner": "Ali", "note": "13/12: 0 collisions in 3 replays" },
-        { "id": "ai-8", "title": "Final smooth AI search and presentation recordings (building 137 + ridge scenario 1137)", "status": "done", "owner": "Ali", "note": "14/12: 3/3 survivors, 0 false, 0 unsafe in both" }
+        { "id": "ai-8", "title": "Final smooth AI search and presentation recordings (building 137 + ridge scenario 1137)", "status": "done", "owner": "Ali", "note": "14/12: 3/3 survivors, 0 false, 0 unsafe in both" },
+        { "id": "ai-9", "title": "Presentation script v3: final results, design reveal, our robot vs M4", "status": "done", "owner": "Ali", "note": "14/12: 45 slides, figures in docs/report/figures" }
       ]
     },
     {
