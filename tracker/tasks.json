@@ -1,8 +1,8 @@
 {
   "project": "Multi-Modal Morphobot",
   "deadline": "2026-12-15T23:59:00+02:00",
-  "updated": "2026-12-13",
-  "updated_by": "Bashar",
+  "updated": "2026-12-14",
+  "updated_by": "Ali",
   "team": ["Ahmad", "Ali", "Bashar", "Mohammad"],
   "sections": [
     {
@@ -12,9 +12,11 @@
         { "id": "ai-1", "title": "Train MobileNetV2 terrain classifier (driveable vs impassable)", "status": "done", "owner": "", "note": "FYP1: curves show no overfitting" },
         { "id": "ai-2", "title": "Fix dataset labels: \"floors\" appear in both classes", "status": "todo", "owner": "", "note": "" },
         { "id": "ai-3", "title": "Run the classifier on the Jetson Nano with the camera", "status": "todo", "owner": "", "note": "" },
-        { "id": "ai-4", "title": "Person detector, stop and alert at 80 % or more", "status": "todo", "owner": "", "note": "FYP2 addition" },
+        { "id": "ai-4", "title": "Person detector, stop and alert at 80 % or more", "status": "done", "owner": "Ali", "note": "FYP2 addition. Gazebo: PersonNet v4, survivor reported at mean score 0.8 or more" },
         { "id": "ai-5", "title": "Connect the 85 % impassable rule to the Pi 5 state machine", "status": "todo", "owner": "", "note": "" },
-        { "id": "ai-6", "title": "New AI model", "status": "todo", "owner": "Ali", "note": "", "due": "2026-12-11" }
+        { "id": "ai-6", "title": "New AI model", "status": "done", "owner": "Ali", "note": "PersonNet v4 + TravNet + AI search policy, in Gazebo", "due": "2026-12-11" },
+        { "id": "ai-7", "title": "Real v1.6 robot follows the AI path in Gazebo (mode changes, physics check)", "status": "done", "owner": "Ali", "note": "13/12: 0 collisions in 3 replays" },
+        { "id": "ai-8", "title": "Final smooth AI search and presentation recordings (building 137 + ridge scenario 1137)", "status": "done", "owner": "Ali", "note": "14/12: 3/3 survivors, 0 false, 0 unsafe in both" }
       ]
     },
     {
