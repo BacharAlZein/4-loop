@@ -47,6 +47,7 @@ BUDGET = 900.0
 FRAME_EVERY = 0.5          # m of travel between camera frames
 GATE = 0.8
 MERGE_M = 0.7              # detections closer than this are the same survivor (fusion error ~0.3 m)
+VICTIM_R = 0.6             # [A] m kept from a confirmed survivor's reported position (body + position error)
 SAME_PERSON_M = 1.5        # ...and within this of a CONFIRMED survivor (a lying body is ~1.7 m long: sightings of
                            # head and feet land up to ~1.5 m apart), so one person is never reported twice
 DRIVEN_R = 0.0             # only the cells the robot's centre actually drove over are trusted (a wider disk erased
@@ -100,6 +101,8 @@ class Track:
 
 
 class SearchEnv:
+    LAND_SPIN = False          # 360 deg camera scan after each floor change (off since 14/12: same results, no spin)
+
     def __init__(self, seed: int, rng_seed: int = 0, sensor_noise: bool = True, recall_scale: float = 1.0,
                  pose_err: float = 0.0):
         # localisation error: the robot believes it is at (x, y) but is really at (x, y) + e, e a slowly varying
@@ -377,11 +380,27 @@ class SearchEnv:
         # through stays passable when its position is uncertain
         ok = ((k == FREE) | (k == CROUCH)) & (clear >= TIGHT)
         ok |= self.driven[f]           # its own track is always a way back, even if a later scan narrowed it
+        if f == 1 and self.openings:   # upstairs, a detected opening is a hole: never planned over, whatever the
+            gx, gy = self.cell_xy(np.arange(self.nx)[:, None], np.arange(self.ny)[None, :])   # map or track says
+            for o in self.openings:
+                ok &= edge_dist(o, gx, gy) >= ROBOT_R
         si, sj = self.cell_of(self.x, self.y)
         ok[si, sj] = True
         idx = -np.ones(ok.shape, int)
         idx[ok] = np.arange(ok.sum())
         speed = np.where(k == CROUCH, V_CROUCH, V_DRIVE) / np.where(clear >= ROBOT_R + self.margin, 1.0, 10.0)
+        rough = self.rough_cost(f)       # live (Gazebo): rubble the LiDAR sees costs more, so the path goes round it
+        if rough is not None:
+            speed = speed / rough
+        # never drive over a survivor it has found: within VICTIM_R of a confirmed one costs 20x (a way round is
+        # taken whenever one exists)
+        vic = [t.pos for t in self.tracks if t.confirmed and t.floor == f]
+        if vic:
+            gx, gy = self.cell_xy(np.arange(self.nx)[:, None], np.arange(self.ny)[None, :])
+            near = np.zeros(ok.shape, bool)
+            for p in vic:
+                near |= np.hypot(gx - p[0], gy - p[1]) < VICTIM_R
+            speed = speed / np.where(near, 20.0, 1.0)
         rows, cols, w = [], [], []
         for di, dj in ((1, 0), (0, 1), (1, 1), (1, -1)):
             A = (slice(max(0, -di), self.nx - max(0, di)), slice(max(0, -dj), self.ny - max(0, dj)))
@@ -399,6 +418,14 @@ class SearchEnv:
         T = np.full(ok.shape, np.inf)
         T[ok] = dist
         return T, pred, idx
+
+    def rough_cost(self, f):
+        """Travel-time factor per cell for rough ground (None: none known). The benchmark has no LiDAR clouds."""
+        return None
+
+    def landing_clean(self, to, cells):
+        """Per landing candidate cell: clear of rough ground (None: no preference)."""
+        return None
 
     def frontier(self, f=None):
         """Known-traversable cells next to unknown cells."""
@@ -423,7 +450,12 @@ class SearchEnv:
         path.reverse()
         self.cur_path = [self.cell_xy(ci, cj) for ci, cj in path]     # for the mission dashboard
         travelled = 0.0
-        for ci, cj in path:
+        rough0 = self.rough_cost(self.floor)
+        replans = 0
+        k = 0
+        while k < len(path):
+            ci, cj = path[k]
+            k += 1
             nx_, ny_ = self.cell_xy(ci, cj)
             step = math.hypot(nx_ - self.x, ny_ - self.y)
             if step > 1e-6:
@@ -441,6 +473,26 @@ class SearchEnv:
             if travelled >= FRAME_EVERY:
                 travelled = 0.0
                 self.sense(spin=False)
+                # rubble seen since the plan, on the rest of the path: plan again to the same goal (live only)
+                r1 = self.rough_cost(self.floor)
+                if r1 is not None and replans < 6 and k < len(path):
+                    rest = np.array(path[k:])
+                    new = r1[rest[:, 0], rest[:, 1]] > 1
+                    if rough0 is not None:
+                        new &= rough0[rest[:, 0], rest[:, 1]] <= 1
+                    if np.any(new):
+                        T2, pred2, idx2 = self.distances()
+                        if np.isfinite(T2[i, j]):
+                            cells2 = np.argwhere(idx2 >= 0)
+                            node, p2 = idx2[i, j], []
+                            src2 = idx2[self.cell_of(self.x, self.y)]
+                            while node != src2 and node >= 0:
+                                p2.append(cells2[node])
+                                node = pred2[node]
+                            if node == src2:
+                                path, k = p2[::-1], 0
+                                self.cur_path = [self.cell_xy(a, b) for a, b in path]
+                        rough0, replans = r1, replans + 1
             if self.t >= BUDGET:
                 return True
         if face is not None:
@@ -471,10 +523,18 @@ class SearchEnv:
         if not len(cand):
             return False
         xs, ys = self.cell_xy(cand[:, 0], cand[:, 1])
+        clean = self.landing_clean(self.floor, cand)       # live: a take-off spot clear of rubble (None: no preference)
         best = None
         for o in self.openings:
             e = edge_dist(o, xs, ys)
-            k = int(np.argmin(e if self.floor == 1 else np.hypot(xs - o["cx"], ys - o["cy"])))
+            key = e if self.floor == 1 else np.hypot(xs - o["cx"], ys - o["cy"])
+            k = int(np.argmin(key))
+            if clean is not None:
+                # upstairs: the nearest clean spot 0.5-1 m from the edge (room for the take-off, no rubble); below:
+                # the clean spot nearest under the opening; else the old choice
+                ok = clean & (e <= 1.0) & ((e >= 0.5) if self.floor == 1 else True)
+                if ok.any():
+                    k = int(np.argmin(np.where(ok, T[cand[:, 0], cand[:, 1]] if self.floor == 1 else key, np.inf)))
             if e[k] <= 1.0 and (best is None or T[tuple(cand[k])] < best[0]):
                 best = (T[tuple(cand[k])], k, o)
         if best is None:                                  # cannot reach an opening yet
@@ -511,6 +571,9 @@ class SearchEnv:
                 d = np.where(edge_dist(o, lx, ly) >= 0.6, d, np.inf)
             d = np.where(d < 4.0, d, np.inf)
             if np.isfinite(d).any():
+                clean = self.landing_clean(to, cells)     # live: away from rubble, so it can drive off on wheels
+                if clean is not None and np.isfinite(np.where(clean, d, np.inf)).any():
+                    d = np.where(clean, d, np.inf)
                 land = cells[int(np.argmin(d))]
         if land is None:                                  # nowhere safe to land: back where it came from
             self.floor, self.x, self.y = here
@@ -524,8 +587,11 @@ class SearchEnv:
         self.trail.append((to, self.x, self.y, self.t))
         self.mark_driven()
         self.events.append(("floor", self.t, to))
-        self.sense(spin=True)
-        self.t += T_SPIN
+        # after landing: a 360 deg camera scan of the new floor (LAND_SPIN), or one look ahead (the 360 deg LiDAR
+        # maps all around anyway; the search then picks its views)
+        self.sense(spin=self.LAND_SPIN)
+        if self.LAND_SPIN:
+            self.t += T_SPIN
         return True
 
     # -------------------------------------------------------------------------------------- scoring

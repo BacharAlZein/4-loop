@@ -9,8 +9,10 @@ door frames: 0.05-2.3 m above the chassis) are fitted to the map of those surfac
              scan's points land closest to the mapped walls (correlative scan matching)
     accept   if enough points fit, the fit is at least as good as at the odometry guess, and the best pose is not
              at the edge of the search window (a fit there is almost always a wrong wall: between two scans 0.5 m
-             apart odometry drifts ~7 cm, v3.1 values); otherwise keep the odometry pose (e.g. featureless space)
-    add      the scan is added to the map at the matched pose
+             apart odometry drifts ~7 cm, v3.1 values); otherwise keep the odometry pose (e.g. featureless space).
+             Just after a flight (no wheel odometry) the window is +-1 m.
+    add      the scan is added to the map at the matched pose (not when the fit was at the window's edge: its pose
+             is not trusted, and its walls would be drawn a second time, offset)
 
 No ground truth and no GPS: the first scan of the mission defines the map frame; the first scan on the other
 floor takes its heading from the outer walls already mapped on the floor below (same on every storey).
@@ -95,8 +97,9 @@ class ScanMatcher:
                 best = (float(sc[k]), (float(gx[k]), float(gy[k]), a))
         return best
 
-    def match(self, floor, cloud_base, prior):
-        """Best pose (x, y, yaw) for this scan near the odometry prior; returns (pose, info)."""
+    def match(self, floor, cloud_base, prior, wide=False):
+        """Best pose (x, y, yaw) for this scan near the odometry prior; returns (pose, info).
+        wide: just after a flight (no wheel odometry, drift up to ~1 m): search +-1 m instead of +-0.4 m."""
         m = self.maps[floor]
         pts = wall_points(cloud_base, 800, self.rng)
         if len(pts) < 50:
@@ -117,9 +120,10 @@ class ScanMatcher:
                          "turn": math.degrees(pose[2] - prior[2])}
             return ((prior[0], prior[1], pose[2]) if ok else prior), self.last
         s0 = float(m.score(_transform(pts, prior)[None])[0])
-        sc, pose = self._search(m, pts, prior, 0.05, 17, math.radians(1.0), 13)          # +-0.4 m, +-6 deg
+        n, lim = (41, 0.95) if wide else (17, 0.35)
+        sc, pose = self._search(m, pts, prior, 0.05, n, math.radians(1.0), 13)           # +-0.4 m (wide: +-1 m), +-6 deg
         sc, pose = self._search(m, pts, pose, 0.01, 11, math.radians(0.2), 11)           # +-5 cm, +-1 deg
-        edge = max(abs(pose[0] - prior[0]), abs(pose[1] - prior[1])) > 0.35 or abs(pose[2] - prior[2]) > math.radians(5.0)
+        edge = max(abs(pose[0] - prior[0]), abs(pose[1] - prior[1])) > lim or abs(pose[2] - prior[2]) > math.radians(5.0)
         ok = sc >= 0.35 and sc >= s0 and not edge   # a fit at least as good as the odometry guess: small
                                                      # corrections matter, or drift accumulates between them
         self.last = {"used": bool(ok), "fit": sc, "fit_prior": s0, "at_edge": bool(edge),
@@ -127,4 +131,8 @@ class ScanMatcher:
         return (pose if ok else prior), self.last
 
     def add(self, floor, cloud_base, pose):
+        # a scan whose best fit was at the edge of the search window is not trusted where it stands: adding it would
+        # draw its walls a second time, offset (a "ghost" wall that later scans then match to)
+        if self.last.get("at_edge"):
+            return
         self.maps[floor].add(_transform(wall_points(cloud_base, 3000, self.rng), pose))

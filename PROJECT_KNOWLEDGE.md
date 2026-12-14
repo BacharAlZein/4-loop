@@ -166,7 +166,30 @@ Full details and every result: `ai_detection_model/sim_gz/README.md`. Gazebo Har
 - **Natural-motion search + final recordings (14/12/2026, Ali, `outputs/search/gz_mission_s13{6,7}_ai_search_v17.*`):** `AISearchPolicy` defaults now charge a stop 6 s and a half turn 4 s, skip 0.1–1 m shuffles, check a detection from at most 2 new viewpoints, scan 360° only when 2.5× better than one look, stop at < 6 % belief left. 100 benchmark buildings: survivors found 97 % (same), everyone found 175 s instead of 197 s, missions 555 s instead of 725 s, 0.1 instead of 19 scans; success 88 % [80–93] vs 90 %; at 0.4 × recall 82 % vs 86 % (fewer second looks). Real robot [A]: a height within the 2 cm LiDAR noise above the 12 cm crawl limit is crawled, not flown over; after a flight it prefers a landing spot it can drive on from.
   - **Building 137:** 3 / 3, 0 false, last survivor at 115 s, search complete at 391 s, 1 unsafe step, position error 9 / 27 cm (mean / max); real robot 6,901 frames, 0 / 0 / 0 / 0; LiDAR rules caught 7 / 7 fly-overs.
   - **Building 136:** 2 / 2, 0 false, search complete at 308 s, 0 unsafe steps, position error 15 / 36 cm; real robot 5,006 frames, 0 / 0 / 0 / 0; caught 5 / 5 fly-overs.
-- **Run it:** in PowerShell, `wsl -d Ubuntu-24.04 -u root -- bash /mnt/c/.../ai_detection_model/sim_gz/run_mission_sim.sh 137 --demo`, then `python sim_gz/ai/gz_mission.py --seed 137 --smooth --video --v16-trace` (about 45 min with the video). Stop with `sim_gz/stop_sim.sh` the same way. If WSL hangs: `wsl --terminate Ubuntu-24.04`.
+- **Final search settings + presentation recordings (14/12/2026, Ali; these replace the v17 videos above):** goal was smooth videos with no needless mode changes, floor ping-pong or 360° scans.
+  - **AI search (`AISearchPolicy` defaults):**
+    - A floor change gets the same distance discount as the views.
+    - A third floor change must be 3 × better than searching on, and there is no flight to a floor that already counts as searched. Floor changes per mission went from 3.1 to 2.0.
+    - Upstairs, the detected opening is never planned over.
+    - The nearest open detection is checked first, and no belief is left near a confirmed survivor.
+    - The search stops with < 10 % of the belief left.
+    - Rubble next to a wall costs 5 × more [A], so the robot does not end up where it cannot take off.
+  - **Real robot (`v16_exec.py`):**
+    - After kneeling at a contact, it stays crawling for 1.5 m.
+    - It never switches back, within 0.5 m, to a stance it just left.
+    - Turns on the spot are checked before a stance is chosen.
+    - A crouch is chosen only by the LiDAR rule.
+  - **Benchmark, 100 unseen buildings (`outputs/search/bench_report_v18*.md`):**
+    - Normal sensing: success 90 % [83–94], survivors found 96 %, 0 false, **0 unsafe steps** (5–7 before).
+    - Detector at 0.4 × recall: 84 % [76–90], survivors found 94 %, 0 unsafe steps.
+  - **Building 137 (`gz_mission_s137_ai_search_v18d.*`):**
+    - Mission: 3 / 3, 0 false, 0 unsafe, search complete at 283 s, 101 m driven, position error 9 / 17 cm (mean / max).
+    - Real robot: 2,918 frames, 0 collisions, 0 frames over the opening, 0 unresolved moves. It made 4 short crawls, 0 hops and 1 floor flight.
+  - **Scenario 1137 = building 137 plus a 15 cm rubble ridge across floor 0 (`sim_gz/tools/make_world.py` `SCENARIOS`, `gz_mission_s1137_ai_search_v18c.*`):** this is a test scenario we added, not a generated benchmark building.
+    - Mission: 3 / 3, 0 false, 0 unsafe, 234 s, 81 m, position error 11 / 27 cm.
+    - Real robot: 2,749 frames, 0 / 0 / 0 / 0 (collision, opening, rule, unresolved). The LiDAR rule flew it over the ridge. It also made 1 short contact hop near V1 and 1 floor flight.
+  - **Gazebo:** memory grows about 1.5–2 GB per recording, so restart the sim before each recording. `gz_mission.py` now stops with "simulator lost" after 3 failed observations instead of recording an invalid take.
+- **Run it:** in PowerShell, `wsl -d Ubuntu-24.04 -u root -- bash /mnt/c/.../ai_detection_model/sim_gz/run_mission_sim.sh 137 --demo`, then `python sim_gz/ai/gz_mission.py --seed 137 --smooth --video --v16-trace` (about 15–25 min with the video since 14/12; `--no-anim` for a quick test; seed 1137 for the ridge scenario; see `sim_gz/RUN_GUIDE.md`). Stop with `sim_gz/stop_sim.sh` the same way. If WSL hangs: `wsl --terminate Ubuntu-24.04`.
 - **Kept local, not in git:** mp4 / webm recordings, the screenshot folders in `outputs/sim_v3_ai/*_shots/` (only `live_ground_shots/page_002.png` is pushed, for slide 18), the `*_v16trace.pkl` replay inputs, and `outputs/transitions/transitions_300-399.json`. Ask Ali for them.
 
 ## 6. Simulation files (built with the "teardown" Claude skill)

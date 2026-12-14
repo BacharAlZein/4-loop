@@ -29,7 +29,7 @@ import numpy as np
 from ceiling import edge_dist
 from common import HFOV
 from geometry import BLOCKED
-from search_env import CAM_R, LIDAR_R, RES, T_FLY, T_SPIN, UNKNOWN, p_detect
+from search_env import CAM_R, LIDAR_R, RES, SAME_PERSON_M, T_FLY, T_SPIN, UNKNOWN, p_detect
 
 
 class FrontierPolicy:
@@ -82,10 +82,14 @@ class FrontierScanPolicy(FrontierPolicy):
 
 class AISearchPolicy:
     name = "ai_search"
+    FAR_REF = 20.0                  # s of travel at which far_pow changes nothing
 
     def __init__(self, n_rays: int = 72, n_cand: int = 160, explore_w: float = 0.02, rng_seed: int = 0,
-                 done_fraction: float = 0.06, min_rate: float = 0.05, stop_s: float = 6.0, min_move: float = 1.0,
-                 verify_max: int = 2, turn_s: float = 4.0, spin_bias: float = 2.5):
+                 done_fraction: float = 0.10, min_rate: float = 0.05, stop_s: float = 6.0, min_move: float = 1.0,
+                 verify_max: int = 2, turn_s: float = 4.0, spin_bias: float = 2.5, verify_nearest: bool = True,
+                 clear_confirmed: bool = True, far_pow: float = 1.5, fly_far: bool = True,
+                 revisit: float = 3.0, verify_strong: tuple = (5, 4),
+                 skip_searched: bool = True):
         # Defaults tuned 13/12/2026 on 100 unseen buildings (300-399) for natural motion: a stop costs 6 s, a half
         # turn before setting off 4 s, no 0.1-1 m shuffles, 2 second looks per detection, a 360 deg scan only if it
         # is 2.5x better than one look (in practice: none), stop with < 6 % of the belief left. Against the v3.1
@@ -96,6 +100,17 @@ class AISearchPolicy:
         # driven to (turning on the spot is still allowed); verify_max: second-look attempts per detection;
         # turn_s: time charged for a half turn before setting off (0 = turning is free, as before)
         self.stop_s, self.min_move, self.verify_max, self.turn_s = stop_s, min_move, verify_max, turn_s
+        self.verify_nearest = verify_nearest    # open detections: the nearest one is checked first
+        self.clear_confirmed = clear_confirmed  # no belief left within SAME_PERSON_M of a confirmed survivor
+        self.far_pow = far_pow                  # > 1: views far away count less than their travel time alone
+        self._cleared = set()
+        # fly_far: the floor-change value gets the same distance discount as the views (it is far by nature);
+        # revisit: after two floor changes, another one must beat the best view here by this factor
+        self.fly_far, self.revisit = fly_far, revisit
+        # a candidate seen >= verify_strong[0] times gets verify_strong[1] second-look tries instead of verify_max
+        # (a survivor lying half hidden scores ~0.75 per frame: it needs more views to pass the score gate)
+        self.verify_strong = verify_strong
+        self.skip_searched = skip_searched      # no flight to a floor that already counts as searched
         self.spin_bias = spin_bias      # a 360 deg scan is chosen only when it beats the best single view by this factor
         # stop when < done_fraction of the survivor belief is left on every reachable floor, or when the best
         # view gains < min_rate belief cells per second (re-searching is worth it while the budget lasts)
@@ -138,6 +153,13 @@ class AISearchPolicy:
         return ic, jc, np.broadcast_to(d, vis.shape), vis
 
     def _update(self, env):
+        # around a confirmed survivor nothing new can be reported (sightings within SAME_PERSON_M are the same
+        # person): no belief left there, so the search does not keep coming back to look behind the body
+        for tr in env.tracks:
+            if tr.confirmed and self.clear_confirmed and id(tr) not in self._cleared:
+                self._cleared.add(id(tr))
+                gx, gy = env.cell_xy(np.arange(env.nx)[:, None], np.arange(env.ny)[None, :])
+                self.belief[tr.floor][np.hypot(gx - tr.pos[0], gy - tr.pos[1]) < SAME_PERSON_M] = 0.0
         for f, x, y, yaw in env.frames[self.seen_frames:]:
             key = self._view_key(f, x, y, yaw)
             if key in self.used_views:
@@ -175,13 +197,17 @@ class AISearchPolicy:
         T = plan[0]
         reach = np.isfinite(T)
 
-        # 1. verify an unconfirmed detection from a second viewpoint
+        # 1. verify an unconfirmed detection from a second viewpoint: the nearest one first (by travel time), so
+        #    several open detections are checked in one sweep instead of crossing the building back and forth
+        cand = np.argwhere(reach)
+        cx, cy = env.cell_xy(cand[:, 0], cand[:, 1])
+        options = []
         for tr in env.tracks:
-            if tr.floor != f or tr.confirmed or self.verify_tries.get(id(tr), 0) >= self.verify_max:
+            vmax = self.verify_max
+            if self.verify_strong and tr.hits >= self.verify_strong[0]:
+                vmax = max(vmax, self.verify_strong[1])
+            if tr.floor != f or tr.confirmed or self.verify_tries.get(id(tr), 0) >= vmax:
                 continue
-            self.verify_tries[id(tr)] = self.verify_tries.get(id(tr), 0) + 1
-            cand = np.argwhere(reach)
-            cx, cy = env.cell_xy(cand[:, 0], cand[:, 1])
             r = np.hypot(cx - tr.pos[0], cy - tr.pos[1])
             seen_from = np.array(tr.views[-1])
             a_prev = math.atan2(seen_from[1] - tr.pos[1], seen_from[0] - tr.pos[0])
@@ -189,13 +215,20 @@ class AISearchPolicy:
             dang = np.abs((a_new - a_prev + np.pi) % (2 * np.pi) - np.pi)
             moved = np.hypot(cx - seen_from[0], cy - seen_from[1])
             ok = (r > 1.5) & (r < 3.5) & ((dang > 0.5) | (moved > 0.8))
-            if ok.any():
-                k = int(np.argmin(np.where(ok, T[reach], np.inf)))
-                face = math.atan2(tr.pos[1] - cy[k], tr.pos[0] - cx[k])
-                self.last = (f"VERIFY possible survivor at ({tr.pos[0]:.1f}, {tr.pos[1]:.1f}) "
-                             f"from a new angle ({tr.hits} sighting{'s' if tr.hits > 1 else ''} so far)")
-                env.goto(*cand[k], plan=plan, face=face, dwell=4)
-                return True
+            if not ok.any():
+                self.verify_tries[id(tr)] = self.verify_tries.get(id(tr), 0) + 1    # no viewpoint: one try used
+                continue
+            tt = np.where(ok, T[reach], np.inf)
+            k = int(np.argmin(tt))
+            options.append((float(tt[k]) if self.verify_nearest else len(options), k, tr))
+        if options:
+            _, k, tr = min(options, key=lambda o: o[0])
+            self.verify_tries[id(tr)] = self.verify_tries.get(id(tr), 0) + 1
+            face = math.atan2(tr.pos[1] - cy[k], tr.pos[0] - cx[k])
+            self.last = (f"VERIFY possible survivor at ({tr.pos[0]:.1f}, {tr.pos[1]:.1f}) "
+                         f"from a new angle ({tr.hits} sighting{'s' if tr.hits > 1 else ''} so far)")
+            env.goto(*cand[k], plan=plan, face=face, dwell=4)
+            return True
 
         # 2. next best view
         best_u, best = 0.0, None
@@ -239,6 +272,11 @@ class AISearchPolicy:
                 t = t + np.where(dist > RES * 1.5, dturn / np.pi * self.turn_s, 0.0)
             u_single = (g_single + explore) / t
             u_spin = (g_spin + explore) / (t + T_SPIN)
+            if self.far_pow != 1.0:
+                # far views lose more than their travel time: finish the part of the building it is in before
+                # crossing it for a corner (no back-and-forth); unchanged for views ~FAR_REF s away
+                f_far = (self.FAR_REF / t) ** (self.far_pow - 1.0)
+                u_single, u_spin = u_single * f_far, u_spin * f_far
             if self.min_move > 0:
                 # no short shuffles: a viewpoint closer than min_move is used only as a turn on the spot, unless
                 # nothing farther is worth the time (then the short one is allowed, so the search never stops early)
@@ -257,15 +295,26 @@ class AISearchPolicy:
         if env.hole_known:
             other = 1 - f
             sub = np.argwhere(reach)
+            # a floor with < done_fraction of its belief left counts as searched (the stop rule): no flight there
+            if self.skip_searched and self.fraction_left(env, other) < self.done_fraction:
+                sub = sub[:0]
             if len(sub):
                 xs, ys = env.cell_xy(sub[:, 0], sub[:, 1])
                 edge = np.min([edge_dist(o, xs, ys) for o in env.openings], 0)
                 if edge.min() <= 1.0:
                     t_hole = T[tuple(sub[edge.argmin()])]
-                    u_fly = 0.5 * self.floor_mass(env, other) * self.pd_mean(3) / (t_hole + T_FLY + 60.0)
+                    t_fly = t_hole + T_FLY + 60.0
+                    u_fly = 0.5 * self.floor_mass(env, other) * self.pd_mean(3) / t_fly
+                    if self.fly_far and self.far_pow != 1.0:
+                        u_fly *= (self.FAR_REF / t_fly) ** (self.far_pow - 1.0)
                     # hysteresis: just after a flight, going straight back must be clearly better
                     last = max((e[1] for e in env.events if e[0] == "floor"), default=-1e9)
-                    if u_fly > best_u * (2.0 if env.t - last < 90.0 else 1.0):
+                    need = 2.0 if env.t - last < 90.0 else 1.0
+                    # both floors visited and left once already (up and down): a third flight must be clearly better
+                    # than searching on here (no up-down-up at the end of the search)
+                    if sum(e[0] == "floor" for e in env.events) >= 2:
+                        need = max(need, self.revisit)
+                    if u_fly > best_u * need:
                         self.last = f"FLY to floor {other}: more survivors expected there per second"
                         if env.fly(other):
                             return True

@@ -34,6 +34,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -49,9 +50,18 @@ from report import insarag  # noqa: E402
 from geometry import BLOCKED, CROUCH, DROP  # noqa: E402
 from search_env import BUDGET, RES, V_DRIVE, SearchEnv  # noqa: E402
 from v16_exec import RealRobot  # noqa: E402
-from trav_data import CELL_X, CELL_Y, bev_features, evidence  # noqa: E402
+from trav_data import CELL_X, CELL_Y, RANGE, bev_features, evidence  # noqa: E402
 
 ANIM_DT = 0.05            # s between animation poses (wall clock)
+# Rubble the real robot must crawl over or hop (> 5 cm, its wheel step) is still "free" for TravNet (<= 16 cm). The
+# LiDAR returns 5-16 cm above the floor mark it (>= 1 return in a 10 cm cell, within 4 m, since 14/12; with >= 2, on
+# 137's captures: 60 % of 5-12 cm and 87 % of > 12 cm rubble cells per scan, false marks on flat floor 0.15 % away
+# from objects; >= 1 also marks the 3-7 cm pieces the real robot cannot drive over).
+ROUGH_K = 20.0            # [A] x travel time over rubble: the path goes round it when the detour is short
+ROUGH_R = 0.45            # [A] m around rubble that counts (the real robot's 0.32 m track + position error)
+LAND_CLEAN_R = 0.5        # [A] m from rubble for the landing spot after a floor change (drive off on wheels)
+WALL_RUBBLE_R = 0.7       # [A] m: rubble this close to a wall leaves no room for the crawl stance (0.74 m wide)
+WALL_RUBBLE_K = 5.0       # [A] x more for such rubble (the real robot hops it instead of crawling)
 
 
 class GzClient:
@@ -100,8 +110,40 @@ def _wrap(a):
     return (a + math.pi) % (2 * math.pi) - math.pi
 
 
+TURN_IN_PLACE = math.radians(35)   # [A] heading changes above this are turned on the spot, smaller ones steered
+
+
+def _smooth_drive(x0, y0, wps, half=2):
+    """Drawn motion only: the planner's 10 cm grid path is a staircase of 45 deg steps; a moving average over
+    +-half waypoints (~0.4 m) inside each run of driving waypoints turns it into a smooth line (a few cm off the
+    cell centres; the real robot's executor checks every pose against the building anyway). Run ends stay put."""
+    out = list(wps)
+    k = 0
+    while k < len(out):
+        if out[k][3] not in ("DRIVE", "CROUCH"):
+            k += 1
+            continue
+        e = k
+        while e + 1 < len(out) and out[e + 1][3] == out[k][3]:
+            e += 1
+        pts = ([(x0, y0)] if k == 0 else [out[k - 1][:2]]) + [w[:2] for w in out[k:e + 1]]
+        P = np.array(pts, float)
+        if len(P) >= 4:
+            Q = P.copy()
+            for _ in range(2):                         # twice: no leftover zig-zag of the 45 deg staircase
+                R = Q.copy()
+                for i in range(1, len(P) - 1):
+                    h = min(half, i, len(P) - 1 - i)
+                    Q[i] = R[i - h:i + h + 1].mean(0)
+            for i in range(k, e + 1):
+                out[i] = (float(Q[i - k + 1][0]), float(Q[i - k + 1][1])) + tuple(out[i][2:])
+        k = e + 1
+    return out
+
+
 class GzSearchEnv(SearchEnv):
     """SearchEnv whose sensing is real: Gazebo renders, the deployed networks perceive."""
+    LAND_SPIN = False        # after a floor change: no 360 deg camera scan (the hover scan + 360 deg LiDAR cover it)
 
     def __init__(self, seed, client, detector, trav_session, gate, log, ui=None, smooth=False, speed=4.0,
                  fly_anim=False, start="door", noise=1.0, slam=True, real_rules=True):
@@ -150,6 +192,32 @@ class GzSearchEnv(SearchEnv):
         super().__init__(seed, sensor_noise=False)
         # keep extra distance from hazards for the position uncertainty (scan matching: ~0.17 m in Gazebo)
         self.margin = 0.15 if noise > 0 else 0.0
+
+    def rubble(self, f, r=0.0):
+        h = getattr(self, "_rough_hit", None)
+        if h is None:
+            return None
+        m = (h[f] >= 1) & (h[f] >= 0.3 * self._rough_obs[f])
+        n = int(round(r / RES))
+        if n > 0:
+            di, dj = np.mgrid[-n:n + 1, -n:n + 1]
+            m = ndimage.binary_dilation(m, di ** 2 + dj ** 2 <= n * n)
+        return m
+
+    def rough_cost(self, f):
+        m = self.rubble(f, ROUGH_R)
+        if m is None:
+            return None
+        # rubble beside a wall: no room for the 0.74 m crawl stance there, so the real robot must hop it; costs
+        # WALL_RUBBLE_K more than rubble in the open (a crawl through a doorway instead of hops along a wall)
+        n = int(round(WALL_RUBBLE_R / RES))
+        di, dj = np.mgrid[-n:n + 1, -n:n + 1]
+        wall = ndimage.binary_dilation(self.known[f] == BLOCKED, di ** 2 + dj ** 2 <= n * n)
+        return np.where(m, ROUGH_K, 1.0) * np.where(m & wall, WALL_RUBBLE_K, 1.0)
+
+    def landing_clean(self, to, cells):
+        m = self.rubble(to, LAND_CLEAN_R)
+        return None if m is None else ~m[cells[:, 0], cells[:, 1]]
 
     @property
     def allowed(self):
@@ -209,6 +277,7 @@ class GzSearchEnv(SearchEnv):
         if not self._flying:                       # hover scans are in the air, not on the path
             self.true_trail.append((self.floor, true_pose[0], true_pose[1], self.t))
         if self.smooth:
+            self._from_hover = air and not flew        # hover in the opening -> landing spot: still flying
             self._animate(z, yaw, (true_pose[0] - self.x, true_pose[1] - self.y, self._hdg))
         obs = self.client.observe(true_pose)
         self._cmd = tuple(true_pose)
@@ -216,7 +285,11 @@ class GzSearchEnv(SearchEnv):
         self.n_obs += 1
         if obs is None:
             self.log("observe failed at", round(self.x, 2), round(self.y, 2))
+            self._obs_fail = getattr(self, "_obs_fail", 0) + 1
+            if self._obs_fail >= 3:                # the simulator is gone (crash / out of memory): no blind mission
+                raise RuntimeError("simulator lost: 3 observations in a row failed - restart it (stop_sim.sh)")
             return None
+        self._obs_fail = 0
         if self._lsig > 0:                         # LiDAR noise beyond Gazebo's 1 cm, and beam dropout
             obs["top"] = lidar_noise(obs["top"], (0.0, 0.0, LIDAR_Z), self._lrng, self._lsig)
             obs["bottom"] = lidar_noise(obs["bottom"], (0.0, 0.0, -LIDAR_Z), self._lrng, self._lsig)
@@ -224,7 +297,7 @@ class GzSearchEnv(SearchEnv):
         est = (self.x, self.y, yaw)
         if self.slam and (d > 0.02 or flew or self.matcher.maps[self.floor].n_scans == 0):
             cloud = np.concatenate([obs["top"], obs["bottom"]])
-            est, info = self.matcher.match(self.floor, cloud, est)
+            est, info = self.matcher.match(self.floor, cloud, est, wide=air)
             self.n_match[0] += bool(info.get("used"))
             if info.get("at_edge") and info.get("fit", 0) >= 0.35 and info.get("fit", 0) >= info.get("fit_prior", 0):
                 self.n_edge += 1
@@ -262,19 +335,22 @@ class GzSearchEnv(SearchEnv):
                 else:               # down: over the hole, descend through it, to the landing spot
                     wps += [(lx, ly, z_hi, "FLY"), (hx, hy, z_hi, "FLY"), (hx, hy, BASE_Z + 0.3, "FLY")]
                 wps.append((x, y, zf, "FLY"))
+            elif getattr(self, "_from_hover", False):  # from the hover in the opening to the landing spot: in the air
+                wps.append((x, y, zf + 0.5, "FLY"))
             else:
                 k = self.known[f][self.cell_of(x, y)] if self.in_grid(*self.cell_of(x, y)) else -1
                 wps.append((x, y, zf, "CROUCH" if k == CROUCH else "DRIVE"))
             prev_f = f
         if self._flying:            # into the opening: over / under it first, then straight up or down
             wps.append((self.x, self.y, wps[-1][2] if wps else z0, "FLY"))
-        wps.append((self.x, self.y, z, "FLY" if self._flying else "DRIVE"))
+        wps.append((self.x, self.y, z, "FLY" if self._flying or getattr(self, "_from_hover", False) else "DRIVE"))
         # the trail is in the robot's own (estimated) frame; Gazebo shows where it really goes
         wps = [(x + off[0], y + off[1], zz, m) for x, y, zz, m in wps]
         yaw = yaw + off[2]
 
         step = V_DRIVE * self.speed * ANIM_DT
         poses, (cx, cy, cz, cyaw) = [], (x0, y0, z0, yaw0)
+        wps = _smooth_drive(x0, y0, wps)
 
         def turn(to, label):
             nonlocal cyaw
@@ -288,19 +364,25 @@ class GzSearchEnv(SearchEnv):
             d, dz = math.hypot(x - cx, y - cy), zz - cz
             if d < 1e-3 and abs(dz) < 1e-3:
                 continue
-            if d > 0.03 and mode in ("DRIVE", "CROUCH") and abs(_wrap(math.atan2(y - cy, x - cx) - cyaw)) > 0.05:
-                turn(math.atan2(y - cy, x - cx), "TURN")
+            dh = 0.0
+            if d > 0.03 and mode in ("DRIVE", "CROUCH"):
+                dh = _wrap(math.atan2(y - cy, x - cx) - cyaw)
+                if abs(dh) > TURN_IN_PLACE:              # a real turn: on the spot first
+                    turn(math.atan2(y - cy, x - cx), "TURN")
+                    dh = 0.0
             s = step * (0.5 if mode == "CROUCH" else 1.0)
             n = 1 if mode == "JUMP" else max(1, int(math.ceil(max(d, abs(dz)) / s)))
-            for k in range(1, n + 1):
-                poses.append((cx + (x - cx) * k / n, cy + (y - cy) * k / n, cz + dz * k / n, cyaw, mode))
-            cx, cy, cz = x, y, zz
-        turn(yaw, "360 SCAN" if self._spinning else "TURN")
+            for k in range(1, n + 1):                    # small heading changes: steered while driving
+                poses.append((cx + (x - cx) * k / n, cy + (y - cy) * k / n, cz + dz * k / n, cyaw + dh * k / n, mode))
+            cx, cy, cz, cyaw = x, y, zz, _wrap(cyaw + dh)
+        turn(yaw, "FLY" if self._flying else "360 SCAN" if self._spinning else "TURN")   # hovering: still in the air
         if getattr(self, "v16_trace", None) is not None:      # inputs of the real-robot overlay, for offline replay
             self.v16_trace.append({"t": self.t, "floor": self.floor, "poses": poses, "off": tuple(off),
                                    "events": [dict(e, _id=id(e)) for e in (self.tmon.events if self.tmon else [])],
                                    "path": [tuple(map(float, q)) for q in getattr(self, "cur_path", []) or []],
                                    "est": (self.x, self.y, yaw), "flying": bool(self._flying)})
+        if getattr(self, "no_anim", False):     # quick test run: trace only (replay the real robot offline)
+            return
         if self.show_v16:
             # the real robot works through the same path with its own geometry (and the follow camera rides on
             # it: in the follow view the frames are its poses); the live decisions and planned path are in the
@@ -380,6 +462,15 @@ class GzSearchEnv(SearchEnv):
         if self.allowed is not None:
             ok &= self.allowed[np.clip(i, 0, self.nx - 1), np.clip(j, 0, self.ny - 1)]
         self.known[self.floor][i[ok], j[ok]] = pred[ok]
+        # rubble map (see ROUGH_K): a cell is rubble when >= 30 % of the scans that saw it found >= 1 return in it
+        if getattr(self, "_rough_hit", None) is None:
+            self._rough_hit = np.zeros(self.known.shape, np.int16)
+            self._rough_obs = np.zeros(self.known.shape, np.int16)
+        cnt2 = np.expm1(X[2])
+        okr = ok & (RANGE < 4.0) & ((np.expm1(X[1]) + cnt2) > 0)
+        self._rough_obs[self.floor][i[okr], j[okr]] += 1
+        hit = okr & (cnt2 >= 0.5)
+        self._rough_hit[self.floor][i[hit], j[hit]] += 1
         self.trust_driven()
         self.update_structure()          # an opening seen from above shows up as an enclosed drop patch
         self.t_infer += time.perf_counter() - t0
@@ -441,6 +532,8 @@ def main():
     ap.add_argument("--no-slam", action="store_true", help="odometry only, no LiDAR scan matching (to compare)")
     ap.add_argument("--no-v16", action="store_true", help="do not draw the real robot (v1.6) in the follow view")
     ap.add_argument("--v16-trace", action="store_true", help="save the real-robot overlay inputs (offline replay)")
+    ap.add_argument("--no-anim", action="store_true",
+                    help="quick test: compute the motion (and --v16-trace) but do not play it in Gazebo")
     ap.add_argument("--no-real-rules", action="store_true",
                     help="do not run the real robot's v3.1 mode decisions on the clouds (live_transitions.py)")
     ap.add_argument("--start", default="door", choices=["door", "spawn"],
@@ -484,13 +577,15 @@ def main():
     env.show_v16 = bool(a.smooth and info.get("chase") and not a.no_v16)
     if a.v16_trace:
         env.v16_trace = []
+    env.no_anim = a.no_anim
     pol = POLICIES[a.policy]()
     ui = None
     if a.window or a.video:
         from dashboard import MissionDashboard
 
         video = out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}.mp4" if a.video == "auto" else a.video
-        split = "test building, never seen in training" if 136 <= a.seed <= 139 else \
+        sc = load_truth(a.seed).get("scenario")
+        split = sc if sc else "test building, never seen in training" if 136 <= a.seed <= 139 else \
             "validation building" if 132 <= a.seed <= 135 else "training building" if 100 <= a.seed <= 131 else "new building"
         ui = MissionDashboard(env, f"Gazebo Harmonic  |  building s{a.seed} ({split})  |  "
                               f"PersonNet v4 + TravNet + {a.policy} policy", a.policy, show=a.window, video=video)

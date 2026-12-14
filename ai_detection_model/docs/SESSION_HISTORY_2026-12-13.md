@@ -139,3 +139,41 @@ Tracked `__pycache__/*.pyc` files keep showing as modified: never staged.
   processes you started.
 - Before a benchmark, set `OMP_NUM_THREADS=1` (parallel workers otherwise fight over threads; the first 2-variant run took 14 min without it).
 - `v16_replay.py` on one trace takes about 7 minutes.
+
+## 8. 14/12/2026: smooth final recordings v18 (Ali: "no awkward mode shifts, no returns, smoothest possible")
+
+Problems seen in the v17 video: wheels-crawl-wheels flicker on rubble, a take-off again just after landing upstairs,
+up-down-up-down between the floors, long holds. Every fix below was checked by replaying the recorded trace through
+the real-robot executor (`v16_replay.py`) and, for the search rules, on the 100-building benchmark (seeds 300-399).
+
+**Search policy (`policies.py`, benchmarked):** nearest open detection verified first; no belief left within 1.5 m of
+a confirmed survivor; far views count less (`far_pow` 1.5) and the floor change gets the same discount (`fly_far`:
+floor changes per mission 3.1 -> 2.0); a third floor change must be 3 x better than searching on (`revisit`); no
+flight to a floor that already counts as searched (`skip_searched`); a candidate seen >= 5 times gets 4 second looks
+instead of 2 (a half-hidden survivor scores ~0.77 < the 0.8 gate); stop with < 10 % belief left.
+
+**Planner (`search_env.py`, `gz_mission.py`):** upstairs, cells within 0.35 m of a detected opening are never planned
+over (fixed driving across the slab opening: unsafe steps 5 -> 0 on the benchmark); rubble map from the Airy clouds
+(>= 1 return 5-16 cm in a cell, 0.45 m around it) costs x20, x5 more beside a wall (no room for the 0.74 m crawl
+stance there: the real robot would have to hop); re-plan when new rubble appears on the path; landing and take-off on
+clean cells; no 360 deg spin after landing; wide scan-matching window after a flight (fixed a 65 cm position error).
+
+**Real-robot executor (`v16_exec.py`):** after kneeling at contact it crawls until 1.5 m past that point; never
+straight back to a stance it just left there; no crouch at contact (the LiDAR rule still crouches under beams); the
+wheels look-ahead also checks turns on the spot; long hop instead of the "left behind" teleport; hover -> landing
+animated as flight (no hop after landing).
+
+**Benchmark, final defaults** (`outputs/search/bench_report_v18*.md`): success 90 % [83-94], survivors found 96 %
+[93-98], 0 false confirmations, 0 unsafe steps (13/12 natural-motion defaults: 88 %, 97 %, 0 false, 7 unsafe).
+
+**Final recordings (local mp4, 1080p, ~3 min each):**
+- `gz_mission_s137_ai_search_v18d.*`: 3/3, 0 false, 0 unsafe, 283 s, 101 m, error 9 cm; real robot: 4 short
+  crawls, 0 hops, 1 floor flight, 0 collisions, 0 unresolved.
+- `gz_mission_s1137_ai_search_v18c.*` (scenario 1137 = 137 + a 14-15 cm ridge across floor 0, built for the demo):
+  3/3, 0 false, 0 unsafe, 234 s, error 11 cm; the LiDAR rule says FLY OVER at the ridge and the real robot flies
+  1.4 m over it; 1 floor flight; one short contact hop in the start rubble at 6 s.
+- Other takes (`_v18`, `_v18b`, `_v18c` of 137, `_v18d` of 1137) were worse and are not for the presentation.
+
+**Practical:** Gazebo's memory grows ~1.5-2 GB per recorded mission: restart it before each recording (one take
+failed when WSL ran out of memory; missions now stop with `simulator lost` after 3 failed observations). Git Bash
+mangles `/mnt/c` paths: use `MSYS_NO_PATHCONV=1` or PowerShell for `wsl ... stop_sim.sh`.

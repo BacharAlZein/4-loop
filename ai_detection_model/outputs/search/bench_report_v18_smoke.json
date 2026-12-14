@@ -1,0 +1,2156 @@
+{
+ "seeds": [
+  300,
+  301,
+  302,
+  303,
+  304,
+  305,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  314,
+  315,
+  316,
+  317,
+  318,
+  319,
+  320,
+  321,
+  322,
+  323,
+  324,
+  325,
+  326,
+  327,
+  328,
+  329,
+  330,
+  331,
+  332,
+  333,
+  334,
+  335,
+  336,
+  337,
+  338,
+  339,
+  340,
+  341,
+  342,
+  343,
+  344,
+  345,
+  346,
+  347,
+  348,
+  349,
+  350,
+  351,
+  352,
+  353,
+  354,
+  355,
+  356,
+  357,
+  358,
+  359,
+  360,
+  361,
+  362,
+  363,
+  364,
+  365,
+  366,
+  367,
+  368,
+  369,
+  370,
+  371,
+  372,
+  373,
+  374,
+  375,
+  376,
+  377,
+  378,
+  379,
+  380,
+  381,
+  382,
+  383,
+  384,
+  385,
+  386,
+  387,
+  388,
+  389,
+  390,
+  391,
+  392,
+  393,
+  394,
+  395,
+  396,
+  397,
+  398,
+  399
+ ],
+ "budget_s": 900.0,
+ "recall_scale": 0.4,
+ "pose_err_m": 0.0,
+ "sensor_model": {
+  "recall": {
+   "<2": 0.9774436090225563,
+   "2-4": 0.8090277777777778,
+   "4-6": 0.31527093596059114,
+   ">=6": 0.09090909090909091
+  },
+  "buried_factor": 0.996002132196162,
+  "fpr": 0.00398406374501992,
+  "source": "C:\\Users\\mmbsb\\Desktop\\fyp\\4-loop\\ai_detection_model\\outputs\\person_v4\\metrics\\test_report.json",
+  "trav_confusion": [
+   [
+    0.9700498553456232,
+    0.0033827560801758614,
+    0.019698052706504356,
+    0.006869335867696651
+   ],
+   [
+    0.03701348835096962,
+    0.8917752849811527,
+    0.07121122666787774,
+    0.0
+   ],
+   [
+    0.04695779366315144,
+    0.028197324651426145,
+    0.924698610423007,
+    0.0001462712624153632
+   ],
+   [
+    0.29058031959629943,
+    0.0,
+    0.000336417157275021,
+    0.7090832632464256
+   ]
+  ]
+ },
+ "episodes": [
+  {
+   "seed": 300,
+   "survivors": 4,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    54.99459562319874,
+    80.12962446574322
+   ],
+   "time": 681.1647250957801,
+   "distance": 244.83736190089007,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.963046875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 101
+  },
+  {
+   "seed": 301,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    19.88574618213051,
+    77.0913377731521,
+    134.46925983450993
+   ],
+   "time": 900.0,
+   "distance": 335.636982232474,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.979453125,
+   "explored_floor1": 0.992109375,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 128
+  },
+  {
+   "seed": 302,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    256.0361210796326,
+    346.77293559091146
+   ],
+   "time": 636.7513986093998,
+   "distance": 231.66055944376131,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98234375,
+   "explored_floor1": 0.9878125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 98
+  },
+  {
+   "seed": 303,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    38.96066874928541,
+    93.58072643437436,
+    188.41829854073555,
+    213.0713468679405
+   ],
+   "time": 812.1681177965276,
+   "distance": 291.05729762495423,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980703125,
+   "explored_floor1": 0.987265625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 115
+  },
+  {
+   "seed": 304,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    94.38347601716973,
+    208.90632949776958,
+    213.67054306014265
+   ],
+   "time": 689.5127325244887,
+   "distance": 247.25798622861106,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9784375,
+   "explored_floor1": 0.9890625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 110
+  },
+  {
+   "seed": 305,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    13.460558863396077,
+    24.306752941108627,
+    88.10168436035046,
+    93.94077165687649
+   ],
+   "time": 650.5314459310589,
+   "distance": 235.12973565995034,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978046875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 99
+  },
+  {
+   "seed": 306,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    55.26420545251408,
+    125.08832159158443
+   ],
+   "time": 810.9498290928066,
+   "distance": 290.2085607872309,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9815625,
+   "explored_floor1": 0.989921875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 111
+  },
+  {
+   "seed": 307,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    82.15096181697145,
+    241.90428062274603,
+    393.4365316166551
+   ],
+   "time": 792.757905800823,
+   "distance": 282.7188982516234,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.990234375,
+   "explored_floor1": 0.995390625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 112
+  },
+  {
+   "seed": 308,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    57.07519188447972,
+    293.53080142237656
+   ],
+   "time": 623.4935356883269,
+   "distance": 221.6531502066207,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97921875,
+   "explored_floor1": 0.990625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 96
+  },
+  {
+   "seed": 309,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    73.06196031643923,
+    73.06196031643923,
+    82.80104761296529,
+    236.17263843509429
+   ],
+   "time": 613.6417218871499,
+   "distance": 222.07100332991186,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97890625,
+   "explored_floor1": 0.996875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 95
+  },
+  {
+   "seed": 310,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    35.34040654053061,
+    76.02518285138083,
+    141.9525998493504
+   ],
+   "time": 568.4782850192082,
+   "distance": 202.88562858273335,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97859375,
+   "explored_floor1": 0.997265625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 93
+  },
+  {
+   "seed": 311,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    25.431789718969334,
+    183.51073985397895
+   ],
+   "time": 559.580075837733,
+   "distance": 197.7906089788551,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.976953125,
+   "explored_floor1": 0.99359375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 90
+  },
+  {
+   "seed": 312,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    13.960568659597932,
+    23.53188900315758,
+    43.25295681502307
+   ],
+   "time": 553.5225632773468,
+   "distance": 195.684761242226,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.974296875,
+   "explored_floor1": 0.99484375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 84
+  },
+  {
+   "seed": 313,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    92.51546136398785,
+    101.08322831695426
+   ],
+   "time": 722.7320374459716,
+   "distance": 264.9471295534425,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.975703125,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 109
+  },
+  {
+   "seed": 314,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    186.46019286903874,
+    268.4827938179443
+   ],
+   "time": 872.2036808855946,
+   "distance": 311.1157869292955,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.984609375,
+   "explored_floor1": 0.989609375,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 119
+  },
+  {
+   "seed": 315,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    44.545333556729915,
+    218.14179811301167
+   ],
+   "time": 612.7712892051535,
+   "distance": 219.02140890087574,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96796875,
+   "explored_floor1": 0.996484375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 93
+  },
+  {
+   "seed": 316,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    55.027598674062205,
+    88.9694817660991
+   ],
+   "time": 611.1459424779113,
+   "distance": 220.50558478502964,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.953125,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 91
+  },
+  {
+   "seed": 317,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    246.59833379398694,
+    251.42676091873315
+   ],
+   "time": 626.503203683674,
+   "distance": 226.69701740475668,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.989453125,
+   "explored_floor1": 0.9884375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 102
+  },
+  {
+   "seed": 318,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    11.566949424445703,
+    136.12813260648883,
+    285.85327681921115
+   ],
+   "time": 639.3474865371112,
+   "distance": 230.7518878336603,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.981640625,
+   "explored_floor1": 0.98546875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 86
+  },
+  {
+   "seed": 319,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    67.388029981793,
+    135.88371899611724
+   ],
+   "time": 849.8482748245403,
+   "distance": 297.6065177236871,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980546875,
+   "explored_floor1": 0.989765625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 116
+  },
+  {
+   "seed": 320,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    37.427575090683575,
+    214.10221424001747
+   ],
+   "time": 900.0,
+   "distance": 318.10853343433257,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98109375,
+   "explored_floor1": 0.797421875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 134
+  },
+  {
+   "seed": 321,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    21.592464542919664,
+    158.23968669428396,
+    161.603900256657,
+    449.18997511972884
+   ],
+   "time": 581.2580125512592,
+   "distance": 207.06036230802917,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.984609375,
+   "explored_floor1": 0.98875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 94
+  },
+  {
+   "seed": 322,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    199.8491792450812,
+    385.08042011221374
+   ],
+   "time": 808.3335222800248,
+   "distance": 290.4877234870652,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9859375,
+   "explored_floor1": 0.987265625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 120
+  },
+  {
+   "seed": 323,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    57.88348247938346,
+    234.711927551005
+   ],
+   "time": 591.0523313466227,
+   "distance": 215.0766684699376,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97796875,
+   "explored_floor1": 0.99359375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 89
+  },
+  {
+   "seed": 324,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    45.24326976317339,
+    50.50392993495322,
+    141.76992916606042
+   ],
+   "time": 664.875069534309,
+   "distance": 243.66576374501335,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9790625,
+   "explored_floor1": 0.996953125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 100
+  },
+  {
+   "seed": 325,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    20.181361612011294,
+    155.94304985744282
+   ],
+   "time": 605.5710257594208,
+   "distance": 219.604146235057,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9846875,
+   "explored_floor1": 0.989140625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 92
+  },
+  {
+   "seed": 326,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    56.726353121101944,
+    79.568488744833,
+    169.39540067941425
+   ],
+   "time": 653.966522331898,
+   "distance": 236.62660893275938,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.976484375,
+   "explored_floor1": 0.992421875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 96
+  },
+  {
+   "seed": 327,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    79.5761656621062,
+    87.39037922447936
+   ],
+   "time": 842.3079833801065,
+   "distance": 306.9989292833387,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97640625,
+   "explored_floor1": 0.99484375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 120
+  },
+  {
+   "seed": 328,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    33.8755003039781,
+    93.12373258211905
+   ],
+   "time": 563.4801356088457,
+   "distance": 203.2906328873003,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96515625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 93
+  },
+  {
+   "seed": 329,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    11.656732739135752,
+    91.50471248558247,
+    181.72071171668966,
+    197.95243970033493
+   ],
+   "time": 585.7786299335796,
+   "distance": 211.48718790471997,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.965078125,
+   "explored_floor1": 0.99140625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 85
+  },
+  {
+   "seed": 330,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    16.82957886376328,
+    101.36309251614261,
+    165.9623349210601
+   ],
+   "time": 605.0837091052398,
+   "distance": 218.08779821714685,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97953125,
+   "explored_floor1": 0.9946875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 87
+  },
+  {
+   "seed": 331,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    34.72821596450074,
+    50.52060411992585,
+    66.0703515882317,
+    177.55031185001792
+   ],
+   "time": 546.1663469748736,
+   "distance": 194.00085336499916,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980390625,
+   "explored_floor1": 0.987421875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 97
+  },
+  {
+   "seed": 332,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    16.74539191958878,
+    19.509605481961874,
+    98.45733269671456,
+    196.86597261494117
+   ],
+   "time": 678.2640062020031,
+   "distance": 245.2013384120919,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9653125,
+   "explored_floor1": 0.9959375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 105
+  },
+  {
+   "seed": 333,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    120.91245115625209,
+    131.39443167159158
+   ],
+   "time": 624.8186016512832,
+   "distance": 227.80317659180074,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.986015625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 97
+  },
+  {
+   "seed": 334,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    47.6451206889507,
+    52.148674079544
+   ],
+   "time": 824.012219781192,
+   "distance": 295.87778113129707,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97421875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 116
+  },
+  {
+   "seed": 335,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    15.57584791243913,
+    228.75963204338794
+   ],
+   "time": 829.248538595702,
+   "distance": 300.4979940820507,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9696875,
+   "explored_floor1": 0.993046875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 97
+  },
+  {
+   "seed": 336,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    10.930295738295621,
+    171.35874080991675
+   ],
+   "time": 671.2395125074,
+   "distance": 238.21438364672517,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.982265625,
+   "explored_floor1": 0.992890625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 107
+  },
+  {
+   "seed": 337,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    33.421320668675435,
+    348.87821081191856,
+    633.6432178631208,
+    650.0927127997317
+   ],
+   "time": 733.1368866238863,
+   "distance": 270.5933332933183,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97734375,
+   "explored_floor1": 0.985859375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 103
+  },
+  {
+   "seed": 338,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    92.50470307680631,
+    217.5125853999506
+   ],
+   "time": 632.234212115822,
+   "distance": 229.2879994213811,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97546875,
+   "explored_floor1": 0.991875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 89
+  },
+  {
+   "seed": 339,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    126.25717191859697
+   ],
+   "time": 780.6486217347326,
+   "distance": 289.4366059814235,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96953125,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 110
+  },
+  {
+   "seed": 340,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    32.960067384287186,
+    208.38090061133366
+   ],
+   "time": 620.7560807177999,
+   "distance": 221.83816821840915,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97515625,
+   "explored_floor1": 0.995,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 94
+  },
+  {
+   "seed": 341,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    61.44580609377366,
+    101.47677648233663,
+    199.05648421242878,
+    252.48009528811107
+   ],
+   "time": 704.7014694722864,
+   "distance": 248.8734810077299,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.973515625,
+   "explored_floor1": 0.98875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 98
+  },
+  {
+   "seed": 342,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    14.270152383286344,
+    20.048579508032535
+   ],
+   "time": 631.6798742157838,
+   "distance": 229.6105283300769,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97953125,
+   "explored_floor1": 0.99484375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 95
+  },
+  {
+   "seed": 343,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    40.88016372557791,
+    153.74565789329662
+   ],
+   "time": 889.7630095172282,
+   "distance": 321.25383295700226,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9834375,
+   "explored_floor1": 0.992265625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 124
+  },
+  {
+   "seed": 344,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    20.455784507070433,
+    185.1167151574194,
+    188.72026854801263,
+    311.95251954192145
+   ],
+   "time": 635.2690597301616,
+   "distance": 229.44620253582846,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.983125,
+   "explored_floor1": 0.98203125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 106
+  },
+  {
+   "seed": 345,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    9.90619213289027,
+    77.31889050509841,
+    82.17244389569169
+   ],
+   "time": 622.2450986852167,
+   "distance": 226.0351967616126,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9671875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 89
+  },
+  {
+   "seed": 346,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    18.01193313956617,
+    31.986554342024917,
+    72.32843743406175,
+    610.2409371151956
+   ],
+   "time": 666.5858685344332,
+   "distance": 242.7886619888256,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.95640625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 97
+  },
+  {
+   "seed": 347,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    50.98427377195533,
+    65.0553415838208
+   ],
+   "time": 826.4693923488602,
+   "distance": 297.9449142270751,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.95046875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 101
+  },
+  {
+   "seed": 348,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    29.7957641577056,
+    52.93815231313073
+   ],
+   "time": 823.4118531231735,
+   "distance": 297.0004771805629,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.968671875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 107
+  },
+  {
+   "seed": 349,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    95.16519096315635,
+    114.06468589976808,
+    197.63144272595778,
+    225.63779191206189
+   ],
+   "time": 900.0,
+   "distance": 316.3468265465065,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.963203125,
+   "explored_floor1": 0.693203125,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 120
+  },
+  {
+   "seed": 350,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    18.977184612999228,
+    68.29724229808804,
+    182.9378627316541
+   ],
+   "time": 631.4625377747308,
+   "distance": 225.96501510989367,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9621875,
+   "explored_floor1": 0.996484375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 98
+  },
+  {
+   "seed": 351,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    137.33174948557544,
+    230.77642837312314,
+    243.9939427943954,
+    266.13277755922724
+   ],
+   "time": 707.5439966350119,
+   "distance": 258.60764916034486,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9809375,
+   "explored_floor1": 0.984453125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 106
+  },
+  {
+   "seed": 352,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    78.65478437861952,
+    169.85276412506624,
+    171.05276412506618
+   ],
+   "time": 900.0,
+   "distance": 326.7383998439797,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98390625,
+   "explored_floor1": 0.9825,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 133
+  },
+  {
+   "seed": 353,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    94.02094382757569,
+    171.56232185622414,
+    202.92247696461547
+   ],
+   "time": 624.0796375864213,
+   "distance": 225.5490123220945,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.983515625,
+   "explored_floor1": 0.989375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 104
+  },
+  {
+   "seed": 354,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    43.73215252565281,
+    327.94055785906085
+   ],
+   "time": 838.4061058673874,
+   "distance": 300.07817827824977,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.977265625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 131
+  },
+  {
+   "seed": 355,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    200.11762384867006,
+    203.03894419222968,
+    220.1064586135019
+   ],
+   "time": 667.02402687539,
+   "distance": 242.48534668144578,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978046875,
+   "explored_floor1": 0.97484375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 103
+  },
+  {
+   "seed": 356,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    63.12680634490559,
+    72.01944703202491,
+    167.99991235719932,
+    213.31286326110165
+   ],
+   "time": 616.6710340096846,
+   "distance": 215.08557089139987,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.971640625,
+   "explored_floor1": 0.99578125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 90
+  },
+  {
+   "seed": 357,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    96.7497503793303,
+    177.12336145501246
+   ],
+   "time": 620.8977839663958,
+   "distance": 224.43627087408433,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97734375,
+   "explored_floor1": 0.995625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 93
+  },
+  {
+   "seed": 358,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    49.552164476962176,
+    210.0412697203635,
+    216.77680362629613
+   ],
+   "time": 619.3418286243716,
+   "distance": 222.1924673810372,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.981953125,
+   "explored_floor1": 0.981015625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 105
+  },
+  {
+   "seed": 359,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    117.4475469629773,
+    270.6584776133267
+   ],
+   "time": 679.0869585786882,
+   "distance": 241.07051936276608,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.981015625,
+   "explored_floor1": 0.990625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 109
+  },
+  {
+   "seed": 360,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    86.8853928227567,
+    257.58515823793783
+   ],
+   "time": 574.6450967083822,
+   "distance": 206.7180386833524,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98234375,
+   "explored_floor1": 0.99125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 96
+  },
+  {
+   "seed": 361,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    20.86676189661316,
+    186.48099340586128,
+    318.14217658790466
+   ],
+   "time": 639.8236879335982,
+   "distance": 227.80663246096614,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97828125,
+   "explored_floor1": 0.99171875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 95
+  },
+  {
+   "seed": 362,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    22.05021833570106,
+    65.65631499011091,
+    80.30580992672267,
+    353.82106950962304
+   ],
+   "time": 813.763258973961,
+   "distance": 301.97393273969186,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978203125,
+   "explored_floor1": 0.998671875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 119
+  },
+  {
+   "seed": 363,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    15.66363421991033,
+    21.631401172876703,
+    177.6489335410239,
+    295.70656333247416
+   ],
+   "time": 686.8758993162209,
+   "distance": 250.20041023282903,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.964453125,
+   "explored_floor1": 0.992109375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 98
+  },
+  {
+   "seed": 364,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    27.566624247130676,
+    94.36130313467827
+   ],
+   "time": 590.4095892534395,
+   "distance": 212.83672892019007,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96828125,
+   "explored_floor1": 0.994765625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 92
+  },
+  {
+   "seed": 365,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    19.3975222013304,
+    30.736609497856406,
+    279.874199551093
+   ],
+   "time": 633.975768581878,
+   "distance": 224.6446220078026,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96125,
+   "explored_floor1": 0.993828125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 108
+  },
+  {
+   "seed": 366,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    37.82515329623675,
+    117.59089999564998
+   ],
+   "time": 680.6912243148365,
+   "distance": 249.13222565722438,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96015625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 111
+  },
+  {
+   "seed": 367,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    20.09468106225668,
+    35.41574887412219,
+    43.861942951834735
+   ],
+   "time": 668.5292766289078,
+   "distance": 242.62176115790203,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.964609375,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 98
+  },
+  {
+   "seed": 368,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    36.67048568393149,
+    144.63877564716157,
+    214.7194935040304
+   ],
+   "time": 695.4507702649053,
+   "distance": 250.6932013247762,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97734375,
+   "explored_floor1": 0.985,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 106
+  },
+  {
+   "seed": 369,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    26.768176156063177,
+    69.98848637284618,
+    72.60269993521929,
+    247.48419333404564
+   ],
+   "time": 821.8812167943217,
+   "distance": 291.54822264902185,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.976171875,
+   "explored_floor1": 0.99625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 128
+  },
+  {
+   "seed": 370,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    56.94230392507178,
+    95.22352684532883,
+    156.42962349973865,
+    343.44995166339726
+   ],
+   "time": 813.066762330192,
+   "distance": 287.27249136970914,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98296875,
+   "explored_floor1": 0.98921875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 108
+  },
+  {
+   "seed": 371,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    80.00474034499668,
+    285.4111074779761
+   ],
+   "time": 581.993628950451,
+   "distance": 208.93176615523018,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9865625,
+   "explored_floor1": 0.993984375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 89
+  },
+  {
+   "seed": 372,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    14.495848829808727,
+    41.04509123472623,
+    100.42910995049405,
+    195.05221596278795
+   ],
+   "time": 894.7817429486645,
+   "distance": 319.35564090462736,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.974921875,
+   "explored_floor1": 0.991171875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 123
+  },
+  {
+   "seed": 373,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    242.15231986913278,
+    475.2645311248282
+   ],
+   "time": 709.4615186913585,
+   "distance": 252.8403434078362,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98234375,
+   "explored_floor1": 0.991015625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 104
+  },
+  {
+   "seed": 374,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    95.0171606931388,
+    113.53086919212365,
+    162.11589803466805,
+    195.11514043958564
+   ],
+   "time": 611.930417969354,
+   "distance": 219.2436390503184,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97453125,
+   "explored_floor1": 0.9778125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 107
+  },
+  {
+   "seed": 375,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    78.6854513765409,
+    176.15855738883462
+   ],
+   "time": 661.2532901169982,
+   "distance": 241.37705197808938,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9853125,
+   "explored_floor1": 0.992890625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 93
+  },
+  {
+   "seed": 376,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    121.68396700535988,
+    172.88346194197158
+   ],
+   "time": 604.0908750954717,
+   "distance": 214.94782190076532,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.983515625,
+   "explored_floor1": 0.993203125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 102
+  },
+  {
+   "seed": 377,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    33.09926121937956,
+    236.84801650778414,
+    353.48052003338734
+   ],
+   "time": 658.5945169578091,
+   "distance": 240.85496407064997,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.985,
+   "explored_floor1": 0.99625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 110
+  },
+  {
+   "seed": 378,
+   "survivors": 2,
+   "found": 1,
+   "false_confirmations": 0,
+   "find_times": [
+    114.88761196594791
+   ],
+   "time": 669.6424998025059,
+   "distance": 239.28705042734228,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.978046875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 109
+  },
+  {
+   "seed": 379,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    41.720773284054744,
+    87.48372418795708
+   ],
+   "time": 900.0,
+   "distance": 333.8995212106654,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.980625,
+   "explored_floor1": 0.99484375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 121
+  },
+  {
+   "seed": 380,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    11.930774088731287,
+    307.2275091235827
+   ],
+   "time": 615.7450594385983,
+   "distance": 220.9151810629655,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.983359375,
+   "explored_floor1": 0.9809375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 104
+  },
+  {
+   "seed": 381,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    22.95496949091801,
+    164.61259928236805,
+    574.0494496873944
+   ],
+   "time": 602.4986920923097,
+   "distance": 217.75663412444902,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.985703125,
+   "explored_floor1": 0.995078125,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 84
+  },
+  {
+   "seed": 382,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    125.28409649278527,
+    268.7780177852506,
+    274.79578473821687,
+    292.3810661124554
+   ],
+   "time": 900.0,
+   "distance": 323.33205110927105,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9846875,
+   "explored_floor1": 0.525625,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 129
+  },
+  {
+   "seed": 383,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    18.364300149483526,
+    207.61330796958205,
+    516.1813633479935
+   ],
+   "time": 641.4529541701139,
+   "distance": 231.798338955572,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97,
+   "explored_floor1": 0.989609375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 106
+  },
+  {
+   "seed": 384,
+   "survivors": 3,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    46.40077338524457,
+    59.93986068177059,
+    74.6538217124496
+   ],
+   "time": 626.0018552995137,
+   "distance": 227.9978994073319,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97953125,
+   "explored_floor1": 0.994765625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 96
+  },
+  {
+   "seed": 385,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    90.10240124265337,
+    115.58768261689204
+   ],
+   "time": 562.3202220362424,
+   "distance": 201.70098203330983,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.981484375,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 89
+  },
+  {
+   "seed": 386,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    9.316378039500282,
+    170.55218242400224,
+    173.75928920518874,
+    476.94815986377154
+   ],
+   "time": 900.0,
+   "distance": 326.31918446907974,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.979453125,
+   "explored_floor1": 0.986875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 113
+  },
+  {
+   "seed": 387,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    193.32937944362422,
+    254.67786425345926
+   ],
+   "time": 886.4728674601798,
+   "distance": 320.1206188466556,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97625,
+   "explored_floor1": 0.990546875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 129
+  },
+  {
+   "seed": 388,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    393.93841933271705,
+    458.19020500145143
+   ],
+   "time": 900.0,
+   "distance": 325.80899675564433,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.960625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 124
+  },
+  {
+   "seed": 389,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    36.444546458367284,
+    94.08262362811662
+   ],
+   "time": 549.8864833910275,
+   "distance": 192.5117506439354,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.973046875,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 99
+  },
+  {
+   "seed": 390,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    64.93448055862213,
+    98.6585966976926,
+    223.46317816193772,
+    264.2870417693141
+   ],
+   "time": 674.855872689673,
+   "distance": 242.37524229468443,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.98234375,
+   "explored_floor1": 0.985859375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 102
+  },
+  {
+   "seed": 391,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    96.36660960723947,
+    186.3683952759737
+   ],
+   "time": 601.7727601022686,
+   "distance": 216.20483997219603,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.983828125,
+   "explored_floor1": 0.996875,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 91
+  },
+  {
+   "seed": 392,
+   "survivors": 3,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    21.445536233174572,
+    199.20570928844137
+   ],
+   "time": 695.0326750636367,
+   "distance": 252.79164866921988,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97765625,
+   "explored_floor1": 0.99265625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 88
+  },
+  {
+   "seed": 393,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    12.07860124376261,
+    182.47430820496191
+   ],
+   "time": 805.2911368186349,
+   "distance": 287.9650838775606,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.967421875,
+   "explored_floor1": 0.998046875,
+   "reached_floor1": true,
+   "floor_changes": 3,
+   "policy": "ai_search",
+   "decisions": 114
+  },
+  {
+   "seed": 394,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    15.156828843493214,
+    37.674343264765426,
+    91.43374077807451
+   ],
+   "time": 583.4510565082732,
+   "distance": 211.06042260330938,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.93625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 92
+  },
+  {
+   "seed": 395,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    25.92832391884601,
+    212.61667156716499,
+    216.58088512953805,
+    246.35880719089596
+   ],
+   "time": 672.7614042953265,
+   "distance": 241.38456171813417,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97984375,
+   "explored_floor1": 0.9959375,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 95
+  },
+  {
+   "seed": 396,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    42.61975942971706,
+    220.27307823549145
+   ],
+   "time": 547.3193082069528,
+   "distance": 196.03919514535562,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.9765625,
+   "explored_floor1": 0.99515625,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 92
+  },
+  {
+   "seed": 397,
+   "survivors": 4,
+   "found": 3,
+   "false_confirmations": 0,
+   "find_times": [
+    101.26758387303852,
+    130.2990593249897,
+    222.36886447838455
+   ],
+   "time": 644.0902386625618,
+   "distance": 231.56614597136473,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.965859375,
+   "explored_floor1": 0.9925,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 115
+  },
+  {
+   "seed": 398,
+   "survivors": 2,
+   "found": 2,
+   "false_confirmations": 0,
+   "find_times": [
+    55.31519191765767,
+    68.2291529483366
+   ],
+   "time": 671.2530883432062,
+   "distance": 245.53981398104665,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.97640625,
+   "explored_floor1": 1.0,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 111
+  },
+  {
+   "seed": 399,
+   "survivors": 4,
+   "found": 4,
+   "false_confirmations": 0,
+   "find_times": [
+    9.831321760532607,
+    34.534370087737564,
+    123.49250494257579,
+    259.1072415152126
+   ],
+   "time": 609.4923062515021,
+   "distance": 218.53407978812612,
+   "unsafe_steps": 0,
+   "explored_floor0": 0.96484375,
+   "explored_floor1": 0.9925,
+   "reached_floor1": true,
+   "floor_changes": 2,
+   "policy": "ai_search",
+   "decisions": 79
+  }
+ ],
+ "summary": {
+  "ai_search": {
+   "trials": 100,
+   "success_rate": 0.84,
+   "success_wilson95": [
+    0.7557955544110557,
+    0.8990479765052628
+   ],
+   "all_found_wilson95": [
+    0.7557955544110557,
+    0.8990479765052628
+   ],
+   "found_share_wilson95": [
+    0.9081359149497624,
+    0.9630817751254347
+   ],
+   "no_false_rate": 1.0,
+   "no_false_wilson95": [
+    0.9630051925239981,
+    0.9999999999999999
+   ],
+   "no_unsafe_rate": 1.0,
+   "no_unsafe_wilson95": [
+    0.9630051925239981,
+    0.9999999999999999
+   ],
+   "found_share": 0.9413793103448276,
+   "all_found_rate": 0.84,
+   "median_time_first_s": 44.13874304119136,
+   "mean_find_time_s": 141.11304542343623,
+   "false_confirmations": 0,
+   "unsafe_steps": 0,
+   "floor1_reached": 1.0,
+   "explored_floor0": 0.9757968749999999,
+   "mean_distance_m": 249.91901145827507
+  }
+ }
+}

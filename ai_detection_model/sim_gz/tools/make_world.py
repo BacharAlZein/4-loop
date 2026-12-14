@@ -139,7 +139,32 @@ def person(i, rng, x, y, z):
                  "z": round(z, 3), "height_above_floor": round(top, 2), "floor": int(z // FLOOR_H), "yaw": round(yaw, 3)}
 
 
+# Test scenarios (disclosed as such): an existing building plus one added structure, under a seed of its own.
+#   1137: test building 137 + a wall-to-wall debris ridge across the entrance room, 14-15 cm high: too high for the
+#         real robot's wheels (5 cm) and crawl gait (12 cm), still drivable for the search robot (<= 16 cm, TravNet
+#         "free"), in open floor with room to fly: the only way on is a same-floor flight (v3.1 FLY OVER).
+SCENARIOS = {1137: (137, "ridge", 5.1)}
+
+
 def build(seed: int, people: bool = True):
+    if seed in SCENARIOS:
+        base, kind, rx = SCENARIOS[seed]
+        models, lights, truth = build(base, people)
+        truth = dict(truth, seed=seed, base_seed=base,
+                     scenario=f"test building {base} + a debris ridge across the room (14-15 cm, x = {rx} m)")
+        rng = random.Random(seed)
+        y, k = Y0, 0
+        while y < Y1:                       # overlapping blocks: no gap anywhere along the ridge
+            L = rng.uniform(0.8, 1.1)
+            h = rng.uniform(0.142, 0.150)
+            yc = min(y + L / 2, Y1 - L / 2 + 0.02)
+            models.append(box(f"ridge_{k}", rx + rng.uniform(-0.04, 0.04), yc, h / 2, rng.uniform(0.28, 0.36), L, h,
+                              (lambda v: (v, v, v * 0.95))(rng.uniform(0.55, 0.8)), yaw=rng.uniform(-0.04, 0.04),
+                              tex=rng.choice(TEXTURES["rubble"])))
+            y += L - 0.15
+            k += 1
+        truth["ridge"] = {"x": rx, "h": [0.142, 0.150], "floor": 0}
+        return models, lights, truth
     rng = random.Random(seed)
     grey = lambda lo=0.45, hi=0.75: (lambda v: (v, v * rng.uniform(0.95, 1.02), v * rng.uniform(0.9, 1.0)))(rng.uniform(lo, hi))
     wall_rgb, slab_rgb, floor_rgb = grey(0.8, 1.0), grey(0.75, 1.0), grey(0.75, 1.0)   # tints over the textures

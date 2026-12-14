@@ -157,7 +157,17 @@ found, 0 false confirmations and 0 unsafe steps:
 | frontier | 69% [59-77] | 83% [78-87] | 25% [18-34] | 57% [51-62] | 100% [96-100] |
 | frontier + 360 deg scan | 76% [67-83] | 87% [83-91] | 46% [37-56] | 72% [67-77] | 100% [96-100] |
 | AI search | **90% [83-94]** | **97% [95-99]** | **86% [78-91]** | **97% [95-99]** | 100% [96-100] |
-| AI search, natural motion (default from 13/12) | 88% [80-93] | 97% [95-99] | 82% [73-88] | 96% [93-98] | 100% [96-100] |
+| AI search, natural motion (13/12) | 88% [80-93] | 97% [95-99] | 82% [73-88] | 96% [93-98] | 100% [96-100] |
+| **AI search, final (default from 14/12)** | **90% [83-94]** | 96% [93-98] | **84% [76-90]** | 94% [91-96] | 100% [96-100] |
+
+Final settings (14/12/2026, `bench_report_v18*.md`, chosen for the smooth presentation videos): the floor change gets
+the same distance discount as the views and a third one must be 3 x better than searching on (floor changes per
+mission 3.1 -> 2.0), no flight to a floor that already counts as searched, upstairs the detected opening is never
+planned over, the nearest open detection is checked first, no belief left near a confirmed survivor, stop with
+< 10 % of the belief left. **0 unsafe steps** in both conditions (5-7 before); 1-2 % fewer survivors found. Live
+(`gz_mission_s137_ai_search_v18d.*`): 3/3, 0 false, 0 unsafe, search complete at 283 s, error 9 cm, the real robot
+4 short crawls, 0 hops, 1 floor flight, 0 collisions; scenario 1137 (137 + a 15 cm ridge across floor 0,
+`gz_mission_s1137_ai_search_v18c.*`): 3/3 in 234 s, the LiDAR rule flies the real robot over the ridge.
 
 Natural-motion settings (`AISearchPolicy` defaults since 13/12/2026, chosen for the presentation video): a stop costs
 6 s and a half turn before setting off 4 s, no 0.1-1 m shuffles, 2 second looks per detection, a 360 deg scan only

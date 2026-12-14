@@ -30,9 +30,12 @@ A missing building is generated automatically the first time.
 | **136-139** | **test buildings**, never seen in training | **yes** |
 | **300-399** | new unseen buildings (also used by the 100-building benchmark) | **yes** |
 | any other number | a new random building | yes |
+| **1137** | **scenario**: building 137 + a 14-15 cm ridge of rubble across floor 0 at x = 5.1 m (no way round it): the real robot must fly over it on the same floor (`tools/make_world.py`, `SCENARIOS`) | demo of the same-floor flight |
 
-All recordings so far used **137** because it is the building the real-robot executor was tuned and checked on.
-Another seed may show a case the executor has not met yet (watch the `unresolved` count in the result JSON).
+The final recordings (14/12) use **137** (floor change through the slab opening) and **1137** (137 + the ridge:
+same-floor flight over rubble), the buildings the real-robot executor was tuned and checked on. Another seed may show
+a case the executor has not met yet (watch the `unresolved` count in the result JSON). 1137 is a test scenario
+built for the demo (an added ridge), not one of the random test buildings: say so when it is shown.
 
 ## 2. Start the building (Gazebo + bridge)
 
@@ -45,6 +48,9 @@ Start-Process wsl -ArgumentList "-d Ubuntu-24.04 -u root -- bash $W/sim_gz/run_m
   Leave it out for a plain, faster world without video camera.
 - `--gui`: also open the Gazebo 3-D window (heavy on a laptop GPU).
 - Wait about **40 s** until the WSL window prints `bridge ready on port 5599`.
+- **Restart it (step 4, then step 2) before every recording.** Gazebo's memory grows by about 1.5-2 GB per
+  recorded mission; with WSL's 7.6 GB a second or third mission in the same session can run out of memory and the
+  simulator stops answering (the mission then stops with `simulator lost` after 3 failed observations).
 
 ## 3. Run the mission (choose the circumstances here)
 
@@ -64,10 +70,13 @@ python sim_gz/ai/gz_mission.py --seed $SEED --demo --v16-trace --tag _s$SEED
 | `--start spawn` | start on the street outside instead of just inside the door (TravNet was not trained outdoors: expect errors) |
 | `--speed 8` | faster animation in the video (default 4 × the robot's real speed) |
 | `--no-v16` | do not draw the real v1.6 robot (AI robot only, faster) |
+| `--no-anim` | quick test: no animation (with `--smooth --v16-trace` the real-robot trace is still written, for an offline check with `v16_replay.py`); 1-3 min |
 | `--tag _name` | suffix for the output files, so runs do not overwrite each other |
 
-A recording with `--demo` takes about **45 min** (the mission itself is about 9 simulated minutes). Without
-`--demo` a mission takes a few minutes.
+A recording with `--demo` takes about **15-20 min** (the mission itself is about 4-6 simulated minutes since the
+14/12 search rules; up to 50 min if it searches longer). Without `--demo` a mission takes a few minutes.
+Missions vary from run to run (the simulator's timing changes what each scan sees): record two takes and keep the
+better one if it is for a presentation.
 
 Outputs, in `outputs/search/`: `gz_mission_s<SEED>_ai_search<tag>.mp4` (video, kept local),
 `.json` (all numbers), `_report.txt` (INSARAG-style report), `_dashboard.png`, `_report_card.png`.
