@@ -144,9 +144,86 @@ def person(i, rng, x, y, z):
 #         real robot's wheels (5 cm) and crawl gait (12 cm), still drivable for the search robot (<= 16 cm, TravNet
 #         "free"), in open floor with room to fly: the only way on is a same-floor flight (v3.1 FLY OVER).
 SCENARIOS = {1137: (137, "ridge", 5.1)}
+# Test sites (disclosed as such): an existing building inside an outdoor yard, for a mission that starts and ends at
+# the rescue team's base outside, with several ways in and out:
+#   2137: test building 137; base pad 6.5 m west of it (operators' tent, generator, a parked vehicle); the west
+#         door is buried by collapsed masonry (0.5-1.0 m: not passable); two new doors in the south wall (1.2 m,
+#         like the west one): A into the entrance room, B into the east room beside the slab opening; outdoors a
+#         row of road barriers and a patch of 3-12 cm rubble in front of door B.
+SITES = {2137: 137}
+SITE_MARGIN = 8.0             # m of yard around the building on the robot's map (default buildings: 4.5)
+
+
+def wall_with_openings(prefix, axis, at, lo, hi, z0, z1, ops, rgb, tex=None):
+    """Like wall_with_opening, with several openings [(a0, a1, b0, b1), ...] along the wall (sorted, apart)."""
+    out, a = [], lo
+    for k, (a0, a1, b0, b1) in enumerate(sorted(ops)):
+        nxt = sorted(ops)[k + 1][0] if k + 1 < len(ops) else hi
+        mid = 0.5 * (a1 + nxt)                       # split the wall between this opening and the next one
+        out += wall_with_opening(f"{prefix}{k}", axis, at, a, mid if k + 1 < len(ops) else hi, z0, z1,
+                                 (a0, a1, b0, b1), rgb, tex)
+        a = mid
+    return out
+
+
+def build_site(seed: int, people: bool = True):
+    base = SITES[seed]
+    models, lights, truth = build(base, people)
+    rng = random.Random(seed)
+    top = 2 * FLOOR_H + SLAB_T
+    wall_tex = truth["textures"]["wall"]
+    wall_rgb = (0.9, 0.9, 0.88)
+    # south wall: replace the plain wall by one with two doors on floor 0 (same height as the west door)
+    models = [m for m in models if "name='south_full'" not in m]
+    door_a, door_b = (1.6, 2.8), (8.4, 9.6)
+    models += wall_with_openings("south0_", "x", Y0 - WALL_T / 2, X0, X1, 0, FLOOR_H + SLAB_T,
+                                 [(door_a[0], door_a[1], 0.0, 2.2), (door_b[0], door_b[1], 0.0, 2.2)], wall_rgb, wall_tex)
+    models += wall_with_opening("south1", "x", Y0 - WALL_T / 2, X0, X1, FLOOR_H + SLAB_T, top, None, wall_rgb, wall_tex)
+    wd = truth["door"]
+    entries = [
+        {"name": "west door", "side": "W", "x": X0, "y": 0.5 * (wd["y0"] + wd["y1"]), "w": wd["y1"] - wd["y0"],
+         "open": False, "why": "buried by collapsed masonry 0.5-1.0 m high"},
+        {"name": "south door A", "side": "S", "x": 0.5 * sum(door_a), "y": Y0, "w": door_a[1] - door_a[0], "open": True},
+        {"name": "south door B", "side": "S", "x": 0.5 * sum(door_b), "y": Y0, "w": door_b[1] - door_b[0], "open": True},
+    ]
+    # collapsed masonry in front of the west door: a heap 0.5-1.0 m high, 0.2-1.6 m out, over the whole doorway
+    k = 0
+    for xo in (-0.45, -0.85, -1.25):
+        for yo in (wd["y0"] - 0.3 + q * (wd["y1"] - wd["y0"] + 0.6) / 3 for q in range(4)):
+            h = rng.uniform(0.5, 1.0) * (1.0 - 0.25 * (xo < -1.0))
+            s = rng.uniform(0.45, 0.7)
+            models.append(box(f"heap_{k}", xo + rng.uniform(-0.08, 0.08), yo + rng.uniform(-0.1, 0.1), h / 2, s, s * 1.1, h,
+                              (lambda v: (v, v, v * 0.95))(rng.uniform(0.55, 0.85)), rng.uniform(-0.15, 0.15),
+                              rng.uniform(-0.15, 0.15), rng.uniform(-0.6, 0.6), tex=rng.choice(TEXTURES["rubble"])))
+            k += 1
+    # the rescue team's base: landing / parking pad (flat, 1 cm), operators' tent, generator, a vehicle
+    bx, by = -6.5, -1.0
+    models.append(box("base_pad", bx, by, 0.006, 2.4, 2.4, 0.012, (0.95, 0.62, 0.12), collide=False))
+    for nm, (cx, cy, sx, sy) in {"base_h1": (bx, by - 0.45, 1.2, 0.14), "base_h2": (bx, by + 0.45, 1.2, 0.14),
+                                 "base_h3": (bx, by, 0.14, 0.9)}.items():
+        models.append(box(nm, cx, cy, 0.0125, sx, sy, 0.001, (0.97, 0.97, 0.97), collide=False))
+    models.append(box("tent", -6.6, 3.6, 1.05, 2.4, 2.0, 2.1, (0.85, 0.35, 0.15)))     # under 2.3 m: not "a building"
+    models.append(box("generator", -7.2, 1.6, 0.35, 0.9, 0.6, 0.7, (0.25, 0.4, 0.25)))
+    models.append(box("vehicle", -5.0, -8.6, 0.8, 4.6, 1.9, 1.6, (0.85, 0.85, 0.88)))
+    # road barriers south of the building (0.8 m), with gaps
+    for k, x in enumerate((3.9, 5.9, 11.6, 13.6)):
+        models.append(box(f"barrier_{k}", x, -6.9, 0.4, 1.9, 0.5, 0.8, (0.8, 0.8, 0.78), yaw=rng.uniform(-0.05, 0.05)))
+    # 3-12 cm rubble in front of door B (crawled by the real robot, driven by the search robot)
+    for k in range(14):
+        h, s = rng.uniform(0.03, 0.12), rng.uniform(0.1, 0.3)
+        models.append(box(f"yard_rubble_{k}", 9.0 + rng.gauss(0, 0.6), -5.1 + rng.gauss(0, 0.35), h / 2, s,
+                          s * rng.uniform(0.5, 1.0), h, (lambda v: (v, v, v * 0.95))(rng.uniform(0.5, 0.9)),
+                          yaw=rng.uniform(-3, 3), tex=rng.choice(TEXTURES["rubble"])))
+    truth = dict(truth, seed=seed, base_seed=base, margin=SITE_MARGIN,
+                 scenario=f"test site: building {base} in a yard, base station outside, 3 entrances (1 blocked)")
+    truth["site"] = {"base": {"x": bx, "y": by, "r": 1.2}, "entries": entries}
+    truth["robot_spawn"] = [bx, by, 0.32, 0.0]
+    return models, lights, truth
 
 
 def build(seed: int, people: bool = True):
+    if seed in SITES:
+        return build_site(seed, people)
     if seed in SCENARIOS:
         base, kind, rx = SCENARIOS[seed]
         models, lights, truth = build(base, people)

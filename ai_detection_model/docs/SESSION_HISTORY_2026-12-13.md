@@ -177,3 +177,31 @@ animated as flight (no hop after landing).
 **Practical:** Gazebo's memory grows ~1.5-2 GB per recorded mission: restart it before each recording (one take
 failed when WSL ran out of memory; missions now stop with `simulator lost` after 3 failed observations). Git Bash
 mangles `/mnt/c` paths: use `MSYS_NO_PATHCONV=1` or PowerShell for `wsl ... stop_sim.sh`.
+
+## 15/12/2026: test site with several entrances, return to base
+
+Asked by Ali: "outside environment for multiple entry and exit options" and "return to base logic". Everything is
+opt-in: the random buildings, the benchmark defaults and the 137 / 1137 recordings are unchanged (137's world and
+labels were regenerated and compared: identical).
+
+- **World 2137** (`tools/make_world.py`, `SITES`, `build_site`): building 137 in a 32 x 24 m yard (`margin` 8 m in
+  its JSON, read by `geometry.BuildingLabels`). Base pad at (-6.5, -1.0) with a tent (2.1 m), generator and vehicle;
+  road barriers south; the west door buried by a 0.5-1.0 m heap; two new south doors, A (x 2.2) and B (x 9.0, small
+  rubble in front). `geometry.world_boxes` now keeps only boxes still in the final world (the removed south wall
+  had made door A "blocked" in the labels).
+- **`ai/site_mission.py`**: `OutdoorMapper` (yard by a LiDAR height rule, TravNet only indoors), `DoorFinder`
+  (facades from returns 2.35-3.0 m high, openings from beams crossing 1.2-2.0 m high, open / blocked / unknown by
+  the lane in front), `SiteMission` (ENTER -> SEARCH -> RETURN -> DONE around the unchanged policy). In
+  `gz_mission.py` the ceiling map is fed only under a structure on the site (facade returns outside would be read as
+  ceiling). `--battery S` sets the time the battery allows. `bench_search.py --return-base` adds the way back.
+- **Bugs found on the way:** the reserve first used the planner's cost as a time (10x near walls, 20x on rubble):
+  it sent the robot back with 176 s left for a 52 s drive; now the driving time along the planned path. An inner wall
+  seen through a door from inside became an "east facade" with an "open door": wall lines are now learnt only
+  outside and must be the outermost. A survey round the north side drifted 1.5 m (one long straight wall: scan
+  matching cannot fix the position along it): the survey now looks at nearby unclear openings first and goes on
+  round along the side it has looked at least.
+- **Results:** see `sim_gz/README.md` (test site paragraph). Final takes: `gz_mission_s2137_ai_search_site2.*`
+  (full battery) and `_site_battery.*` (300 s battery); `_site.*` is an earlier take (map cut off).
+- **Open:** door B is seen only from inside (beams out through it find nothing tall to hit), so it stays "not seen
+  well enough" and is not used as an exit unless the planner's way out happens to pass it (named then as an opening
+  seen from inside). The door finder assumes axis-aligned walls and nothing but the building above 2.35 m [A].

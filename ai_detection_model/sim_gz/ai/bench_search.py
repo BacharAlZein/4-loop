@@ -9,6 +9,10 @@ errors, must be ~0), floor-1 reached, explored share. Writes outputs/search/benc
 As in the team's v3.1 simulator, each building is one trial and every rate comes with its Wilson 95 % interval;
 a mission is a success when it found everyone, with no false confirmation and no unsafe step.
 The sensor model is the measured one when the evaluation reports exist (see search_env.load_sensor_model).
+
+--return-base: after the search (complete, or when the time left only just covers the way back) the robot drives
+back to where it was put down, flying down first if upstairs (site_mission.SiteMission); adds the share of missions
+back at the start within the budget and the time the way back took.
 """
 
 from __future__ import annotations
@@ -26,21 +30,27 @@ from common import OUT  # noqa: E402
 from realism import TRIALS, wilson  # noqa: E402
 from policies import AISearchPolicy, FrontierPolicy, FrontierScanPolicy  # noqa: E402
 from search_env import BUDGET, SearchEnv, load_sensor_model  # noqa: E402
+from site_mission import SiteMission  # noqa: E402
 
 POLICIES = {"frontier": FrontierPolicy, "frontier_scan": FrontierScanPolicy, "ai_search": AISearchPolicy}
 RUN = OUT / "search"
 
 
-def run_episode(seed, policy_name, rng_seed=0, max_steps=600, recall_scale=1.0, pose_err=0.0):
+def run_episode(seed, policy_name, rng_seed=0, max_steps=600, recall_scale=1.0, pose_err=0.0, return_base=False):
     env = SearchEnv(seed, rng_seed, recall_scale=recall_scale, pose_err=pose_err)
     pol = POLICIES[policy_name]()
+    mission = SiteMission(env, pol, log=lambda *m: None) if return_base else None
     steps = 0
     while env.t < BUDGET and steps < max_steps:
-        if not pol.act(env):
+        if not (mission.step() if mission else pol.act(env)):
             break
         steps += 1
     s = env.score()
     s.update({"policy": policy_name, "decisions": steps})
+    if mission:
+        m = mission.summary(true_xy=(env.x + env.e[0], env.y + env.e[1]), base_r=0.6)
+        s.update({k: m[k] for k in ("returned_to_base", "return_reason", "search_complete", "t_return_start",
+                                    "t_home", "return_s", "final_floor")})
     return s, env
 
 
@@ -62,6 +72,7 @@ def main():
                     help="localisation error (m, typical size), e.g. 0.17 = LiDAR scan matching measured in Gazebo")
     ap.add_argument("--tag", default="", help="suffix for the report files, e.g. _smoke")
     ap.add_argument("--plot", type=int, default=None, help="seed whose trajectories are drawn (default: first)")
+    ap.add_argument("--return-base", action="store_true", help="drive back to the start after the search (see above)")
     a = ap.parse_args()
     RUN.mkdir(parents=True, exist_ok=True)
     seeds = parse_seeds(a.seeds)
@@ -72,13 +83,15 @@ def main():
     for seed in seeds:
         for n in names:
             t0 = time.time()
-            s, env = run_episode(seed, n, recall_scale=a.recall_scale, pose_err=a.pose_err)
+            s, env = run_episode(seed, n, recall_scale=a.recall_scale, pose_err=a.pose_err, return_base=a.return_base)
             rows.append(s)
             if seed == (a.plot if a.plot is not None else seeds[0]):
                 envs[n] = env
             print(f"s{seed} {n:9s}: found {s['found']}/{s['survivors']} (false {s['false_confirmations']}) "
                   f"times {[round(x) for x in s['find_times']]} | {s['time']:.0f}s mission, {s['distance']:.0f} m, "
-                  f"floor1 {s['reached_floor1']}, unsafe {s['unsafe_steps']} | {time.time() - t0:.1f}s", flush=True)
+                  f"floor1 {s['reached_floor1']}, unsafe {s['unsafe_steps']}"
+                  + (f", back {s['returned_to_base']} ({s['return_reason']}, way back {s['return_s'] or 0:.0f}s)"
+                     if a.return_base else "") + f" | {time.time() - t0:.1f}s", flush=True)
     rep = {"seeds": seeds, "budget_s": BUDGET, "recall_scale": a.recall_scale, "pose_err_m": a.pose_err, "sensor_model": model, "episodes": rows, "summary": {}}
     for n in names:
         R = [r for r in rows if r["policy"] == n]
@@ -106,6 +119,17 @@ def main():
             "floor1_reached": float(np.mean([r["reached_floor1"] for r in R])),
             "explored_floor0": float(np.mean([r["explored_floor0"] for r in R])),
             "mean_distance_m": float(np.mean([r["distance"] for r in R]))}
+        if a.return_base:
+            k_back = sum(bool(r["returned_to_base"]) for r in R)
+            back = [r["return_s"] for r in R if r["return_s"] is not None]
+            rep["summary"][n].update({
+                "returned_rate": k_back / max(nm, 1), "returned_wilson95": wilson(k_back, nm),
+                "mean_return_s": float(np.mean(back)) if back else None,
+                "max_return_s": float(np.max(back)) if back else None,
+                "return_by_reserve": int(sum(r["return_reason"] is not None and r["return_reason"].startswith("battery")
+                                             for r in R)),
+                "success_and_back_rate": float(np.mean([r["found"] == r["survivors"] and r["false_confirmations"] == 0
+                                                        and r["unsafe_steps"] == 0 and r["returned_to_base"] for r in R]))})
     (RUN / f"bench_report{a.tag}.json").write_text(json.dumps(rep, indent=1, default=float))
     L = [f"# Search benchmark: {len(seeds)} unseen buildings (1 trial each), {BUDGET / 60:.0f} min budget, detector recall x{a.recall_scale}"
          + (f", localisation error ~{a.pose_err * 100:.0f} cm" if a.pose_err else ""), "",
@@ -123,6 +147,15 @@ def main():
                  f"{ci(s['found_share'], s['found_share_wilson95'])} | {ci(s['no_false_rate'], s['no_false_wilson95'])} | "
                  f"{ci(s['no_unsafe_rate'], s['no_unsafe_wilson95'])} | {ft} | {mt} | "
                  f"{s['false_confirmations']} | {s['unsafe_steps']} | {s['floor1_reached']:.0%} |")
+    if a.return_base:
+        L += ["", "Return to base (where it was put down, within 0.6 m, inside the 15 min budget):", "",
+              "| policy | back at base | success and back | mean way back | longest way back | returns forced by the time reserve |",
+              "|---|---|---|---|---|---|"]
+        for n, s in rep["summary"].items():
+            mr = f"{s['mean_return_s']:.0f} s" if s["mean_return_s"] is not None else "-"
+            xr = f"{s['max_return_s']:.0f} s" if s["max_return_s"] is not None else "-"
+            L.append(f"| {n} | {ci(s['returned_rate'], s['returned_wilson95'])} | {s['success_and_back_rate']:.0%} | "
+                     f"{mr} | {xr} | {s['return_by_reserve']} |")
     (RUN / f"bench_report{a.tag}.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
     plot(rows, names, envs, a.tag)

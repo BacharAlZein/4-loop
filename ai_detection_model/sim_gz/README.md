@@ -110,6 +110,9 @@ works out everything else from its own sensors:
 | its own position | odometry (v3.1 noise: 0.1 m/sqrt(m) wheel walk, 0.5 deg/sqrt(s) gyro walk, 0.04 m/sqrt(s) in flight) corrected by `localize.py` scan matching every 0.5 m; a match at the edge of its +-0.4 m window is rejected (a wrong wall); a new floor takes its heading from the outer walls mapped on the other floor | live: 7-17 cm mean, max 37 cm |
 | is a sighting a real survivor | 3 sightings, 2 viewpoints 0.5 m apart, inside the building's mapped extent (+0.2 m), mean detector score >= 0.8 | live: 0 false reports in 4 buildings |
 | safety under position uncertainty | paths keep 0.15 m extra from hazards where they can (a cost, not a hard limit: doorways stay passable) | |
+| the yard outside (test site, from 15/12) | `site_mission.OutdoorMapper`: a LiDAR height rule [A] instead of TravNet (trained only indoors: it calls the street a drop): blocked = returns 0.16-0.55 m high, free = cells a beam crossed below 16 cm on the way to the ground, rubble = returns 5-16 cm; the ceiling map is fed only under a structure (returns 2-6.5 m up within 0.6 m) | site 2137: 0 unsafe moves |
+| the entrances and whether it fits through | `site_mission.DoorFinder`: facades = straight lines of returns 2.35-3.0 m high (the wall above the lintels), outward = where the robot stood when it first saw them; an opening = >= 0.7 m of facade that beams cross 1.2-2.0 m high with no return there; open = a lane >= 0.75 m wide in the 0.25-1.8 m in front, blocked = that area seen without one [A] | site 2137: west door blocked by debris, south door A open (every live run) |
+| when to go back, and which way | `site_mission.SiteMission`: back to base when the search is complete or when the time left only just covers the way back (driving time along the planned path x 1.25 + 45 s, a flight down included); the quickest known way, through any door | 100 buildings: 100 % back at the start, search results unchanged |
 
 Fusion fix: a LiDAR cluster more than 1 m beyond where the box's bottom edge meets the floor is the wall *behind* a
 partly hidden survivor; the locator then takes the cluster at the expected distance or the floor estimate
@@ -168,6 +171,19 @@ planned over, the nearest open detection is checked first, no belief left near a
 (`gz_mission_s137_ai_search_v18d.*`): 3/3, 0 false, 0 unsafe, search complete at 283 s, error 9 cm, the real robot
 4 short crawls, 0 hops, 1 floor flight, 0 collisions; scenario 1137 (137 + a 15 cm ridge across floor 0,
 `gz_mission_s1137_ai_search_v18c.*`): 3/3 in 234 s, the LiDAR rule flies the real robot over the ridge.
+
+Test site 2137 (15/12/2026, `ai/site_mission.py`; building 137 in a yard, the robot put down on the team's base
+pad 6.5 m west of it, entrances not given): it marks the west door blocked (a 0.5-1 m heap, no lane), surveys round
+the SW corner, checks the opening in the south wall, goes in at T+0.7 min, searches with the unchanged policy and
+drives back. `gz_mission_s2137_ai_search_site2.*`: 3/3, 0 false, 0 unsafe, search complete at 349 s, back on the
+pad at 378 s (way back 29 s, out through the south door), 129 m, position error 30 / 60 cm (mean / max: the yard has
+few walls to match), real robot 0 collisions, 2 floor flights, 0 unresolved. `_site_battery.*` (`--battery 300`):
+the reserve sends it back from floor 1 at 158 s, it flies down and is on the pad at 240 s (60 s spare), 2/3 found
+(the third is upstairs where it had not looked yet), 0 false, 0 unsafe. Benchmark with `--return-base`
+(`bench_report_rtb.md`, 100 buildings): the search results are the same as the final settings (success 90 %
+[83-94], 96 % found, 0 false, 0 unsafe), 100 % [96-100] back at the start within the budget, way back 48 s on
+average (longest 126 s), 4 returns forced by the reserve (all 4 had found everyone). `_site.*` is an earlier take
+of the same mission (map view cut off at the yard): not for the presentation.
 
 Natural-motion settings (`AISearchPolicy` defaults since 13/12/2026, chosen for the presentation video): a stop costs
 6 s and a half turn before setting off 4 s, no 0.1-1 m shuffles, 2 second looks per detection, a 360 deg scan only

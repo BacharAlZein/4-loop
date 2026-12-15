@@ -96,7 +96,7 @@ class MissionDashboard:
         h.text(0.0, 0.50, title, color=MUTED, fontsize=11, va="center")
         self.t_mode = h.text(0.0, 0.13, "", color=YELLOW, fontsize=13, va="center", weight="bold")
         self.t_clock = h.text(1.0, 0.84, "", color=FG, fontsize=18, ha="right", va="center", family="monospace")
-        h.text(0.74, 0.62, "mission time used (15 min budget)", color=MUTED, fontsize=9, va="center")
+        self.t_bar = h.text(0.74, 0.62, "mission time used (15 min budget)", color=MUTED, fontsize=9, va="center")
         h.add_patch(Rectangle((0.74, 0.40), 0.26, 0.14, color="#21262d"))
         self.bar = Rectangle((0.74, 0.40), 0.0, 0.14, color=CYAN)
         h.add_patch(self.bar)
@@ -149,10 +149,20 @@ class MissionDashboard:
         # where the REAL robot would have switched to the air (live, v3.1 rules on the clouds)
         self.s_air = a.scatter([], [], s=110, marker="^", facecolors="none", edgecolors=RED, linewidths=1.8, zorder=8)
         self.s_crawl = a.scatter([], [], s=60, marker="s", facecolors="none", edgecolors=CYAN, linewidths=1.4, zorder=8)
+        # test site: the base pad (where it was put down) and the entrances as the robot finds them
+        self.door_art = []
+        if getattr(e, "site", None):
+            bx, by = e.trail[0][1], e.trail[0][2]
+            a.add_patch(Rectangle((bx - 1.2, by - 1.2), 2.4, 2.4, fill=False, ec=YELLOW, lw=1.6, zorder=5))
+            a.text(bx, by - 1.45, "BASE", color=YELLOW, fontsize=8, weight="bold", ha="center", va="top", zorder=5)
         ix0, ix1, iy0, iy1 = e.truth["interior"]
         sx, sy = e.truth["robot_spawn"][:2]
         xs, ys = [ix0, ix1, sx], [iy0, iy1, sy]
         self.lim = (min(xs) - 1.0, max(xs) + 1.0, min(ys) - 1.0, max(ys) + 1.0)
+        if getattr(e, "site", None):      # the yard: the survey round the building and the base pad
+            gx0, gx1, gy0, gy1 = e.x0, e.x0 + e.nx * RES, e.y0, e.y0 + e.ny * RES
+            self.lim = (max(min(ix0 - 4.0, sx - 2.0), gx0), min(ix1 + 4.0, gx1),
+                        max(min(iy0 - 4.0, sy - 2.0), gy0), min(max(iy1 + 4.0, sy + 2.0), gy1))
         a.set_xlim(*self.lim[:2])
         a.set_ylim(*self.lim[2:])
         a.set_aspect("equal")
@@ -172,7 +182,8 @@ class MissionDashboard:
         a.set_xlim(-HALF, HALF)
         a.set_ylim(-HALF, HALF)
         a.set_aspect("equal")
-        a.set_title("both Airy LiDARs  +  TravNet drivable-ground map (8 x 8 m)", color=FG, fontsize=11, loc="left")
+        self.t_lidar = a.set_title("both Airy LiDARs  +  TravNet drivable-ground map (8 x 8 m)", color=FG, fontsize=11,
+                                   loc="left")
 
         # belief
         a = self.ax_bel
@@ -199,7 +210,10 @@ class MissionDashboard:
 
         # header
         self.t_clock.set_text(f"t = {e.t:4.0f} s   floor {f}")
-        self.bar.set_width(0.26 * min(e.t / BUDGET, 1.0))
+        lim = getattr(pol, "budget", BUDGET) if pol is not None else BUDGET
+        if lim != BUDGET:
+            self.t_bar.set_text(f"battery used ({lim / 60:.1f} min of mission, return included)")
+        self.bar.set_width(0.26 * min(e.t / lim, 1.0))
         conf = [t for t in e.tracks if t.confirmed]
         self.t_found.set_text(f"survivors confirmed: {len(conf)}")
         self.t_mode.set_text(f"{mode or 'SENSE'}  |  {getattr(pol, 'last', '')}"[:115])
@@ -258,7 +272,26 @@ class MissionDashboard:
         # map of the current floor
         rgb = LUT[e.known[f] + 1]
         if getattr(e, "allowed", None) is not None:      # outside the building footprint: dimmed, not "blocked"
-            rgb = np.where(e.allowed[..., None], rgb, BG_RGB)
+            vis = e.allowed
+            od = getattr(e, "outdoor", None)
+            if od is not None and f == 0:                # test site: the yard, mapped by the geometric LiDAR rule
+                vis = vis | od.seen
+            rgb = np.where(vis[..., None], rgb, BG_RGB)
+        df = getattr(e, "doorfinder", None)
+        if df is not None:
+            for art in self.door_art:
+                art.remove()
+            self.door_art = []
+            if f == 0:
+                for d in df.doors:
+                    c = {"OPEN": GREEN, "BLOCKED": RED}.get(d["status"], MUTED)
+                    hx, hy = 0.5 * d["w"] * abs(d["normal"][1]), 0.5 * d["w"] * abs(d["normal"][0])
+                    (ln,) = self.ax_map.plot([d["x"] - hx, d["x"] + hx], [d["y"] - hy, d["y"] + hy], color=c, lw=4,
+                                             solid_capstyle="butt", zorder=6)
+                    tx, ty = d["x"] + 0.9 * d["normal"][0], d["y"] + 0.9 * d["normal"][1]
+                    t = self.ax_map.text(tx, ty, f"{d['name']}\n{d['status'].lower()}", color=c, fontsize=7,
+                                         weight="bold", ha="center", va="center", zorder=6)
+                    self.door_art += [ln, t]
         self.im_map.set_data(rgb.transpose(1, 0, 2))
         tr = np.array([(x, y) if fl == f else (np.nan, np.nan) for fl, x, y, _ in e.trail])
         self.l_trail.set_data(tr[:, 0], tr[:, 1])
@@ -280,6 +313,11 @@ class MissionDashboard:
                               color=FG, fontsize=11, loc="left")
 
         # LiDAR + TravNet
+        if getattr(e, "site", None) and f == 0:
+            ci, cj = e.cell_of(e.x, e.y)
+            inside = e.in_grid(ci, cj) and bool(e.allowed[ci, cj])
+            self.t_lidar.set_text("both Airy LiDARs  +  TravNet drivable-ground map (8 x 8 m)" if inside else
+                                  "both Airy LiDARs  +  TravNet (not used outside: yard mapped by the height rule)")
         if getattr(e, "last_trav", None) is not None:
             pred, ev = e.last_trav
             img = np.where(ev[..., None], LUT[pred.astype(int) + 1], LUT[0])
@@ -413,6 +451,22 @@ class MissionDashboard:
                 ("       v3.1 rules: step 5 cm · crawl <= 12 cm · fly over if >= 0.8 m clear · crouch gap 0.47 m", FG, 13.5),
                 ("       red banner = the real robot would switch to the air here (the Gazebo robot drives on)", FG, 13.5),
                 ]
+        if getattr(env, "site", None):
+            rows = [(f"Building s{seed}: {split}. Same networks, no retraining (PersonNet v4 + TravNet).", FG, 16),
+                    ("", None, 0),
+                    ("NEW 1  Starts outside, at the rescue team's base: nobody tells it where the doors are", YELLOW, 16),
+                    ("       the yard is mapped by a LiDAR height rule (TravNet is trained only inside buildings)", FG, 13.5),
+                    ("", None, 0),
+                    ("NEW 2  Entrances found by the upper Airy: wall above the lintels + beams passing through", CYAN, 16),
+                    ("       each one checked for a lane the robot fits through: open / blocked; in by the quickest open one", FG, 13.5),
+                    ("       none seen yet: it surveys round the building, corner by corner", FG, 13.5),
+                    ("", None, 0),
+                    ("NEW 3  Return to base", GREEN, 16),
+                    ("       when the search is complete, or when the time left only just covers the way back (+25 % + 45 s)", FG, 13.5),
+                    ("       flies down first if upstairs; leaves by whichever door is quickest, not necessarily the entry", FG, 13.5),
+                    ("", None, 0),
+                    ("Still on: v3.1 noise, LiDAR scan matching (no GPS), the real robot's mode rules, INSARAG report", RED, 16),
+                    ]
         self._card("MORPHOBOT  |  AI search in Gazebo, v3.1 realism", "what is new in this run", rows, hold_s, top=0.74)
 
     def report_card(self, env, score, report, path=None, hold_s=14.0):

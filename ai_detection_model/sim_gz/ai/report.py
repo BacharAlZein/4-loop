@@ -28,10 +28,21 @@ def _hhmm(t0: dt.datetime, sec: float) -> str:
 
 
 def insarag(env, score: dict, start: dt.datetime, complete: bool, worksite: str = "") -> list[str]:
-    """Report lines for a finished mission. complete: the policy ended the search itself (not out of time)."""
+    """Report lines for a finished mission. complete: the policy ended the search itself (not out of time).
+    Test site (score["site"], site_mission.py): the entrances it found, the one it used, the way out, and whether it
+    is back at the base; distances are from the entry door it used."""
     _, x0, y0, _ = env.trail[0]                      # where the operator put it down: just inside the entrance
+    site = score.get("site")
+    if site and site.get("entry"):
+        x0, y0 = site["entry"]["x"], site["entry"]["y"]
     L = [f"WORKSITE {worksite or 'S' + str(env.seed)} · 2 STOREYS · ROBOT MORPHOBOT-1 · {start:%d/%m} "
          f"{_hhmm(start, 0)}–{_hhmm(start, score['time'])}h · {'SEARCH COMPLETE' if complete else 'SEARCH INCOMPLETE (TIME)'}"]
+    if site:
+        acc = [f"{d['name'].upper()} {d['status']}" + (f" ({d['why'].upper()})" if d["why"] and d["status"] != "OPEN" else "")
+               for d in site["doors"]]
+        e = site.get("entry")
+        L.append("ACCESS: " + (" · ".join(acc) if acc else "NO ENTRANCE SEEN") + " · ENTRY " +
+                 (f"{e['name'].upper()} AT ({e['x']:.1f}, {e['y']:.1f}) T+{site['t_entered'] / 60:.1f} min" if e else "NONE"))
     conf = sorted([t for t in env.tracks if t.confirmed], key=lambda t: t.t_confirmed)
     L.append(f"VICTIMS {len(conf)} LOCATED (STATUS NOT ASSESSED: L / D BY THE RESCUE TEAM)")
     for k, t in enumerate(conf, 1):
@@ -52,5 +63,14 @@ def insarag(env, score: dict, start: dt.datetime, complete: bool, worksite: str 
     L.append("AREA SEARCHED: " + (" · ".join(cov) if cov else "-"))
     rejected = sum(1 for t in env.tracks if not t.confirmed and t.hits > 0)
     L.append(f"SIGHTINGS NOT CONFIRMED {rejected} · ROBOT NOW FL {_fl(env.floor)} AT MAP ({env.x:.1f}, {env.y:.1f})")
+    if site:
+        why = (site.get("return_reason") or "").upper()
+        if site["returned_to_base"]:
+            x = site.get("exit")
+            L.append(f"RETURN: BACK AT BASE T+{site['t_home'] / 60:.1f} min ({why}) · WAY BACK {site['return_s']:.0f} s"
+                     + (f" · EXIT {x['name'].upper()}" if x else ""))
+        else:
+            L.append("RETURN: NOT BACK AT BASE" + (f" ({why})" if why else " (OUT OF TIME)")
+                     + " · RECOVER AT THE POSITION ABOVE")
     return L
 

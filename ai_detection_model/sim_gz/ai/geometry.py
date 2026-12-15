@@ -59,6 +59,10 @@ def world_boxes(seed: int) -> tuple:
         models, _, truth = mw.build(seed)
     finally:
         mw.box = orig
+    # only boxes that are in the world (a test site replaces some of its building's walls; for a generated
+    # building every box made is in it)
+    names = {n for m in models for n in re.findall(r"<model name='([^']+)'", m)}
+    rec = [r for r in rec if r[3] in names]
     for m in models:
         if not m.startswith("<include>"):
             continue
@@ -100,9 +104,10 @@ class BuildingLabels:
         except FileNotFoundError:          # a building that was never captured (search benchmark): generate it
             truth = gen_truth
         self.truth = truth
-        self.x0, self.y0 = truth["interior"][0] - MARGIN, truth["interior"][2] - MARGIN
-        self.nx = int(round((truth["interior"][1] - truth["interior"][0] + 2 * MARGIN) / RES))
-        self.ny = int(round((truth["interior"][3] - truth["interior"][2] + 2 * MARGIN) / RES))
+        m = truth.get("margin", MARGIN)    # test sites (make_world.py SITES): a wider yard around the building
+        self.x0, self.y0 = truth["interior"][0] - m, truth["interior"][2] - m
+        self.nx = int(round((truth["interior"][1] - truth["interior"][0] + 2 * m) / RES))
+        self.ny = int(round((truth["interior"][3] - truth["interior"][2] + 2 * m) / RES))
         path = DATA / "trav_cache" / f"labels_s{seed}.npz"
         if cache and path.exists():
             self.raster = np.load(path)["raster"]

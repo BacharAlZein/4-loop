@@ -49,6 +49,7 @@ from realism import FLIGHT_DRIFT, GYRO_WALK, ODO_WALK, extra_lidar_sigma, lidar_
 from report import insarag  # noqa: E402
 from geometry import BLOCKED, CROUCH, DROP  # noqa: E402
 from search_env import BUDGET, RES, V_DRIVE, SearchEnv  # noqa: E402
+from site_mission import DoorFinder, OutdoorMapper, SiteMission  # noqa: E402
 from v16_exec import RealRobot  # noqa: E402
 from trav_data import CELL_X, CELL_Y, RANGE, bev_features, evidence  # noqa: E402
 
@@ -186,6 +187,12 @@ class GzSearchEnv(SearchEnv):
         # TravNet was trained only on views inside buildings; on the street outside it calls the ground a drop.
         # Start just inside the doorway (where the search begins anyway) unless start == "spawn".
         self._start_at = None
+        # test site (make_world.py SITES): put down at the team's base outside; the yard is mapped by a geometric
+        # LiDAR rule, the entrances found by DoorFinder (site_mission.py)
+        self.site = load_truth(seed).get("site")
+        self.outdoor = self.doorfinder = None
+        if self.site:
+            start = "spawn"
         if start == "door":
             d = load_truth(seed)["door"]
             self._start_at = (d["x"] + 0.7, 0.5 * (d["y0"] + d["y1"]))
@@ -441,12 +448,21 @@ class GzSearchEnv(SearchEnv):
         f = self.floor
         top_w = base_to_world(obs["top"], obs["pose"])
         sensor = base_to_world(np.array([[0.0, 0.0, LIDAR_Z]]), obs["pose"])[0]
-        _, _, hc = ceiling_obs_from_cloud(top_w, sensor, f * SLAB)        # this scan's ceiling height
-        if hc is not None:
-            self._hc[f].append(hc)
-            self.cmap.height[f] = float(np.median(self._hc[f]))           # running estimate, robust to one bad scan
-        xy, kind, _ = ceiling_obs_from_cloud(top_w, sensor, f * SLAB, self.cmap.height[f])
-        self.cmap.add(f, xy, kind)
+        overhead = True
+        if self.site and f == 0:
+            # outside, the facades' returns would be read as ceiling / openings: the ceiling map is fed only under
+            # a structure (returns 2-6.5 m up within 0.6 m of the sensor) [A]
+            if self.outdoor is None:
+                self.outdoor, self.doorfinder = OutdoorMapper(self), DoorFinder(self)
+            rr = np.hypot(top_w[:, 0] - sensor[0], top_w[:, 1] - sensor[1])
+            overhead = int(((rr < 0.6) & (top_w[:, 2] > 2.0) & (top_w[:, 2] < 6.5)).sum()) >= 10
+        if overhead:
+            _, _, hc = ceiling_obs_from_cloud(top_w, sensor, f * SLAB)        # this scan's ceiling height
+            if hc is not None:
+                self._hc[f].append(hc)
+                self.cmap.height[f] = float(np.median(self._hc[f]))           # running estimate, robust to one bad scan
+            xy, kind, _ = ceiling_obs_from_cloud(top_w, sensor, f * SLAB, self.cmap.height[f])
+            self.cmap.add(f, xy, kind)
         self.update_structure()
         X = bev_features(np.concatenate([obs["top"], obs["bottom"]]), obs["bottom"])
         logits = self.trav.run(None, {"bev": X[None]})[0][0]
@@ -471,6 +487,11 @@ class GzSearchEnv(SearchEnv):
         self._rough_obs[self.floor][i[okr], j[okr]] += 1
         hit = okr & (cnt2 >= 0.5)
         self._rough_hit[self.floor][i[hit], j[hit]] += 1
+        if self.site and f == 0:                 # the yard: geometric rule, entrances (site_mission.py)
+            bot_w = base_to_world(obs["bottom"], obs["pose"])
+            s_bot = base_to_world(np.array([[0.0, 0.0, -LIDAR_Z]]), obs["pose"])[0]
+            self.outdoor.update(self, [(top_w, sensor), (bot_w, s_bot)])
+            self.doorfinder.update(self, top_w, sensor)
         self.trust_driven()
         self.update_structure()          # an opening seen from above shows up as an enclosed drop patch
         self.t_infer += time.perf_counter() - t0
@@ -538,6 +559,9 @@ def main():
                     help="do not run the real robot's v3.1 mode decisions on the clouds (live_transitions.py)")
     ap.add_argument("--start", default="door", choices=["door", "spawn"],
                     help="door: just inside the entrance (default); spawn: on the street outside (TravNet not trained there)")
+    ap.add_argument("--battery", type=float, default=None,
+                    help="test site: seconds of mission the battery allows (default: the 15 min budget); the robot "
+                         "returns to base when the time left only just covers the way back")
     a = ap.parse_args()
     for stream in (sys.stdout, sys.stderr):        # the report has → · ± ²: not in the Windows console code page
         if hasattr(stream, "reconfigure"):
@@ -579,6 +603,12 @@ def main():
         env.v16_trace = []
     env.no_anim = a.no_anim
     pol = POLICIES[a.policy]()
+    # test site: ENTER -> SEARCH (the policy, unchanged) -> RETURN to base (site_mission.py)
+    limit = min(a.battery or BUDGET, BUDGET)
+    mission = SiteMission(env, pol, log, finder=env.doorfinder, budget=limit) if env.site else None
+    if mission:
+        log(f"test site: put down at the base ({env.x:.1f}, {env.y:.1f}); entrances unknown, found by the LiDAR; "
+            f"battery {limit:.0f} s")
     ui = None
     if a.window or a.video:
         from dashboard import MissionDashboard
@@ -589,30 +619,50 @@ def main():
             "validation building" if 132 <= a.seed <= 135 else "training building" if 100 <= a.seed <= 131 else "new building"
         ui = MissionDashboard(env, f"Gazebo Harmonic  |  building s{a.seed} ({split})  |  "
                               f"PersonNet v4 + TravNet + {a.policy} policy", a.policy, show=a.window, video=video)
-        ui.policy = pol
+        ui.policy = mission or pol
         env.ui = ui
         if video:
             log(f"recording the dashboard to {video}")
         ui.intro(env, a.seed, split)
     n, still, last_xy = 0, 0, (env.x, env.y, env.floor)
-    while env.t < BUDGET and n < a.max_decisions:
+    while env.t < limit and n < a.max_decisions:
         t0 = env.t
-        if not pol.act(env):
+        if mission is not None:
+            if not mission.step():
+                complete = mission.complete
+                break
+            log(f"t={t0:4.0f}s {mission.last}")
+        elif not pol.act(env):
             log(f"policy finished the search at t={env.t:.0f}s")
             complete = True
             break
-        log(f"t={t0:4.0f}s {getattr(pol, 'last', '')}")
+        else:
+            log(f"t={t0:4.0f}s {getattr(pol, 'last', '')}")
         n += 1
         moved = env.floor != last_xy[2] or math.hypot(env.x - last_xy[0], env.y - last_xy[1]) > 0.05
         still = 0 if moved else still + 1
         last_xy = (env.x, env.y, env.floor)
         if still >= 15:
+            if mission is not None and mission.phase in ("ENTER", "SEARCH"):
+                mission._start_return(f"has not moved for 15 decisions at ({env.x:.1f}, {env.y:.1f})")
+                still = 0
+                continue
             log(f"robot has not moved for 15 decisions at ({env.x:.1f}, {env.y:.1f}): no traversable way out, mission ended")
             break
         if n % 10 == 0:
             log(f"decision {n}: t={env.t:.0f}s floor {env.floor} at ({env.x:.1f}, {env.y:.1f}), "
                 f"{sum(t.confirmed for t in env.tracks)} confirmed, {env.n_obs} observations")
+    if mission is not None:
+        complete = mission.complete
     s = env.score()
+    if mission is not None:
+        s["site"] = mission.summary(true_xy=env._true, base_r=env.site["base"]["r"])
+        st = s["site"]
+        log("ACCESS: " + " | ".join(f"{d['name']} {d['status']}" + (f" ({d['why']})" if d["why"] else "")
+                                    for d in st["doors"]) +
+            f" | entry {st['entry']['name'] if st['entry'] else '-'} | exit {st['exit']['name'] if st['exit'] else '-'}"
+            f" | back at base: {'yes' if st['returned_to_base'] else 'NO'}"
+            + (f" at t={st['t_home']:.0f}s, way back {st['return_s']:.0f}s ({st['return_reason']})" if st["t_home"] else ""))
     pe = np.array(env.pose_err or [0.0])
     s.update({"noise": a.noise, "slam": not a.no_slam, "pose_err_mean_m": float(pe.mean()),
               "pose_err_p95_m": float(np.percentile(pe, 95)), "pose_err_max_m": float(pe.max())})

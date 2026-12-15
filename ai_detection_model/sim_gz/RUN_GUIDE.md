@@ -31,6 +31,7 @@ A missing building is generated automatically the first time.
 | **300-399** | new unseen buildings (also used by the 100-building benchmark) | **yes** |
 | any other number | a new random building | yes |
 | **1137** | **scenario**: building 137 + a 14-15 cm ridge of rubble across floor 0 at x = 5.1 m (no way round it): the real robot must fly over it on the same floor (`tools/make_world.py`, `SCENARIOS`) | demo of the same-floor flight |
+| **2137** | **test site**: building 137 in a yard. The robot starts on the team's base pad 6.5 m west of it (tent, generator, vehicle, barriers). 3 entrances: the west door buried by a 0.5-1 m heap of masonry, south doors A (x 2.2) and B (x 9.0, small rubble in front). The robot finds the entrances itself, goes in, searches and returns to the base (`tools/make_world.py`, `SITES`; `ai/site_mission.py`) | demo of entry choice and return to base |
 
 The final recordings (14/12) use **137** (floor change through the slab opening) and **1137** (137 + the ridge:
 same-floor flight over rubble), the buildings the real-robot executor was tuned and checked on. Another seed may show
@@ -72,6 +73,7 @@ python sim_gz/ai/gz_mission.py --seed $SEED --demo --v16-trace --tag _s$SEED
 | `--no-v16` | do not draw the real v1.6 robot (AI robot only, faster) |
 | `--no-anim` | quick test: no animation (with `--smooth --v16-trace` the real-robot trace is still written, for an offline check with `v16_replay.py`); 1-3 min |
 | `--tag _name` | suffix for the output files, so runs do not overwrite each other |
+| `--battery 300` | test site only: the mission time the battery allows, in s (default 900, the 15 min budget). The robot returns when the time left only just covers the way back (x 1.25 + 45 s) |
 
 A recording with `--demo` takes about **15-20 min** (the mission itself is about 4-6 simulated minutes since the
 14/12 search rules; up to 50 min if it searches longer). Without `--demo` a mission takes a few minutes.
@@ -80,6 +82,23 @@ better one if it is for a presentation.
 
 Outputs, in `outputs/search/`: `gz_mission_s<SEED>_ai_search<tag>.mp4` (video, kept local),
 `.json` (all numbers), `_report.txt` (INSARAG-style report), `_dashboard.png`, `_report_card.png`.
+
+### Test site 2137: entrances and return to base
+
+```powershell
+Start-Process wsl -ArgumentList "-d Ubuntu-24.04 -u root -- bash $W/sim_gz/run_mission_sim.sh 2137 --demo"
+python sim_gz/ai/gz_mission.py --seed 2137 --demo --v16-trace --tag _site
+python sim_gz/ai/gz_mission.py --seed 2137 --demo --v16-trace --battery 300 --tag _site_battery
+```
+
+Any world with a `site` entry in its JSON runs this way (`--start` is ignored there). The mission has four phases,
+shown on the dashboard: ENTER (find the entrances, survey round the building if none is open, go in through the
+quickest open one), SEARCH (the unchanged AI search), RETURN (search complete, or the battery reserve: fly down if
+upstairs, then the quickest known way to the base, through any door), DONE. The map shows the base pad and the
+entrances (green open, red blocked, grey not seen well enough); the report has an ACCESS line (every entrance and its
+status, the one used) and a RETURN line (back at base or not, the way out, how long the way back took).
+Assumptions [A]: the building's walls are straight and axis-aligned in the robot's map (it is put down facing the
+building), and the building is the only structure at the site taller than 2.35 m.
 
 ## 4. Stop
 
@@ -105,4 +124,6 @@ python sim_gz/ai/bench_search.py --seeds 300-399 --recall-scale 0.4 --tag _smoke
 ```
 
 `--recall-scale 0.4` = the person detector finds only 40 % of what it normally does (smoke, dust, darkness).
+`--return-base` = after the search the robot drives back to where it was put down (flying down first if upstairs),
+or earlier when the time left only just covers the way back; adds the share back at the start and the way-back time.
 `--pose-err` adds position error. This mode is not in the live Gazebo mission yet.
