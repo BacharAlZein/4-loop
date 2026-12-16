@@ -1,7 +1,7 @@
 {
   "project": "Multi-Modal Morphobot",
   "deadline": "2026-12-15T23:59:00+02:00",
-  "updated": "2026-12-14",
+  "updated": "2026-12-16",
   "updated_by": "Ali",
   "team": ["Ahmad", "Ali", "Bashar", "Mohammad"],
   "sections": [
@@ -17,7 +17,9 @@
         { "id": "ai-6", "title": "New AI model", "status": "done", "owner": "Ali", "note": "PersonNet v4 + TravNet + AI search policy, in Gazebo", "due": "2026-12-11" },
         { "id": "ai-7", "title": "Real v1.6 robot follows the AI path in Gazebo (mode changes, physics check)", "status": "done", "owner": "Ali", "note": "13/12: 0 collisions in 3 replays" },
         { "id": "ai-8", "title": "Final smooth AI search and presentation recordings (building 137 + ridge scenario 1137)", "status": "done", "owner": "Ali", "note": "14/12: 3/3 survivors, 0 false, 0 unsafe in both" },
-        { "id": "ai-9", "title": "Presentation script v3: final results, design reveal, our robot vs M4", "status": "done", "owner": "Ali", "note": "14/12: 45 slides, figures in docs/report/figures" }
+        { "id": "ai-9", "title": "Presentation script v3: final results, design reveal, our robot vs M4", "status": "done", "owner": "Ali", "note": "14/12: 45 slides, figures in docs/report/figures" },
+        { "id": "ai-10", "title": "Site with a yard (2137): AI finds the entrances with LiDAR, enters, returns to base", "status": "done", "owner": "Ali", "note": "16/12: back at base in 100 % of 100 buildings" },
+        { "id": "ai-11", "title": "Designed barriers (sites 3138, 3139): crouch or fly only where a barrier needs it", "status": "done", "owner": "Ali", "note": "16/12: 2 recordings, 2/2 found, every mode change at a barrier, 0 collisions" }
       ]
     },
     {
