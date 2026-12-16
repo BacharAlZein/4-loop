@@ -58,6 +58,9 @@ CONTACT_RUN = 1.5                       # [A] m from where it knelt at contact b
                                         # while the search robot looks around one rubble patch)
 WHEELS_RUN = 1.2                        # [A] m of the planned path the wheels must fit before it stands up from the
                                         # crawl again (no wheels-crawl-wheels flicker across a field of rubble)
+HOP_AT = 0.85                           # m from where the search robot takes off over a low obstacle (its "HOP" poses:
+                                        # modes.py, the v3.1 fly-over rule on its LiDAR map) at which the real robot
+                                        # halts for it (v3.1 stopAt); the search robot is in the air 0.3 m before it
 
 
 def _wrap(a):
@@ -86,7 +89,9 @@ class RealRobot:
         self.n = {"frames": 0, "collision_frames": 0, "over_opening_frames": 0, "max_depth_m": 0.0,
                   "hops_live": 0, "hops_contact": 0, "crawls_live": 0, "crawls_contact": 0, "crouches_live": 0,
                   "crouches_contact": 0, "floor_flights": 0, "rule_frames": 0, "turns_skipped": 0, "hold_calls": 0, "tight_hops": 0, "shortcuts": 0, "flight_from_here": 0, "backed_off": 0, "takeoff_moved": 0, "landing_moved": 0, "landing_ahead": 0, "landing_drive_back": 0, "replants": 0,
-                  "long_hops": 0, "unresolved": 0}
+                  "long_hops": 0, "unresolved": 0, "hops_planned": 0, "looks_skipped": 0,
+                  "looks_flown": 0, "crouches_overhang": 0}
+        self.trans = []                  # every mode change: kind, why, where (checked against the designed barriers)
         self.hits = {}
         self.incidents = []
         self._fit_cache = {}
@@ -99,6 +104,7 @@ class RealRobot:
         self.hist = []                   # its own recent track on this floor (x, y, yaw): to back off along
         self._waited = 0
         self._ev_tries = {}
+        self._ph_tries = {}
         self._last = None                # last frame and its check result (for standing still)
 
     # ------------------------------------------------------------------------------------------ placement
@@ -486,6 +492,56 @@ class RealRobot:
         self.st = st
         self.n["replants"] += 1
 
+    def _wheels_manoeuvre(self, out, cands):
+        """On the wheels, without a change of stance: straight on to a later pose of its path 0.4-2 m ahead, or back /
+        forward 0.15-0.45 m to clear a corner and then there; every frame checked. The queue index reached, or
+        None."""
+        for qx, qy, qw, j in cands[:200]:
+            d = math.hypot(qx - self.x, qy - self.y)
+            if not 0.4 < d < 2.0:
+                continue
+            if self._drive_line_ok(qx, qy, "drive", stride=1):
+                self._travel(out, qx, qy, self._heading(qx, qy), V_DRIVE, "REAL ROBOT: STRAIGHT ON ALONG ITS PATH",
+                             turn_first=True)
+                return j
+            for d0 in (-0.15, -0.3, -0.45, 0.15, 0.3):
+                if self._two_leg_ok(d0, qx, qy):
+                    self._travel(out, self.x + d0 * math.cos(self.yaw), self.y + d0 * math.sin(self.yaw), self.yaw,
+                                 V_DRIVE, "REAL ROBOT: " + ("FORWARD" if d0 > 0 else "BACK") +
+                                 " TO CLEAR THE CORNER, THEN TURNING")
+                    self._travel(out, qx, qy, self._heading(qx, qy), V_DRIVE, "REAL ROBOT: STRAIGHT ON ALONG ITS PATH",
+                                 turn_first=True)
+                    return j
+        # half turned in a doorway: reverse along its own track (the way it came in, up to 1.2 m), then straight on
+        run, px, py, pw, sst = 0.0, self.x, self.y, self.yaw, self.st
+        for h in range(len(self.hist) - 1, -1, -1):
+            hx, hy, hw = self.hist[h]
+            run += math.hypot(hx - px, hy - py)
+            if run > 1.2:
+                break
+            ok, sst = self._segment_ok(sst, px, py, pw, hx, hy, hw, sgn=-1.0)
+            px, py, pw = hx, hy, hw
+            if not ok:
+                break
+            if run < 0.15:
+                continue
+            keep = (self.x, self.y, self.yaw, self.st)
+            try:
+                self.x, self.y, self.yaw, self.st = hx, hy, hw, sst
+                hit = next(((qx, qy, j) for qx, qy, qw, j in cands[:200]
+                            if 0.4 < math.hypot(qx - hx, qy - hy) < 2.5 and self._drive_line_ok(qx, qy, "drive", stride=1)),
+                           None)
+            finally:
+                self.x, self.y, self.yaw, self.st = keep
+            if hit is not None:
+                for bx, by, bw in reversed(self.hist[h:]):
+                    self._travel(out, bx, by, bw, V_DRIVE, "REAL ROBOT: BACKING OUT TO TURN", gait_sign=-1.0)
+                del self.hist[h:]
+                self._travel(out, hit[0], hit[1], self._heading(hit[0], hit[1]), V_DRIVE,
+                             "REAL ROBOT: STRAIGHT ON ALONG ITS PATH", turn_first=True)
+                return hit[2]
+        return None
+
     def _two_leg_ok(self, d0, qx, qy):
         """Straight ahead (d0 > 0) or back (d0 < 0) along its heading, then turn and drive straight to (qx, qy),
         in its own stance; every frame checked. Clears a door jamb before turning."""
@@ -505,11 +561,16 @@ class RealRobot:
         fr, _ = v16.transition(self.st, goal, dt=self.dt)
         return all(self._fits(s, self.x, self.y, self.yaw, self.zf, limit=9.0, stride=1)[0] for s in fr)
 
+    def _tr(self, kind, why, **kw):
+        self.trans.append(dict(kind=kind, why=why, x=round(float(self.x), 2), y=round(float(self.y), 2),
+                               floor=int(round(self.zf / SLAB)), **kw))
+
     def _floor_flight_out(self, out, up: bool):
         """First half of a floor change: pad, take off, through the opening, hover on the other side. The take-off
         spot is the first one (here, back along its track, or a pad nearby) from which the flight to the opening
         and the climb / descent through it are free."""
         self.n["floor_flights"] += 1
+        self._tr("FLOOR FLIGHT", "up" if up else "down")
         zf = self.zf
         h = self.hole
         hx, hy = 0.5 * (h["x0"] + h["x1"]), 0.5 * (h["y0"] + h["y1"])
@@ -779,7 +840,7 @@ class RealRobot:
         ok = self._fits("drive", self.x, self.y, self.yaw, self.zf)[0]
         self._morph(out, "drive" if ok else "gait")
 
-    def _hop(self, out, cands, live: bool, obstacle=None, max_d=4.0):
+    def _hop(self, out, cands, live: bool, obstacle=None, max_d=4.0, why=None, heading=None):
         """Fly over what is ahead: the first candidate (x, y, yaw, tag) beyond it that is a clear pad, at the lowest
         altitude free along the whole hop (under a beam if it fits, over it if not). Returns the tag or None."""
         zf = self.zf
@@ -803,7 +864,9 @@ class RealRobot:
                         continue
                 if obstacle is not None:
                     ox, oy = obstacle
-                    hd = math.atan2(oy - y0, ox - x0)
+                    # "beyond": along the search robot's own crossing if known (a take-off spot backed off to the
+                    # side would make "beyond" point along the obstacle), else from the take-off spot
+                    hd = heading if heading is not None else math.atan2(oy - y0, ox - x0)
                     if math.cos(hd) * (qx - ox) + math.sin(hd) * (qy - oy) < 0.55:
                         continue
                 a = self._cruise(self._leg(x0, y0, w0, qx, qy, qw), zf, 0.15, 2.4)   # cheap first
@@ -813,12 +876,17 @@ class RealRobot:
             if found:
                 break
         if found is None:                                    # no straight flight: one that keeps off a wall
-            found = self._hop_dogleg(cands, obstacle, max_d=max_d)
+            found = self._hop_dogleg(cands, obstacle, max_d=max_d, heading=heading)
+        if found is None and obstacle is not None:
+            # every spot so far was beside something too tall to climb past (it drove up along the obstacle's side:
+            # 16/12, s3139, the U of debris): turn away from the obstacle, drive off to room, take off there
+            found = self._hop_from(self._away_spots(obstacle, heading), cands, plan, obstacle, heading, max_d,
+                                   runway_ok)
         if found is None:
             if self.clear == CLEAR:                          # nothing with 10 cm: once more with 5 cm all round
                 self.clear = TIGHT_CLEAR
                 try:
-                    tag = self._hop(out, cands, live, obstacle, max_d)
+                    tag = self._hop(out, cands, live, obstacle, max_d, why, heading)
                 finally:
                     self.clear = CLEAR
                 if tag is not None:
@@ -829,10 +897,18 @@ class RealRobot:
         via = found[10] if len(found) > 10 else []
         if True:                                             # noqa: SIM108 (kept flat for reading)
             self.n["hops_live" if live else "hops_contact"] += 1
-            why = "LiDAR RULE" if live else "CONTACT AHEAD"
+            why = why or ("LiDAR RULE" if live else "CONTACT AHEAD")
+            self._tr("FLY OVER", why, to=(round(qx, 2), round(qy, 2)),
+                     obstacle=None if obstacle is None else (round(obstacle[0], 2), round(obstacle[1], 2)))
             if first:                                        # narrow drive stance first (checked: _morph_ok)
                 self._morph(out, first)
-            if isinstance(j, tuple):                         # straight along its heading to room to transform
+            if isinstance(j, tuple) and j[0] == "away":     # turned away from the obstacle, to room to transform
+                self.n["backed_off"] += 1
+                self.n["away_takeoffs"] = self.n.get("away_takeoffs", 0) + 1
+                if abs(_wrap(j[3] - self.yaw)) > 0.05:
+                    self._travel(out, self.x, self.y, j[3], V_DRIVE, "REAL ROBOT: TURNING AWAY TO TRANSFORM")
+                self._travel(out, j[1], j[2], j[3], V_DRIVE, "REAL ROBOT: TO ROOM TO TRANSFORM")
+            elif isinstance(j, tuple):                       # straight along its heading to room to transform
                 self.n["backed_off"] += 1
                 self._travel(out, j[1], j[2], self.yaw, V_DRIVE, "REAL ROBOT: TO ROOM TO TRANSFORM")
             elif j is not None:                              # reverse along its own track to the spot
@@ -850,6 +926,60 @@ class RealRobot:
             return tag
         return None
 
+    def _hop_from(self, spots, cands, plan, obstacle, heading, max_d, runway_ok):
+        """_hop's search over the given take-off spots (same checks): the found tuple or None."""
+        zf = self.zf
+        for j, x0, y0, w0, first in spots:
+            for m, (qx, qy, qw, tag), wheels, runway in plan:
+                d = math.hypot(qx - x0, qy - y0)
+                if d < 0.6 or d > max_d:
+                    continue
+                if runway:
+                    if m not in runway_ok:
+                        runway_ok[m] = self._run_ahead("drive", qx, qy, self._look(cands[m + 1:]), RUNWAY) >= RUNWAY
+                    if not runway_ok[m]:
+                        continue
+                ox, oy = obstacle
+                hd = heading if heading is not None else math.atan2(oy - y0, ox - x0)
+                if math.cos(hd) * (qx - ox) + math.sin(hd) * (qy - oy) < 0.55:
+                    continue
+                a = self._cruise(self._leg(x0, y0, w0, qx, qy, qw), zf, 0.15, 2.4)
+                if a is not None and self._pad_ok(qx, qy, qw, zf, wheels=wheels):
+                    return (j, x0, y0, w0, qx, qy, qw, tag, a, first)
+        return None
+
+    def _away_spots(self, obstacle, heading=None, n=8):
+        """Take-off spots off to the side of / back from an obstacle: turn on the spot to a heading away from it
+        (back along the crossing, or 45 / 90 deg off that), drive 0.2-1.0 m straight (every frame checked), with
+        room there to climb 0.6 m and transform. Yields (("away", x, y, heading driven), x, y, yaw, None)."""
+        ox, oy = obstacle
+        back = _wrap((heading if heading is not None else math.atan2(oy - self.y, ox - self.x)) + math.pi)
+        for off in (0.0, math.pi / 4, -math.pi / 4, math.pi / 2, -math.pi / 2):
+            wd = _wrap(back + off)
+            ok, st = self._turn_ok(self.st, self.x, self.y, self.yaw, _wrap(wd - self.yaw))
+            if not ok:
+                continue
+            px, py = self.x, self.y
+            for k in range(2, 11):
+                sx, sy = self.x + 0.1 * k * math.cos(wd), self.y + 0.1 * k * math.sin(wd)
+                ok, st = self._segment_ok(st, px, py, wd, sx, sy, wd)
+                px, py = sx, sy
+                if not ok:
+                    break
+                if k % 2:
+                    continue
+                for d in (0.0, math.pi / 2, -math.pi / 2, math.pi):
+                    w = _wrap(wd + d)
+                    if not self._climb_ok(sx, sy, w, 0.6):
+                        continue
+                    ok2, s1 = self._turn_ok(st, sx, sy, wd, d)
+                    if ok2 and self._pad_ok(sx, sy, w, self.zf, land=False, st0=s1):
+                        yield ("away", sx, sy, wd), sx, sy, w, None
+                        n -= 1
+                        break
+                if n <= 0:
+                    return
+
     def _route_leg(self, pts):
         leg = []
         for a, b in zip(pts, pts[1:]):
@@ -857,7 +987,7 @@ class RealRobot:
             leg += seg if not leg else seg[1:]
         return leg
 
-    def _hop_dogleg(self, cands, obstacle=None, max_pads=30, max_d=4.0):
+    def _hop_dogleg(self, cands, obstacle=None, max_pads=30, max_d=4.0, heading=None):
         """A flight that is not a straight line: take off, move off the line by 0.3 / 0.5 m (away from a wall),
         heading along the flight or sideways (0.83 m across instead of 1.08 m), fly along, then to the pad.
         Same checks as a straight hop (hull clearance at every point, pads). found tuple + via points, or None."""
@@ -875,7 +1005,7 @@ class RealRobot:
                 continue
             if obstacle is not None:
                 ox, oy = obstacle
-                hd = math.atan2(oy - spots[0][2], ox - spots[0][1])
+                hd = heading if heading is not None else math.atan2(oy - spots[0][2], ox - spots[0][1])
                 if math.cos(hd) * (qx - ox) + math.sin(hd) * (qy - oy) < 0.55:
                     continue
             for wheels in (True, False):
@@ -966,6 +1096,17 @@ class RealRobot:
                 if d <= 0.35:
                     Q.pop(0)
                     continue
+            # the search robot hops a low obstacle just ahead (its "HOP" poses): the real robot flies over it too
+            hk = self._hop_ahead(Q)
+            if hk is not None:
+                r = self._planned_hop(out, Q, hk, events)
+                if r == "skip":
+                    continue
+                if isinstance(r, int):
+                    del Q[:r + 1]
+                    continue
+                blocked = r
+                break
             # land only where the search robot has really been (its planned path may change): if that does not
             # reach past the obstacle yet, hold until it does
             cands = []
@@ -989,8 +1130,12 @@ class RealRobot:
                     continue
                 blocked = r
                 break
-        self._lh_try = getattr(self, "_lh_try", 0) + (blocked is not None and len(Q) > LONG_HOP_Q)
-        if blocked is not None and len(Q) > LONG_HOP_Q and Q[0][4] != "FLY" and self._lh_try % 8 == 1:
+        # waiting for the search robot's own hop (up looking, or a landing beyond it) is not being held up: no long
+        # hop then (16/12, s3138: a 0.6 m flight beside the ridge to where the search robot would land after a look)
+        hop_wait = isinstance(blocked, str) and blocked.startswith(("THE SEARCH ROBOT IS UP", "LiDAR: LOW OBSTACLE"))
+        self._lh_try = getattr(self, "_lh_try", 0) + (blocked is not None and len(Q) > LONG_HOP_Q and not hop_wait)
+        if blocked is not None and not hop_wait and len(Q) > LONG_HOP_Q and Q[0][4] != "FLY" and \
+                self._lh_try % 8 == 1:
             # held up while the search robot drives on: fly (every frame checked) to a clear pad further along its
             # path, up to LONG_HOP m ahead, instead of falling a room behind
             cands = []
@@ -998,9 +1143,9 @@ class RealRobot:
                 if q[4] == "FLY":
                     break
                 cands.append((q[0], q[1], q[3], j))
-            r = self._hop(out, cands[len(cands) // 3:], live=False, max_d=LONG_HOP)
+            r = self._hop(out, cands[len(cands) // 3:], live=False, max_d=LONG_HOP, why="HELD UP: LONG HOP")
             if not isinstance(r, int):                      # nothing that far along (a wall between): any pad on
-                r = self._hop(out, cands, live=False, max_d=LONG_HOP)     # its path past the obstacle
+                r = self._hop(out, cands, live=False, max_d=LONG_HOP, why="HELD UP: LONG HOP")   # past the obstacle
             if isinstance(r, int):
                 self.n["long_hops"] += 1
                 del Q[:r + 2]
@@ -1017,6 +1162,84 @@ class RealRobot:
             self.zf = round((z - BASE_Z - 0.01) / SLAB) * SLAB
             Q.clear()
         return out
+
+    def _hop_ahead(self, Q, look=80):
+        """Index of the search robot's first 'HOP' pose ahead in the queue if it is within HOP_AT of the real robot
+        (before any floor flight), else None."""
+        for k, q in enumerate(Q[:look]):
+            if q[4] == "FLY":
+                return None
+            if q[4] == "HOP":
+                return k if math.hypot(q[0] - self.x, q[1] - self.y) <= HOP_AT or k == 0 else None
+        return None
+
+    def _planned_hop(self, out, Q, k, events):
+        """The search robot is in the air over a low obstacle from Q[k] (modes.py: the v3.1 fly-over rule on its
+        LiDAR map). Fly over it onto its path beyond (every frame checked, as any hop): a queue index on success,
+        'skip' when the search robot only looked over it and came back (the run is dropped), or a reason to hold."""
+        j = k
+        while j + 1 < len(Q) and Q[j + 1][4] == "HOP":
+            j += 1
+        mid = Q[(k + j) // 2]
+        ox, oy = mid[0], mid[1]
+        after = []
+        for m in range(j + 1, len(Q)):
+            if Q[m][4] == "FLY":
+                break
+            after.append((Q[m][0], Q[m][1], Q[m][3], m))
+        key = (round(ox, 1), round(oy, 1))
+        if not after:                                       # still up there, looking: wait for where it goes
+            return "THE SEARCH ROBOT IS UP OVER THE OBSTACLE, LOOKING"
+        dx, dy = Q[j][0] - Q[k][0], Q[j][1] - Q[k][1]
+        hd = math.atan2(dy, dx) if math.hypot(dx, dy) > 0.1 else math.atan2(oy - self.y, ox - self.x)
+        beyond = [c for c in after if math.cos(hd) * (c[0] - ox) + math.sin(hd) * (c[1] - oy) >= 0.45]
+        # landed near where it took off (< 1 m; a crossing lands >= 1.3 m on: the obstacle + 0.30 + 0.60 m): it only
+        # looked, whatever it drives to next (16/12, s3138: its drive on along the ridge read as "beyond" -> a 1 m
+        # flight beside the ridge, crossing nothing)
+        p0 = (Q[k - 1][0], Q[k - 1][1]) if k > 0 else (self.x, self.y)
+        if math.hypot(after[0][0] - p0[0], after[0][1] - p0[1]) < 1.0:
+            beyond = []
+        if not beyond:                                      # it looked over and came back: so does the real one
+            self._look_up(out, ox, oy, j - k + 1)           # (on the spot, if it has room; else it waits)
+            a = k
+            while a > 0 and math.hypot(Q[a - 1][0] - Q[k][0], Q[a - 1][1] - Q[k][1]) < 0.6:
+                a -= 1
+            b = j + 1
+            while b < len(Q) and Q[b][4] != "FLY" and math.hypot(Q[b][0] - Q[j][0], Q[b][1] - Q[j][1]) < 0.6:
+                b += 1
+            del Q[a:b]
+            return "skip"
+        r = self._hop(out, after, live=True, obstacle=(ox, oy), why="LiDAR RULE: LOW OBSTACLE", heading=hd)
+        if r is not None:
+            self.n["hops_planned"] += 1
+            for e in events:                                # the same obstacle seen by the path check: done
+                if e["action"] == "FLY OVER" and math.hypot(e["x"] - ox, e["y"] - oy) < 1.5:
+                    self.done.add(e["_id"])
+            return r
+        n = self._ph_tries.get(key, 0) + 1
+        self._ph_tries[key] = n
+        if n <= 6 and len(after) < 60:
+            return "LiDAR: LOW OBSTACLE AHEAD, WAITING FOR A LANDING BEYOND"
+        del Q[k:j + 1]                                      # no landing found: on along the path, contact checks
+        return "skip"
+
+    def _look_up(self, out, ox, oy, n):
+        """The search robot flew up by a low obstacle to look over it (its lower Airy 0.8 m up sees the floor behind
+        it: blind band from the ground) and came back down on this side: the real robot does the same here, if it
+        can transform and lift off on the spot. True if it did."""
+        if self.st.node not in ("drive", "gait") or self.hover:
+            return False
+        if not (self._pad_ok(self.x, self.y, self.yaw, self.zf, land=False, st0=self.st) and
+                self._climb_ok(self.x, self.y, self.yaw, 0.6)):
+            self.n["looks_skipped"] += 1
+            return False
+        self.n["looks_flown"] += 1
+        self._tr("FLY UP TO LOOK", "LiDAR RULE: LOW OBSTACLE", obstacle=(round(ox, 2), round(oy, 2)))
+        self._morph(out, "air", alt=0.6)
+        for _ in range(max(10, min(n, 60))):
+            self._hold(out, "REAL ROBOT: UP OVER THE OBSTACLE, LOOKING")
+        self._touch_down(out)
+        return True
 
     def _run_ahead(self, node, x, y, cands, run=0.6, stride=3, yaw=None):
         """How far (m, up to `run`) along the search robot's path ahead this stance fits (turns on the spot on
@@ -1107,14 +1330,25 @@ class RealRobot:
                 if k <= 4 and len(cands) < 60:
                     return "LiDAR: obstacle ahead, waiting for the way beyond"
                 self.done.add(e["_id"])
+            elif e["action"] == "CROUCH" and node == "drive" and \
+                    (not self._fits("crouch", self.x, self.y, self.yaw, self.zf, stride=1)[0] or
+                     self._run_ahead("crouch", x, y, self._look(cands), 0.5, stride=1, yaw=yaw) < 0.5):
+                # not yet: the crouch rolls the wheels out (wider); turning in it beside the doorway's wall would
+                # touch the wall. It crouches once the way ahead fits the stance, or at the overhang itself
+                # (OVERHANG AHEAD below) (16/12, s3138: crouch, then a contact crawl at the fallen lintel)
+                e = None
             elif e["action"] in ("CRAWL", "CROUCH"):
                 self.done.add(e["_id"])
-            if e["action"] == "CRAWL" and node == "drive":
+            if e is None:
+                pass
+            elif e["action"] == "CRAWL" and node == "drive":
                 self.n["crawls_live"] += 1
+                self._tr("CRAWL", "LiDAR RULE", h=e.get("h"))
                 self._morph(out, "gait")
                 self.crawl_until = (e["x"], e["y"])
             elif e["action"] == "CROUCH" and node == "drive":
                 self.n["crouches_live"] += 1
+                self._tr("CROUCH", "LiDAR RULE", gap=e.get("gap"))
                 self._morph(out, "crouch")
         node = self.st.node
         big = abs(_wrap(yaw - self.yaw)) > YAW_RATE * self.speed * self.dt * 1.05
@@ -1131,6 +1365,7 @@ class RealRobot:
                     if self._segment_ok(st_a, self.x, self.y, self.yaw, x, y, yaw)[0]:
                         if key:
                             self.n[key] += 1
+                            self._tr({"gait": "CRAWL"}.get(alt_node, alt_node.upper()), "CONTACT (TURN)")
                         self._morph(out, alt_node)            # the transition checked by _morph_ok
                         self._dwell = DWELL
                         node, ok_t = alt_node, True
@@ -1146,7 +1381,28 @@ class RealRobot:
             nxt = v16.crawl_step(self.st, self.dt * 1.5) if node == "gait" else node   # the legs move while crawling
             ok, why = self._fits(nxt, x, y, yaw, self.zf, stride=1)
         if not ok:
-            if not big:                                        # contact ahead: stop here, pick the mode that fits
+            if not big and node == "drive" and why.startswith("body into") and self._morph_ok("crouch") and \
+                    self._fits("crouch", self.x, self.y, self.yaw, self.zf)[0] and \
+                    self._fits("crouch", x, y, yaw, self.zf, stride=1)[0]:
+                # an overhang just ahead that the body on wheels would touch and the crouch passes under: the v3.1
+                # CROUCH rule on its own Airy clouds (gap 0.473-0.565 m; the search robot's path check may not have
+                # flagged it, e.g. on the way back under a lintel it crouched under before)
+                self.n["crouches_overhang"] += 1
+                self._tr("CROUCH", "LiDAR RULE: OVERHANG AHEAD")
+                self._morph(out, "crouch")
+                self._dwell = DWELL
+                self._contact_at = (self.x, self.y)           # stays crouched CONTACT_RUN past this point
+                node = "crouch"
+                ok, why = self._fits("crouch", x, y, yaw, self.zf, stride=1)
+            if not ok and not big and node == "drive":
+                # contact ahead on wheels (a turn in a doorway, a jamb): a short manoeuvre on the wheels first, then
+                # another stance only if none fits (16/12, s3138: a crawl to turn in the partition doorway, a mode
+                # change at no barrier)
+                j = self._wheels_manoeuvre(out, cands)
+                if j is not None:
+                    self.n["contacts_driven_round"] = self.n.get("contacts_driven_round", 0) + 1
+                    return j
+            if not ok and not big:                             # contact ahead: stop here, pick the mode that fits
                 opts = [(a, k) for a, k in (("drive", None), ("gait", "crawls_contact"), ("crouch", "crouches_contact"))
                         if a != node and self._fits(a, self.x, self.y, self.yaw, self.zf)[0] and
                         self._fits(a, x, y, yaw, self.zf, stride=1)[0] and self._morph_ok(a)]
@@ -1163,6 +1419,7 @@ class RealRobot:
                     if True:
                         if key:
                             self.n[key] += 1
+                            self._tr({"gait": "CRAWL"}.get(alt_node, alt_node.upper()), "CONTACT AHEAD")
                         if node != "drive":
                             self._morph(out, "drive")
                         if alt_node != "drive":
@@ -1253,4 +1510,5 @@ class RealRobot:
         s["max_depth_m"] = round(s["max_depth_m"], 3)
         s["contacts"] = {k: round(v, 3) for k, v in sorted(self.hits.items(), key=lambda kv: -kv[1])}
         s["incidents"] = self.incidents[:40]
+        s["transitions"] = self.trans
         return s

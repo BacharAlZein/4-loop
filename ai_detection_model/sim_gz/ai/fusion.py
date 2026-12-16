@@ -73,6 +73,17 @@ class SurvivorLocator:
                 if len(c) >= need:
                     p = np.median(P[c], 0)
                     rng = float(math.hypot(p[0], p[1]))
+                    if rg is not None and rng < rg - 1.0 and float(P[c, 2].min()) + BASE_Z >= 0.4:
+                        # an overhang IN FRONT of them (a beam the person is seen under: it does not reach the
+                        # floor): the cluster at the expected distance that does reach the floor is the person
+                        # (16/12, s3139: a survivor seen under a fallen beam was put on the beam, 2 m short)
+                        near = [c2 for c2 in groups if len(c2) >= self.min_points
+                                and abs(math.hypot(*np.median(P[c2], 0)[:2]) - rg) < 0.8
+                                and float(P[c2, 2].min()) + BASE_Z < 0.3]
+                        if near:
+                            p = np.median(P[near[0]], 0)
+                            return Location(p, float(math.hypot(p[0], p[1])), math.degrees(math.atan2(p[1], p[0])),
+                                            "lidar", len(near[0]))
                     if rg is not None and rng > rg + 1.0:
                         # background: take a smaller cluster at the expected distance, else the floor estimate
                         near = [c2 for c2 in groups if len(c2) >= self.min_points

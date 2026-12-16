@@ -13,8 +13,12 @@ Outside, TravNet is not used: it was trained only on views inside buildings and 
 mapped by a geometric LiDAR rule instead (OutdoorMapper, [A], floor G only, within 10 m):
     BLOCKED  a return 0.16-0.55 m above the ground (over the 16 cm step the planner allows, under the robot's 0.55 m
              driving height); a cell blocked in >= 25 % of the scans that saw it stays blocked
+    CROUCH   such a cell whose returns are all 0.40-0.55 m up (nothing 0.16-0.40 m in < 25 % of the scans) and that
+             the real robot's v3.1 rule calls CROUCH (modes.py: floor seen under an overhang 0.473-0.565 m)
     FREE     a cell a beam crossed below 16 cm on its way to a ground return (so nothing >= 16 cm stands there)
     rubble   returns 5-16 cm high, counted like inside (gz_mission.py ROUGH_K: the path goes round it)
+Low debris the v3.1 rule says the real robot can fly over (modes.py FLY cells) is crossed in the air (search_env:
+hop); when it hides the ground behind it, the robot first goes up over it and looks (_hop_look).
 
 DoorFinder [A]: the building's walls are straight and axis-aligned in the robot's map (the operator puts the robot
 down facing the building), and the building is the only structure taller than 2.35 m at the site (the team's tent is
@@ -22,7 +26,8 @@ down facing the building), and the building is the only structure taller than 2.
 the facades, each with its outward side = where the robot stood when it first saw it (a facade is visible only from
 outside). An opening = a stretch of facade >= 0.7 m wide that beams crossed 1.2-2.0 m high (above heaps, sills and
 furniture, under a 2.2 m lintel) with no return there. Its status, from the robot's own map:
-    OPEN     a clear lane >= 0.75 m wide in the 0.25-1.8 m in front of it (no blocked cell, mostly seen)
+    OPEN     a clear lane >= 0.75 m wide in the 0.25-1.8 m in front of it (no blocked cell, mostly seen); low debris
+             the real robot may fly over and a beam it may crouch under do not block it (noted: "fly over" / "crouch")
     BLOCKED  that area is seen and has no such lane, or the doorway itself is blocked (a sill, debris in the door)
     UNKNOWN  not seen well enough yet
 """
@@ -36,9 +41,10 @@ import numpy as np
 from ceiling import edge_dist
 from common import SLAB
 from geometry import BLOCKED, CROUCH, FREE
-from search_env import BUDGET, RES, T_FLY, UNKNOWN, V_CROUCH, V_DRIVE
+from search_env import BUDGET, RES, T_FLY, T_HOP_DOWN, T_HOP_UP, UNKNOWN, V_CROUCH, V_DRIVE, V_HOP
 
 STEP_H, ROBOT_H = 0.16, 0.55     # m: the planner's step limit (geometry.STEP_MAX) and driving height (DRIVE_CLEAR)
+CROUCH_H = 0.40                  # m: the Gazebo robot's crouched height (geometry.CROUCH_CLEAR)
 GROUND_TOL = 0.06                # m: a return this close to the ground plane is the ground
 OUT_R = 10.0                     # m: outdoor mapping range (= the indoor map's LIDAR_R)
 ROUGH_R = 4.0                    # m: rubble counted within this range (as inside)
@@ -90,8 +96,10 @@ class OutdoorMapper:
     def __init__(self, env, rng_seed=0):
         shape = (env.nx, env.ny)
         self.n_blk = np.zeros(shape, np.int16)
+        self.n_low = np.zeros(shape, np.int16)     # ... of which with a return under the crouch height
         self.n_seen = np.zeros(shape, np.int16)
         self.seen = np.zeros(shape, bool)          # cells this rule has mapped (shown on the dashboard)
+        self.over = np.zeros(shape, bool)          # blocked only above the crouched height: an overhang
         self.rng = np.random.default_rng(rng_seed)
 
     def update(self, env, clouds):
@@ -100,6 +108,7 @@ class OutdoorMapper:
             return
         out = ~env.allowed
         blk = np.zeros(out.shape, bool)
+        low_ = np.zeros(out.shape, bool)
         free = np.zeros(out.shape, bool)
         r_obs = np.zeros(out.shape, bool)
         r_hit = np.zeros(out.shape, np.int16)
@@ -109,6 +118,8 @@ class OutdoorMapper:
             near = r < OUT_R
             i, j = _unique_cells(env, *P[near & (h > STEP_H) & (h < ROBOT_H)][:, :2].T)
             blk[i, j] = True
+            i, j = _unique_cells(env, *P[near & (h > STEP_H) & (h < CROUCH_H)][:, :2].T)
+            low_[i, j] = True
             g = P[near & (np.abs(h) < GROUND_TOL)]
             if len(g) > 5000:
                 g = g[self.rng.choice(len(g), 5000, replace=False)]
@@ -125,9 +136,18 @@ class OutdoorMapper:
         seen = (blk | free) & out
         self.n_seen[seen] += 1
         self.n_blk[blk & out] += 1
+        self.n_low[low_ & out] += 1
         k = env.known[0]
         m = seen | (self.seen & out)
-        k[m] = np.where(self.n_blk[m] >= np.maximum(1, BLOCK_FRAC * self.n_seen[m]), BLOCKED, FREE)
+        lim = np.maximum(1, BLOCK_FRAC * self.n_seen)
+        cls = np.where(self.n_blk >= lim, BLOCKED, FREE)
+        # blocked only by returns above the crouched height (none under it): an overhang (a fallen lintel, a beam)
+        self.over = (cls == BLOCKED) & (self.n_low < lim) & m
+        modes = getattr(env, "modes", None)
+        if modes is not None:            # an overhang the real robot crouches under (and so does the Gazebo robot)
+            from modes import CROUCH as M_CROUCH     # (here: modes -> live_transitions -> transitions -> bench_search)
+            cls[(cls == BLOCKED) & (self.n_low < lim) & modes.mask(0, M_CROUCH)] = CROUCH
+        k[m] = cls[m]
         self.seen |= seen
         # rubble: as inside, a cell is rubble when >= 30 % of the scans that saw it found a return 5-16 cm high
         # (here >= 2 returns: the ground's own LiDAR noise reaches 5 cm now and then on open ground)
@@ -223,8 +243,10 @@ class DoorFinder:
         return x0, x1, y0, y1
 
     # ---------------------------------------------------------------------------------------- doors
-    def find(self, env):
-        """Update self.doors from the current evidence and the robot's map; returns them."""
+    def find(self, env, new=True):
+        """Update self.doors from the current evidence and the robot's map; returns them. new=False: only the
+        status of the doors already found (the final report: evidence piled up over the whole mission, partly from
+        far away and behind the base's tent / vehicle, would show gaps that are no doors; 16/12, s3138)."""
         k0 = env.known[0]
         for name, (axis, k, side) in self.facades().items():
             ii, jj = np.nonzero(self.tall[max(k - 1, 0):k + 2, :] >= 2) if axis == 0 else \
@@ -270,7 +292,7 @@ class DoorFinder:
                 old = [o for o in self.doors if o["side"] == name and math.hypot(o["x"] - cx, o["y"] - cy) < 0.8]
                 if old:
                     old[0].update({q: v for q, v in d.items()})
-                else:
+                elif new:
                     d["id"] = len(self.doors)
                     d["t_seen"] = float(env.t)
                     self.doors.append(d)
@@ -295,19 +317,46 @@ class DoorFinder:
         else:
             lane = k0[np.ix_(range(a0, min(a1, env.nx)), nrm)]
             door = k0[np.ix_(range(u0, u1 + 1), strip)].T
+        # low debris the real robot may fly over (modes.py) does not block the way in
+        L = env.layer(0)
+        fly = L["fly"] if L is not None else np.zeros_like(k0, bool)
+        if axis == 0:
+            lane_f = fly[np.ix_(nrm, range(a0, min(a1, env.ny)))].T
+            door_f = fly[np.ix_(strip, range(u0, u1 + 1))]
+        else:
+            lane_f = fly[np.ix_(range(a0, min(a1, env.nx)), nrm)]
+            door_f = fly[np.ix_(range(u0, u1 + 1), strip)].T
+        # an overhang in the yard (blocked only above the crouched height, outdoor rule) that the real robot's rules
+        # have not called a wall / no-go: a lane to crouch along, settled from close up (modes.py votes from ~1 m;
+        # from the survey path a fallen lintel is only "blocked": 16/12, s3138 door A judged blocked from 8 m away)
+        over = getattr(getattr(env, "outdoor", None), "over", None)
+        if over is not None and getattr(env, "modes", None) is not None:
+            from modes import NOGO as M_NOGO, WALL as M_WALL
+            over = over & ~env.modes.mask(0, M_WALL) & ~env.modes.mask(0, M_NOGO)
+        if over is None:
+            over = np.zeros_like(k0, bool)
+        if axis == 0:
+            lane_o = over[np.ix_(nrm, range(a0, min(a1, env.ny)))].T
+        else:
+            lane_o = over[np.ix_(range(a0, min(a1, env.nx)), nrm)]
+        lane_b = (lane == BLOCKED) & ~lane_f & ~lane_o
+        door_b = (door == BLOCKED) & ~door_f
         seen = lane != UNKNOWN
-        col_ok = ~(lane == BLOCKED).any(1) & (seen.mean(1) >= 0.5)
+        col_ok = ~lane_b.any(1) & (seen.mean(1) >= 0.5)
         best, run = 0, 0
         for v in col_ok:
             run = run + 1 if v else 0
             best = max(best, run)
-        door_blk = (door == BLOCKED).any(0).mean() if door.size else 0.0
+        door_blk = door_b.any(0).mean() if door.size else 0.0
         if door_blk >= 0.5:
             return "BLOCKED", "the doorway itself is obstructed"
         if best * RES >= LANE_W:
-            return "OPEN", ""
+            via = (["fly over the low debris (v3.1 rule)"] if lane_f.any() or door_f.any() else []) + \
+                  (["crouch under the low beam"] if (lane == CROUCH).any() or (door == CROUCH).any()
+                   or ((lane == BLOCKED) & lane_o).any() else [])
+            return "OPEN", ", ".join(via)
         # debris hides the ground behind it: a lane mostly crossed by blocked cells is blocked even if not all seen
-        if seen.mean() >= 0.6 or (lane == BLOCKED).any(1).mean() >= 0.6:
+        if seen.mean() >= 0.6 or lane_b.any(1).mean() >= 0.6:
             return "BLOCKED", "debris in front of it: no lane the robot fits through"
         return "UNKNOWN", "not seen well enough yet"
 
@@ -334,22 +383,51 @@ def _approach_step(env, target, plan=None, max_t=None):
 
 
 def _drive_time(env, plan, i, j, f=None):
-    """Driving time (s) along the planned path to cell (i, j): its length at driving / crouching speed. The plan's
-    own cost is not a time (10x near hazards, more on rubble: it only steers the path); None if not reachable."""
+    """Driving time (s) along the planned path to cell (i, j): its length at driving / crouching speed, in the air
+    over a low obstacle at the hop speed + the transformations. The plan's own cost is not a time (10x near hazards,
+    more on rubble: it only steers the path); None if not reachable."""
     T, pred, idx = plan
     if not env.in_grid(i, j) or not np.isfinite(T[i, j]):
         return None
     f = env.floor if f is None else f
+    L = env.layer(f)
+    FA = env._flown_air(f, L)
     cells = np.argwhere(idx >= 0)
-    node, t, prev = idx[i, j], 0.0, None
+    node, t, prev, prev_air = idx[i, j], 0.0, None, False
     while node >= 0:
         c = cells[node]
+        air = env._air_cell(c[0], c[1], L) or (FA is not None and bool(FA[c[0], c[1]]))
         if prev is not None:
-            v = V_CROUCH if env.known[f][prev[0], prev[1]] == CROUCH else V_DRIVE
+            v = V_HOP if air else V_CROUCH if env.known[f][prev[0], prev[1]] == CROUCH else V_DRIVE
             t += RES * math.hypot(*(c - prev)) / v
-        prev = c
+            if air != prev_air:
+                t += T_HOP_UP if air else T_HOP_DOWN
+        prev, prev_air = c, air
         node = pred[node]
     return t
+
+
+def _hop_look(env, target, plan, reach=3.0):
+    """Low debris the real robot may fly over (modes.py) hides the ground on the way to target: go up over it, as
+    near the target as it can, and look (the scan from the air maps the ground behind it, search_env hop). False if
+    there is no such place within reach m of the target, or the robot is already there."""
+    L = env.layer(env.floor)
+    if L is None or not L["fly"].any():
+        return False
+    T = plan[0]
+    c = np.argwhere(L["fly"] & np.isfinite(T))
+    if not len(c):
+        return False
+    cx, cy = env.cell_xy(c[:, 0], c[:, 1])
+    d = np.hypot(cx - target[0], cy - target[1])
+    # the fly cell nearest the target (over the obstacle's far edge: from there the floor right behind it is
+    # seen, not shadowed by the obstacle itself); travel time only breaks ties (16/12, s3139)
+    cost = np.where(d <= reach, d + 0.002 * T[c[:, 0], c[:, 1]], np.inf)
+    k = int(np.argmin(cost))
+    if not np.isfinite(cost[k]) or math.hypot(cx[k] - env.x, cy[k] - env.y) < 0.3:
+        return False
+    env.goto(*c[k], plan=plan, face=math.atan2(target[1] - cy[k], target[0] - cx[k]))
+    return True
 
 
 def _plan_from(env, f, x, y):
@@ -475,6 +553,9 @@ class SiteMission:
                         self.finder.frozen = True
                         self.log(f"t={env.t:4.0f}s ENTERED through the {d['name']} at ({d['x']:.1f}, {d['y']:.1f})")
                     return True
+                if _hop_look(env, d["in_xy"], plan):
+                    self.say = f"{d['name']}: low debris hides the way in: up over it to look"
+                    return True
                 self.failed_doors.add(d["id"])
                 self.log(f"t={env.t:4.0f}s {d['name']}: no known way through the doorway, trying another")
                 return True
@@ -485,6 +566,9 @@ class SiteMission:
                 env.goto(i, j, plan=plan, face=face_in)
                 return True
             if _approach_step(env, d["out_xy"], plan, max_t=20.0):
+                return True
+            if _hop_look(env, d["out_xy"], plan):
+                self.say = f"{d['name']}: low debris on the way: up over it to look"
                 return True
             self.failed_doors.add(d["id"])
             self.log(f"t={env.t:4.0f}s {d['name']}: cannot find a way to it, trying another")
@@ -507,7 +591,10 @@ class SiteMission:
             if env.in_grid(i, j) and np.isfinite(T[i, j]) and T[i, j] <= 25.0:
                 env.goto(i, j, plan=plan, face=face_in)
             elif not _approach_step(env, d["out_xy"], plan, max_t=20.0):
-                self.checked.add(d["id"])
+                if _hop_look(env, d["out_xy"], plan):
+                    self.say = f"an opening in the {d['side']} wall behind low debris: up over the debris to look"
+                else:
+                    self.checked.add(d["id"])
             return True
         # no open entrance known: survey round the building, nearest corner first, then on round in that direction
         fp = self.finder.footprint(env)
@@ -614,7 +701,7 @@ class SiteMission:
         """Scoring and report fields. true_xy: where the robot really ended (truth, scoring only)."""
         env = self.env
         if self.finder is not None:
-            self.finder.find(env)        # the entrances' status as last seen
+            self.finder.find(env, new=False)     # the entrances' status as last seen
         home = self.t_home is not None
         if true_xy is not None:
             home = home and math.hypot(true_xy[0] - self.base[0], true_xy[1] - self.base[1]) <= base_r

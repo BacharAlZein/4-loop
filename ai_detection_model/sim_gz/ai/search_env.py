@@ -52,6 +52,11 @@ SAME_PERSON_M = 1.5        # ...and within this of a CONFIRMED survivor (a lying
                            # head and feet land up to ~1.5 m apart), so one person is never reported twice
 DRIVEN_R = 0.0             # only the cells the robot's centre actually drove over are trusted (a wider disk erased
                            # the edges of walls it passed close to, and later paths cut through them)
+# Hops over a low obstacle (live only: the planner's v3.1 mode layer, modes.py; the fast benchmark has none):
+V_HOP = 0.5                # m/s in the air (v16_exec V_FLY, v3.1 driveTo [A])
+T_HOP_UP = T_HOP_DOWN = 5.0    # s: drive -> air and back, the v1.6 servo / thrust sequence (v16.transition: 4.85 s)
+FLY_K = 12.0               # [A] planning cost in the air: x the driving time there (~25 s for a 0.4 m obstacle:
+                           # a hop is taken when there is no short way round, or something worth it behind)
 
 
 def load_sensor_model():
@@ -86,6 +91,9 @@ def p_detect(model, d, buried):
 CONFIRM_SCORE = 0.8        # live: a candidate's mean detector score must reach this too. In the 4 test buildings
                            # every real survivor averaged >= 0.90 (first 3 sightings >= 0.80); the two false
                            # alarms that got confirmed (a wooden beam, a window) averaged 0.76 and 0.59
+STRONG_SCORE, STRONG_N = 0.9, 5   # [A] or >= 5 sightings scoring >= 0.9 from views >= 0.5 m apart: a person seen
+                                  # clearly at last, after far glimpses through debris (16/12, s3138: a buried survivor
+                                  # seen 7 times at 0.50-0.59 from far, then 16 times at 0.83-1.00: mean 0.79, missed)
 
 
 @dataclass
@@ -96,6 +104,7 @@ class Track:
     score_sum: float = 0.0
     n_scored: int = 0
     views: list = field(default_factory=list)
+    strong: list = field(default_factory=list)      # views of the sightings scoring >= STRONG_SCORE
     confirmed: bool = False
     t_confirmed: float | None = None
 
@@ -149,6 +158,10 @@ class SearchEnv:
         if recall_scale != 1.0:          # stress test: smoke, dust, darkness
             self.model["recall"] = {k: v * recall_scale for k, v in self.model["recall"].items()}
         self.noise = sensor_noise
+        self._hop_air = False          # in the air over a low obstacle now (live: modes.py)
+        self._hop_moved = False        # some of the motion since the last scan was in the air
+        self.trail_air = set()         # trail indices flown, not driven
+        self.air_frames = set()        # camera frames taken from the air (see over the obstacle)
         sx, sy = self.truth["robot_spawn"][:2]
         self.x, self.y, self.yaw, self.floor = sx, sy, 0.0, 0
         self.t, self.dist, self.unsafe = 0.0, 0.0, 0
@@ -159,6 +172,9 @@ class SearchEnv:
         self._ray_dirs = np.linspace(-math.pi, math.pi, 720, endpoint=False)
         # ground the robot has physically driven over is traversable, whatever a later scan says
         self.driven = np.zeros_like(self.T, dtype=bool)
+        # cells it has crossed in the air (over a low obstacle, or to look over it): a way back by air, whatever a
+        # later scan says about the ground there (live: modes.py)
+        self.flown = np.zeros_like(self.T, dtype=bool)
         r = int(round(DRIVEN_R / RES))
         di, dj = np.mgrid[-r:r + 1, -r:r + 1]
         disk = di ** 2 + dj ** 2 <= r * r
@@ -303,8 +319,11 @@ class SearchEnv:
         if score is not None:
             tr.score_sum += score
             tr.n_scored += 1
+            if score >= STRONG_SCORE:
+                tr.strong.append((self.x, self.y))
         spread = max(math.dist(a, b) for a in tr.views for b in tr.views)
-        confident = tr.n_scored == 0 or tr.score_sum / tr.n_scored >= CONFIRM_SCORE
+        confident = tr.n_scored == 0 or tr.score_sum / tr.n_scored >= CONFIRM_SCORE or \
+            (len(tr.strong) >= STRONG_N and max(math.dist(a, b) for a in tr.strong for b in tr.strong) >= 0.5)
         if not tr.confirmed and tr.hits >= 3 and spread >= 0.5 and confident:
             tr.confirmed, tr.t_confirmed = True, self.t
             self.events.append(("confirmed", self.t, tr))
@@ -356,30 +375,83 @@ class SearchEnv:
         return self._area[self.floor if f is None else f]
 
     # -------------------------------------------------------------------------------------- planning
+    def layer(self, f):
+        """The real robot's mode layer for floor f: {fly, nogo, air} boolean maps, or None (the fast benchmark:
+        no LiDAR clouds). Live: modes.py."""
+        return None
+
+    def fly_cells(self, f):
+        L = self.layer(f)
+        return None if L is None else L["fly"]
+
+    @staticmethod
+    def _hop_needed(path, k0, L, FA=None):
+        """Take off at path[k0] (an air cell)? Only if the run of air cells from there crosses the obstacle itself
+        (a fly cell, or a cell only ever flown over: FA), or ends the path (a look over it from the air). Skirting
+        its margin is driven [A]."""
+        for a, b in path[k0:]:
+            fa = FA is not None and FA[a, b]
+            if not (L["air"][a, b] or fa):
+                return False
+            if L["fly"][a, b] or fa:
+                return True
+        return True
+
+    def _flown_air(self, f, L, ground=None):
+        """Cells crossed only in the air (never driven) that the ground map does not let it use now: it flies back
+        over them (a look from the air can end over a cell a later scan calls blocked; without this the robot
+        would have no way back from there). None without the mode layer."""
+        if L is None:
+            return None
+        if ground is None:
+            ground = self._usable(self.known[f], L) & (self.clearance(f) >= TIGHT)
+        return self.flown[f] & ~self.driven[f] & ~ground
+
+    def _air_cell(self, i, j, L=None):
+        """Is the robot in the air over this cell (hopping a low obstacle)?"""
+        return bool(L["air"][i, j]) if L is not None else False
+
+    def _usable(self, k, L):
+        """Cells the map lets the robot use: free / crouch; with the mode layer, not where the real robot's rules
+        say blocked (nogo), plus the low obstacles it may fly over."""
+        good = (k == FREE) | (k == CROUCH)
+        if L is not None:
+            good = (good & ~L["nogo"]) | L["fly"]
+        return good
+
     def clearance(self, f=None):
-        """Distance (m) from each cell to the nearest KNOWN hazard (blocked / drop)."""
+        """Distance (m) from each cell to the nearest KNOWN hazard (blocked / drop; with the mode layer, no-go
+        cells are hazards and fly-over cells are not)."""
         f = self.floor if f is None else f
         k = self.known[f]
-        return ndimage.distance_transform_edt(~((k == BLOCKED) | (k == DROP))) * RES
+        haz = (k == BLOCKED) | (k == DROP)
+        L = self.layer(f)
+        if L is not None:
+            haz = (haz & ~L["fly"]) | L["nogo"]
+        return ndimage.distance_transform_edt(~haz) * RES
 
     def traversable(self, f=None, clear=None):
         """Cells the robot KNOWS it can use (free / crouch), at least ROBOT_R from any known hazard."""
         f = self.floor if f is None else f
         k = self.known[f]
         clear = self.clearance(f) if clear is None else clear
-        return ((k == FREE) | (k == CROUCH)) & (clear >= ROBOT_R + self.margin)
+        return self._usable(k, self.layer(f)) & (clear >= ROBOT_R + self.margin)
 
     def distances(self, f=None):
         """Travel time (s) from the robot to every cell over known-traversable cells, and predecessors."""
         f = self.floor if f is None else f
         k = self.known[f]
+        L = self.layer(f)
         clear = self.clearance(f)
         # cells closer than the robot radius to a known obstacle are allowed at 10x cost (to squeeze through or
         # escape after a wall appears next to the robot), but never closer than TIGHT
         # the uncertainty margin is a cost (10x near hazards), never a hard limit: a doorway the robot fits
         # through stays passable when its position is uncertain
-        ok = ((k == FREE) | (k == CROUCH)) & (clear >= TIGHT)
+        ok = self._usable(k, L) & (clear >= TIGHT)
+        fa = self._flown_air(f, L, ground=ok.copy())
         ok |= self.driven[f]           # its own track is always a way back, even if a later scan narrowed it
+        if fa is not None:
+            ok |= fa                   # and so is its own flight path (in the air)
         if f == 1 and self.openings:   # upstairs, a detected opening is a hole: never planned over, whatever the
             gx, gy = self.cell_xy(np.arange(self.nx)[:, None], np.arange(self.ny)[None, :])   # map or track says
             for o in self.openings:
@@ -392,6 +464,8 @@ class SearchEnv:
         rough = self.rough_cost(f)       # live (Gazebo): rubble the LiDAR sees costs more, so the path goes round it
         if rough is not None:
             speed = speed / rough
+        if L is not None:                # in the air over a low obstacle: transform + flight
+            speed = np.where(L["air"] | fa, V_DRIVE / FLY_K, speed)
         # never drive over a survivor it has found: within VICTIM_R of a confirmed one costs 20x (a way round is
         # taken whenever one exists)
         vic = [t.pos for t in self.tracks if t.confirmed and t.floor == f]
@@ -453,6 +527,8 @@ class SearchEnv:
         rough0 = self.rough_cost(self.floor)
         replans = 0
         k = 0
+        L = self.layer(self.floor)
+        FA = self._flown_air(self.floor, L)
         while k < len(path):
             ci, cj = path[k]
             k += 1
@@ -460,19 +536,35 @@ class SearchEnv:
             step = math.hypot(nx_ - self.x, ny_ - self.y)
             if step > 1e-6:
                 self.yaw = math.atan2(ny_ - self.y, nx_ - self.x)
+            air = self._air_cell(ci, cj, L) or (FA is not None and bool(FA[ci, cj]))
+            if air and not self._hop_air and not self._hop_needed(path, k - 1, L, FA):
+                air = False                               # only beside the obstacle, not over it: on the ground
+            if not air and self._hop_air and L is not None and "land" in L and L["land"][ci, cj] and k < len(path):
+                air = True                                # up: lands LAND_R past the obstacle (modes.py)
+            if air != self._hop_air:                      # take off / land (kneel & flip and back)
+                self.t += T_HOP_UP if air else T_HOP_DOWN
+                self.events.append(("hop_up" if air else "hop_down", self.t, (round(self.x, 2), round(self.y, 2))))
+                self._hop_air = air
             ti, tj = self.cell_of(nx_ + self.e[0], ny_ + self.e[1])     # where it really is
-            if self.in_grid(ti, tj) and self.T[self.floor][ti, tj] in (BLOCKED, DROP):
+            if not air and self.in_grid(ti, tj) and self.T[self.floor][ti, tj] in (BLOCKED, DROP):
                 self.unsafe += 1                          # the map was wrong and the robot hit something
-            v = V_CROUCH if self.known[self.floor][ci, cj] == CROUCH else V_DRIVE
+            v = V_HOP if air else V_CROUCH if self.known[self.floor][ci, cj] == CROUCH else V_DRIVE
             self.t += step / v
             self.dist += step
             travelled += step
             self.x, self.y = nx_, ny_
             self.trail.append((self.floor, self.x, self.y, self.t))
-            self.mark_driven()
+            if air:
+                self.trail_air.add(len(self.trail) - 1)
+                self.flown[self.floor][ci, cj] = True
+                self._hop_moved = True
+            else:
+                self.mark_driven()                        # flown over is not driven over
             if travelled >= FRAME_EVERY:
                 travelled = 0.0
                 self.sense(spin=False)
+                L = self.layer(self.floor)
+                FA = self._flown_air(self.floor, L)
                 # rubble seen since the plan, on the rest of the path: plan again to the same goal (live only)
                 r1 = self.rough_cost(self.floor)
                 if r1 is not None and replans < 6 and k < len(path):
@@ -481,6 +573,7 @@ class SearchEnv:
                     if rough0 is not None:
                         new &= rough0[rest[:, 0], rest[:, 1]] <= 1
                     if np.any(new):
+                        L = self.layer(self.floor)
                         T2, pred2, idx2 = self.distances()
                         if np.isfinite(T2[i, j]):
                             cells2 = np.argwhere(idx2 >= 0)
@@ -548,6 +641,9 @@ class SearchEnv:
                 self.events.append(("opening_not_clear", self.t, o))
                 return False
         self.goto(*cand[k], plan=plan)
+        if self._hop_air:                                 # (a take-off spot by a low obstacle) on the ground first
+            self.t += T_HOP_DOWN
+            self._hop_air = False
         here = (self.floor, self.x, self.y)
         # hover in the opening at the other floor's height and scan it
         self.floor, self.x, self.y = to, o["cx"], o["cy"]

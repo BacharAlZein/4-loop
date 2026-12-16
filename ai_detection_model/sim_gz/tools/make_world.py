@@ -150,7 +150,16 @@ SCENARIOS = {1137: (137, "ridge", 5.1)}
 #         door is buried by collapsed masonry (0.5-1.0 m: not passable); two new doors in the south wall (1.2 m,
 #         like the west one): A into the entrance room, B into the east room beside the slab opening; outdoors a
 #         row of road barriers and a patch of 3-12 cm rubble in front of door B.
-SITES = {2137: 137}
+#   3138: test building 138; base 5 m NORTH of it. Way in: north door A, whose lintel has fallen out 0.6 m in front
+#         of the doorway onto two debris blocks (underside 0.50 m): CROUCH to enter. North door B and the west door are
+#         buried by masonry 1.3-1.7 m high (a wall for the v3.1 rules: not flown over). Inside: the building's own
+#         beam (0.50 m, crouch) and a debris ridge 0.36-0.42 m high wall to wall across the east room (x = 8.9 m)
+#         in front of the slab opening: FLY OVER to go on.
+#   3139: test building 139; base 5 m EAST of it. Way in: a new east door behind a U of debris 0.40-0.45 m high
+#         (2.4 m out from the facade, closed to it on both sides): FLY OVER to enter. The west door and a new south
+#         door are buried (1.3-1.7 m). Inside: a fallen beam across the partition doorway on two debris blocks
+#         (underside 0.50 m): CROUCH to reach the west room.
+SITES = {2137: 137, 3138: 138, 3139: 139}
 SITE_MARGIN = 8.0             # m of yard around the building on the robot's map (default buildings: 4.5)
 
 
@@ -168,8 +177,182 @@ def wall_with_openings(prefix, axis, at, lo, hi, z0, z1, ops, rgb, tex=None):
 
 def build_site(seed: int, people: bool = True):
     base = SITES[seed]
-    models, lights, truth = build(base, people)
+    # 3138 / 3139: the base building "tidied" (same random draws, so the same building, people and lights): its
+    # scattered rubble 0.6-1.4 cm chips (under the real robot's 5 cm wheel step), its debris pile a solid heap 1.2-1.6 m
+    # high (a wall for the v3.1 rules), no tilted slab: the real robot's mode changes are then the designed
+    # barriers' only (16/12: "no random transitions"). 2137 is the building as it was (its recordings).
+    models, lights, truth = build(base, people, tidy=seed != 2137)
     rng = random.Random(seed)
+    return {2137: _site_2137, 3138: _site_3138, 3139: _site_3139}[seed](seed, base, models, lights, truth, rng)
+
+
+def _rubble_rgb(rng):
+    v = rng.uniform(0.55, 0.85)
+    return (v, v, v * 0.95)
+
+
+def _heap(models, name, rng, side, a0, a1, h=(1.3, 1.7)):
+    """Collapsed masonry in front of a doorway on facade side W / E / S / N spanning a0..a1 along the wall: 3 rows
+    0.45-1.25 m out, 4 blocks each, h high (a wall for the v3.1 rules when > 1.0 m)."""
+    k = 0
+    for out in (0.45, 0.85, 1.25):
+        for q in range(4):
+            a = a0 - 0.3 + q * (a1 - a0 + 0.6) / 3
+            hh = rng.uniform(*h) * (1.0 - 0.15 * (out > 1.0))
+            sz = rng.uniform(0.55, 0.75)
+            if side in ("W", "E"):
+                x = (X0 - out) if side == "W" else (X1 + out)
+                cx, cy = x + rng.uniform(-0.06, 0.06), a + rng.uniform(-0.08, 0.08)
+            else:
+                y = (Y0 - out) if side == "S" else (Y1 + out)
+                cx, cy = a + rng.uniform(-0.08, 0.08), y + rng.uniform(-0.06, 0.06)
+            models.append(box(f"{name}_{k}", cx, cy, hh / 2, sz, sz * 1.1, hh, _rubble_rgb(rng), rng.uniform(-0.08, 0.08),
+                              rng.uniform(-0.08, 0.08), rng.uniform(-0.6, 0.6), tex=rng.choice(TEXTURES["rubble"])))
+            k += 1
+
+
+def _debris_line(models, name, rng, p0, p1, h, thick=(0.30, 0.36)):
+    """A low wall of debris blocks from p0 to p1 (overlapping: no gap anywhere), h = (min, max) height."""
+    L = math.dist(p0, p1)
+    ux, uy = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
+    yaw = math.atan2(uy, ux)
+    s, k = 0.0, 0
+    while s < L:
+        ln = rng.uniform(0.8, 1.1)
+        c = min(s + ln / 2, L - ln / 2 + 0.02)
+        hh = rng.uniform(*h)
+        off = rng.uniform(-0.03, 0.03)
+        models.append(box(f"{name}_{k}", p0[0] + ux * c - uy * off, p0[1] + uy * c + ux * off, hh / 2, ln,
+                          rng.uniform(*thick), hh, _rubble_rgb(rng), yaw=yaw + rng.uniform(-0.04, 0.04),
+                          tex=rng.choice(TEXTURES["rubble"])))
+        s += ln - 0.15
+        k += 1
+
+
+def _fallen_beam(models, name, rng, c, along, length, under=0.50):
+    """A beam (0.18 m square) fallen across a way, resting on two debris blocks: underside `under` m."""
+    cx, cy = c
+    if along == "x":
+        models.append(box(name, cx, cy, under + 0.09, length, 0.18, 0.18, (0.95, 0.95, 0.95), tex=rng.choice(TEXTURES["wood"])))
+        ends = [(cx - length / 2 + 0.2, cy), (cx + length / 2 - 0.2, cy)]
+        sx, sy = 0.42, 0.45
+    else:
+        models.append(box(name, cx, cy, under + 0.09, 0.18, length, 0.18, (0.95, 0.95, 0.95), tex=rng.choice(TEXTURES["wood"])))
+        ends = [(cx, cy - length / 2 + 0.2), (cx, cy + length / 2 - 0.2)]
+        sx, sy = 0.45, 0.42
+    for k, (ex, ey) in enumerate(ends):
+        models.append(box(f"{name}_block_{k}", ex, ey, under / 2, sx, sy, under, _rubble_rgb(rng),
+                          yaw=rng.uniform(-0.05, 0.05), tex=rng.choice(TEXTURES["rubble"])))
+
+
+def _base(models, bx, by, tent, generator, vehicle):
+    """The rescue team's base: landing / parking pad (flat, 1 cm, not solid), operators' tent (2.1 m: under the
+    building's 2.35 m wall band), generator, a vehicle."""
+    models.append(box("base_pad", bx, by, 0.006, 2.4, 2.4, 0.012, (0.95, 0.62, 0.12), collide=False))
+    for nm, (cx, cy, sx, sy) in {"base_h1": (bx, by - 0.45, 1.2, 0.14), "base_h2": (bx, by + 0.45, 1.2, 0.14),
+                                 "base_h3": (bx, by, 0.14, 0.9)}.items():
+        models.append(box(nm, cx, cy, 0.0125, sx, sy, 0.001, (0.97, 0.97, 0.97), collide=False))
+    models.append(box("tent", tent[0], tent[1], 1.05, 2.4, 2.0, 2.1, (0.85, 0.35, 0.15)))
+    models.append(box("generator", generator[0], generator[1], 0.35, 0.9, 0.6, 0.7, (0.25, 0.4, 0.25)))
+    models.append(box("vehicle", vehicle[0], vehicle[1], 0.8, 4.6, 1.9, 1.6, (0.85, 0.85, 0.88)))
+
+
+def _site_3138(seed, base, models, lights, truth, rng):
+    top = 2 * FLOOR_H + SLAB_T
+    wall_tex, wall_rgb = truth["textures"]["wall"], (0.9, 0.9, 0.88)
+    models = [m for m in models if "name='north_full'" not in m]
+    door_a, door_b = (4.6, 5.8), (12.9, 14.1)
+    models += wall_with_openings("north0_", "x", Y1 + WALL_T / 2, X0, X1, 0, FLOOR_H + SLAB_T,
+                                 [(door_a[0], door_a[1], 0.0, 2.2), (door_b[0], door_b[1], 0.0, 2.2)], wall_rgb, wall_tex)
+    models += wall_with_opening("north1", "x", Y1 + WALL_T / 2, X0, X1, FLOOR_H + SLAB_T, top, None, wall_rgb, wall_tex)
+    wd = truth["door"]
+    # the lintel of door A has fallen out in front of the doorway onto two debris blocks: 0.50 m underside, 0.6 m
+    # out (0.22 m until 16/12: the facade's returns fell into its map cells, read as a wall: door A "blocked")
+    lint_y = Y1 + WALL_T + 0.6
+    _fallen_beam(models, "fallen_lintel", rng, (0.5 * sum(door_a), lint_y), "x", 2.8, 0.50)
+    _heap(models, "heap_n", rng, "N", *door_b)
+    _heap(models, "heap_w", rng, "W", wd["y0"], wd["y1"])
+    # inside: a debris ridge wall to wall across the east room, in front of the slab opening
+    rx = 8.9
+    _debris_line(models, "ridge", rng, (rx, Y0 - 0.02), (rx, Y1 + 0.02), (0.36, 0.42))
+    bx, by = 5.0, 9.0
+    _base(models, bx, by, tent=(1.0, 9.6), generator=(2.3, 7.5), vehicle=(11.5, 9.9))
+    entries = [
+        {"name": "north door A", "side": "N", "x": 0.5 * sum(door_a), "y": Y1, "w": door_a[1] - door_a[0], "open": True,
+         "via": "crouch under the fallen lintel (0.50 m)"},
+        {"name": "north door B", "side": "N", "x": 0.5 * sum(door_b), "y": Y1, "w": door_b[1] - door_b[0], "open": False,
+         "why": "buried by collapsed masonry 1.3-1.7 m high"},
+        {"name": "west door", "side": "W", "x": X0, "y": 0.5 * (wd["y0"] + wd["y1"]), "w": wd["y1"] - wd["y0"],
+         "open": False, "why": "buried by collapsed masonry 1.3-1.7 m high"},
+    ]
+    barriers = [
+        {"name": "fallen lintel in front of north door A", "kind": "CROUCH", "where": "outside", "floor": 0,
+         "x0": door_a[0] - 0.8, "x1": door_a[1] + 0.8, "y0": lint_y - 0.09, "y1": lint_y + 0.09, "underside": 0.50},
+        {"name": "beam across the west room", "kind": "CROUCH", "where": "inside", "floor": 0,
+         "x0": truth["beam"]["x"] - 0.7, "x1": truth["beam"]["x"] + 0.7, "y0": Y0, "y1": Y1,
+         "underside": round(truth["beam"]["underside"], 3)},
+        {"name": "debris ridge across the east room", "kind": "FLY OVER", "where": "inside", "floor": 0,
+         "x0": rx - 0.2, "x1": rx + 0.2, "y0": Y0, "y1": Y1, "h": [0.36, 0.42]},
+    ]
+    truth = dict(truth, seed=seed, base_seed=base, margin=SITE_MARGIN,
+                 scenario=f"test site: building {base}, base to the north; crouch in under a fallen lintel, "
+                          f"fly over a debris ridge inside")
+    truth["site"] = {"base": {"x": bx, "y": by, "r": 1.2}, "entries": entries, "barriers": barriers}
+    truth["robot_spawn"] = [bx, by, 0.32, 0.0]
+    return models, lights, truth
+
+
+def _site_3139(seed, base, models, lights, truth, rng):
+    top = 2 * FLOOR_H + SLAB_T
+    wall_tex, wall_rgb = truth["textures"]["wall"], (0.9, 0.9, 0.88)
+    models = [m for m in models if "name='east_full'" not in m and "name='south_full'" not in m]
+    door_e, door_s = (-2.0, -0.6), (8.6, 9.8)
+    models += wall_with_opening("east0", "y", X1 + WALL_T / 2, Y0 - WALL_T, Y1 + WALL_T, 0, FLOOR_H + SLAB_T,
+                                (door_e[0], door_e[1], 0.0, 2.2), wall_rgb, wall_tex)
+    models += wall_with_opening("east1", "y", X1 + WALL_T / 2, Y0 - WALL_T, Y1 + WALL_T, FLOOR_H + SLAB_T, top, None,
+                                wall_rgb, wall_tex)
+    models += wall_with_opening("south0", "x", Y0 - WALL_T / 2, X0, X1, 0, FLOOR_H + SLAB_T,
+                                (door_s[0], door_s[1], 0.0, 2.2), wall_rgb, wall_tex)
+    models += wall_with_opening("south1", "x", Y0 - WALL_T / 2, X0, X1, FLOOR_H + SLAB_T, top, None, wall_rgb, wall_tex)
+    wd = truth["door"]
+    # a U of debris round the east door, 2.4 m out (room inside for the real robot to land and transform: 1.36 m
+    # across + clearance), closed to the facade on both sides
+    fx = X1 + WALL_T                            # the facade's outer face
+    ux, ya, yb = fx + 2.4 + 0.17, door_e[0] - 1.0 - 0.17, door_e[1] + 1.0 + 0.17
+    _debris_line(models, "debris_u0", rng, (fx - 0.02, ya), (ux, ya), (0.40, 0.45), (0.32, 0.36))
+    _debris_line(models, "debris_u1", rng, (ux, ya - 0.15), (ux, yb + 0.15), (0.40, 0.45), (0.32, 0.36))
+    _debris_line(models, "debris_u2", rng, (ux, yb), (fx - 0.02, yb), (0.40, 0.45), (0.32, 0.36))
+    _heap(models, "heap_w", rng, "W", wd["y0"], wd["y1"])
+    _heap(models, "heap_s", rng, "S", *door_s)
+    # inside: a beam fallen across the partition doorway (east side) onto two debris blocks: 0.50 m underside
+    pt = next(q for q in truth["partitions"] if q["floor"] == 0)
+    bxm = pt["x"] + WALL_T / 2 + 0.21
+    _fallen_beam(models, "fallen_beam", rng, (bxm, 0.5 * (pt["door_y0"] + pt["door_y1"])), "y", 2.7, 0.50)
+    bx, by = 21.6, 0.5 * sum(door_e)
+    _base(models, bx, by, tent=(21.8, 4.4), generator=(20.2, 3.2), vehicle=(20.0, -8.0))
+    entries = [
+        {"name": "east door", "side": "E", "x": X1, "y": 0.5 * sum(door_e), "w": door_e[1] - door_e[0], "open": True,
+         "via": "fly over the debris (0.40-0.45 m)"},
+        {"name": "south door", "side": "S", "x": 0.5 * sum(door_s), "y": Y0, "w": door_s[1] - door_s[0], "open": False,
+         "why": "buried by collapsed masonry 1.3-1.7 m high"},
+        {"name": "west door", "side": "W", "x": X0, "y": 0.5 * (wd["y0"] + wd["y1"]), "w": wd["y1"] - wd["y0"],
+         "open": False, "why": "buried by collapsed masonry 1.3-1.7 m high"},
+    ]
+    barriers = [
+        {"name": "debris round the east door", "kind": "FLY OVER", "where": "outside", "floor": 0,
+         "x0": fx, "x1": ux + 0.2, "y0": ya - 0.2, "y1": yb + 0.2, "h": [0.40, 0.45]},
+        {"name": "fallen beam across the partition doorway", "kind": "CROUCH", "where": "inside", "floor": 0,
+         "x0": bxm - 0.6, "x1": bxm + 0.6, "y0": pt["door_y0"] - 0.9, "y1": pt["door_y1"] + 0.9, "underside": 0.50},
+    ]
+    truth = dict(truth, seed=seed, base_seed=base, margin=SITE_MARGIN,
+                 scenario=f"test site: building {base}, base to the east; fly over debris to get in, crouch under a "
+                          f"fallen beam inside")
+    truth["site"] = {"base": {"x": bx, "y": by, "r": 1.2}, "entries": entries, "barriers": barriers}
+    truth["robot_spawn"] = [bx, by, 0.32, 0.0]
+    return models, lights, truth
+
+
+def _site_2137(seed, base, models, lights, truth, rng):
     top = 2 * FLOOR_H + SLAB_T
     wall_tex = truth["textures"]["wall"]
     wall_rgb = (0.9, 0.9, 0.88)
@@ -221,7 +404,7 @@ def build_site(seed: int, people: bool = True):
     return models, lights, truth
 
 
-def build(seed: int, people: bool = True):
+def build(seed: int, people: bool = True, tidy: bool = False):
     if seed in SITES:
         return build_site(seed, people)
     if seed in SCENARIOS:
@@ -297,14 +480,26 @@ def build(seed: int, people: bool = True):
     px, py = rng.uniform(9.0, 14.0), rng.choice([-1, 1]) * rng.uniform(1.0, 2.8)
     for k in range(rng.randint(5, 9)):
         s = rng.uniform(0.3, 0.9)
-        models.append(box(f"pile_{k}", px + rng.uniform(-0.6, 0.6), py + rng.uniform(-0.6, 0.6), rng.uniform(0.1, 0.8),
-                          s, s * rng.uniform(0.5, 1.2), s * rng.uniform(0.4, 1.0), grey(0.6, 1.0),
-                          rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), rng.uniform(-3, 3), tex=rng.choice(TEXTURES["rubble"])))
+        # (the draws in the order of the original single call: the same building either way)
+        bx_, by_, bz_ = px + rng.uniform(-0.6, 0.6), py + rng.uniform(-0.6, 0.6), rng.uniform(0.1, 0.8)
+        b_sy, b_sz = s * rng.uniform(0.5, 1.2), s * rng.uniform(0.4, 1.0)
+        b_rgb = grey(0.6, 1.0)
+        b_r, b_p, b_y = rng.uniform(-0.4, 0.4), rng.uniform(-0.4, 0.4), rng.uniform(-3, 3)
+        b_tex = rng.choice(TEXTURES["rubble"])
+        if tidy:            # a solid heap: every block 1.2-1.6 m high, standing on the floor
+            hh = 1.2 + 0.4 * (bz_ - 0.1) / 0.7
+            models.append(box(f"pile_{k}", bx_, by_, hh / 2, max(s, 0.55), max(b_sy, 0.5), hh, b_rgb, yaw=b_y,
+                              tex=b_tex))
+        else:
+            models.append(box(f"pile_{k}", bx_, by_, bz_, s, b_sy, b_sz, b_rgb, b_r, b_p, b_y, tex=b_tex))
     truth["pile"] = {"x": px, "y": py}
     sx_, sy_ = rng.uniform(10, 15), rng.uniform(-3, 3)
-    models.append(box("tilted_slab", sx_, sy_, 0.55, 2.2, 1.4, 0.15, slab_rgb, pitch=rng.uniform(0.35, 0.6), yaw=rng.uniform(-3, 3),
-                      tex=slab_tex))
-    truth["tilted_slab"] = {"x": sx_, "y": sy_}
+    sl_p, sl_y = rng.uniform(0.35, 0.6), rng.uniform(-3, 3)
+    if not tidy:
+        models.append(box("tilted_slab", sx_, sy_, 0.55, 2.2, 1.4, 0.15, slab_rgb, pitch=sl_p, yaw=sl_y, tex=slab_tex))
+        truth["tilted_slab"] = {"x": sx_, "y": sy_}
+    else:
+        truth["tilted_slab"] = None
 
     # rubble: 3-15 cm pieces on both floors, denser in random patches
     k = 0
@@ -314,6 +509,8 @@ def build(seed: int, people: bool = True):
             cx, cy = rng.uniform(1.0, 15.0), rng.uniform(-3.4, 3.4)
             for _ in range(rng.randint(6, 18)):
                 h = rng.uniform(0.03, 0.15)
+                if tidy:        # 0.6-1.4 cm chips: under the wheels' 5 cm step and the physics check's 1.5 cm
+                    h = 0.006 + (h - 0.03) * (0.008 / 0.12)   # contact tolerance (no crawl, no hop, no contact)
                 s = rng.uniform(0.08, 0.35)
                 rx, ry = cx + rng.gauss(0, 0.5), cy + rng.gauss(0, 0.5)
                 sw, rgb, ryaw, rtex = s * rng.uniform(0.4, 1.0), grey(0.5, 1.0), rng.uniform(-3, 3), rng.choice(TEXTURES["rubble"])

@@ -205,3 +205,78 @@ labels were regenerated and compared: identical).
 - **Open:** door B is seen only from inside (beams out through it find nothing tall to hit), so it stays "not seen
   well enough" and is not used as an exit unless the planner's way out happens to pass it (named then as an opening
   seen from inside). The door finder assumes axis-aligned walls and nothing but the building above 2.35 m [A].
+
+## 16/12/2026: designed barriers, mode changes only where they belong
+
+Asked by Ali: the real robot looked as if it floated while driving from the base; there were unwanted switches to
+flight over rubble and under the beam; add barriers outside and inside (some to crouch under, some to fly over to get
+in or to go on), check that the morphobot changes mode only there, test it, keep the old recordings and make two new,
+clearly different ones.
+
+- **"Floating":** the hidden Gazebo robot body still cast its shadow under the sun in the yard, beside the drawn
+  real robot (which cast none). Now the real robot casts the shadow and the hidden body does not
+  (`make_demo_world.py`, `models/morphobot_airy_demo/model.sdf`).
+- **Unwanted flights / crouches (the causes):**
+  - a beam right ahead with its floor hidden by the robot's own body was read as a 50 cm obstacle -> FLY OVER
+    (`live_transitions.py`: returns only above the lower dome = an overhang);
+  - cells behind a ridge seen only as ceiling were voted WALL (`modes.py`: no wall vote where the floor is hidden);
+  - hop poses were labelled "looking from the air", so the real robot never flew and was teleported
+    (`gz_mission._observe`);
+  - centimetre rubble, a low debris pile edge and a tilted slab in buildings 138 / 139 gave crawls and hops that had
+    nothing to do with a barrier: the test sites are "tidied" (rubble 0.6-1.4 cm chips, the pile a solid 1.2-1.6 m
+    heap, no tilted slab; the random buildings and 137 / 1137 / 2137 are unchanged, checked byte for byte).
+- **Mode layer for the planner (`modes.py`, from 16/12):** the v3.1 decision tree on every cell within 3.5 m from
+  both Airy clouds (votes). The planner flies only over FLY cells (takes off within 0.30 m, lands >= 0.60 m past),
+  never over NOGO / WALL; from the air the lower Airy maps the floor behind the obstacle. The real robot's executor
+  (`v16_exec.py`) crouches when an overhang is ahead (LiDAR rule, before contact) and flies up to look when the search
+  robot only looked over an obstacle.
+- **Test sites (`make_world.py` `SITES`):**
+  - **3138:** building 138, base to the north. Door A open behind a lintel fallen 0.6 m in front of it (underside
+    0.50 m): crouch in. Door B and the west door buried. Inside: the beam (crouch) and a debris ridge 0.36-0.42 m
+    wall to wall across the east room: fly over.
+  - **3139:** building 139, base to the east. The east door behind a U of debris 0.40-0.45 m, 2.4 m deep: fly over
+    to get in. South and west doors buried. Inside: a beam fallen across the partition doorway (underside 0.50 m):
+    crouch.
+  - `site.barriers` in each world's JSON; `v16_replay.barrier_check` matches every mode change of the real robot to
+    a barrier (a floor flight to the slab opening): "NOT AT A BARRIER" otherwise.
+- **Bugs found on the way:** a lintel 0.13 m from the facade was mixed with the facade's returns (door A judged
+  blocked, the survey drifted 2 m: failed take; moved to 0.6 m). Seen from the survey path, the lintel was only
+  "blocked" (the CROUCH vote needs ~1 m): an overhang (no return under the crouched height) no longer closes a door's
+  lane. A look from the air could end over a cell a later scan called blocked, with no way back ("search complete" at
+  58 %): cells crossed only in the air are now a way back by air (`search_env.flown`). The real robot, driven up along
+the side of the 3139 U, had no take-off spot with room to climb (all on one line beside the debris wall): it now turns
+away from the obstacle and drives up to 1 m off before taking off (`v16_exec._away_spots`, only when every other spot
+fails). When the search robot only rose to look over the ridge and landed where it took off, its drive on along the
+ridge read as "beyond", so the real robot flew 1 m beside the ridge, crossing nothing (first 3138 take): landing
+< 0.6 m from the take-off (a crossing lands >= 1.3 m on) is now a look, and the real robot flies up on the spot
+(`v16_exec._planned_hop`). Right after entering, the search went back out to verify a false sighting by the base
+(the tent, outside the building) and turned round between the lintel and the facade: on a test site only sightings
+inside the search area are verified (`policies.py` [A] survivors are inside). The real robot turning in a doorway
+(the partition) touched the jamb and changed to the crawl stance, a mode change at no barrier: on contact it now
+first tries a manoeuvre on the wheels (straight on along its path, back / forward to clear the corner, or reversing
+along its own track out of the doorway) and changes stance only if none fits (`v16_exec._wheels_manoeuvre`; 137
+recording replayed: 3 contact crawls instead of 4). A buried survivor seen 7 times at 0.50-0.59 from far, then 16
+times at 0.83-1.00, averaged 0.79 < 0.80 and was never confirmed (one 3138 take found 1/2): >= 5 sightings scoring
+>= 0.9 from views >= 0.5 m apart now confirm too (`search_env.STRONG_SCORE` [A]; the fast benchmark has no scores:
+unchanged). While the search robot hovered to look (17 s), the real robot's queue grew past the "held up" limit and
+it made a 0.6 m "long hop" beside the ridge: waiting for the search robot's own hop no longer counts as held up. A
+landing behind the 3139 U had
+  no room (U widened to 2.4 m); the hop-look hovered over the outer face (now over the far edge); TravNet's "drop"
+  under the slab opening boxed the robot in on floor G (ignored there); the beam in 3139 gave a false third survivor
+  (fusion: a cluster > 1 m nearer and >= 0.4 m off the floor is an occluder); a phantom door was added by the final
+  report's door search (status only there now); a stale truth-label cache gave fake unsafe steps (delete
+  `data/sim_gz/trav_cache/labels_s<seed>.npz` after changing a world).
+- **Results (final takes, local mp4 1080p):**
+  - `gz_mission_s3138_ai_search_rec5.*`: 2/2, 0 false, 0 unsafe, in at T+0.4 min under the lintel, back at base at
+    440 s, position error 27 / 56 cm; real robot: 9 mode changes, all at a barrier (lintel 2, beam 3, ridge 2, slab
+    opening 2), all by the LiDAR rule, 0 collisions, 0 contact moves, 0 unresolved.
+  - `gz_mission_s3139_ai_search_rec.*`: 2/2, 0 false, 0 unsafe, in at T+0.8 min over the U, back at base at 470 s
+    (out over the U), position error 15 / 27 cm; real robot: 8 mode changes, all at a barrier (U 2, beam 4, slab
+    opening 2), 0 collisions, 0 contact moves, 0 unresolved.
+  - Earlier 3138 takes (`_rec` to `_rec4`, kept local) show the problems fixed above: not for the presentation. The 137 / 1137 /
+    2137 recordings are kept as they were; their traces replayed with the final executor: 0 collisions, 0 unresolved
+    (137: 3 contact crawls instead of 4).
+- **Open:** the search robot sometimes flies up to look over the 3138 ridge several times before crossing (up to 4 in
+  one take: the planner rates a look from the air cheaper than a crossing); the real robot mirrors each look on the
+  spot or skips it, so all of them are at the ridge. In the yard of 3138 the position error reaches 0.5 m (one long
+  north wall to match against).

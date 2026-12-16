@@ -45,10 +45,11 @@ from common import BASE_Z, LIDAR_Z, OUT, SLAB, base_to_world, clean_cloud, load_
 from fusion import SurvivorLocator  # noqa: E402
 from live_transitions import TransitionMonitor  # noqa: E402
 from localize import ScanMatcher  # noqa: E402
+from modes import NAMES as MODE_NAMES, TO_MAP, ModeLayer  # noqa: E402
 from realism import FLIGHT_DRIFT, GYRO_WALK, ODO_WALK, extra_lidar_sigma, lidar_noise  # noqa: E402
 from report import insarag  # noqa: E402
 from geometry import BLOCKED, CROUCH, DROP  # noqa: E402
-from search_env import BUDGET, RES, V_DRIVE, SearchEnv  # noqa: E402
+from search_env import BUDGET, RES, UNKNOWN, V_DRIVE, SearchEnv  # noqa: E402
 from site_mission import DoorFinder, OutdoorMapper, SiteMission  # noqa: E402
 from v16_exec import RealRobot  # noqa: E402
 from trav_data import CELL_X, CELL_Y, RANGE, bev_features, evidence  # noqa: E402
@@ -63,6 +64,9 @@ ROUGH_R = 0.45            # [A] m around rubble that counts (the real robot's 0.
 LAND_CLEAN_R = 0.5        # [A] m from rubble for the landing spot after a floor change (drive off on wheels)
 WALL_RUBBLE_R = 0.7       # [A] m: rubble this close to a wall leaves no room for the crawl stance (0.74 m wide)
 WALL_RUBBLE_K = 5.0       # [A] x more for such rubble (the real robot hops it instead of crawling)
+HOP_ALT = 0.6             # [A] m: altitude over a low obstacle (modes.py FLY cells): the lower Airy (0.8 m up) sees
+                          # the floor behind obstacles up to ~0.7 m, where no scan from the ground reaches (blind band)
+MAP_LUT = np.array([TO_MAP[k] for k in range(len(MODE_NAMES))], np.int8)
 
 
 class GzClient:
@@ -172,6 +176,11 @@ class GzSearchEnv(SearchEnv):
         # the real robot's mode decisions (v3.1 rules on the Airy clouds), passive: live_transitions.py
         self.tmon = TransitionMonitor() if real_rules else None
         self.true_trail = []                       # (floor, true x, true y, t) where it really drove: scoring only
+        # the real robot's v3.1 rules on every cell near the robot (modes.py): where the PLANNER must avoid, may
+        # crouch, may fly over
+        self.modes = None
+        self._lc = None
+        self._air_map = None                       # cells mapped from the air (v3.1 column rule, not TravNet)
         self.last_match = None
         self.client, self.det, self.trav, self.gate, self.log = client, detector, trav_session, gate, log
         self.locator = SurvivorLocator()
@@ -222,6 +231,14 @@ class GzSearchEnv(SearchEnv):
         wall = ndimage.binary_dilation(self.known[f] == BLOCKED, di ** 2 + dj ** 2 <= n * n)
         return np.where(m, ROUGH_K, 1.0) * np.where(m & wall, WALL_RUBBLE_K, 1.0)
 
+    def layer(self, f):
+        if self.modes is None:
+            return None
+        key = (f, self.modes.ver, self.n_obs, len(self.tracks), len(self.trail))
+        if self._lc is None or self._lc[0] != key:
+            self._lc = (key, self.modes.planner(self, f))
+        return self._lc[1]
+
     def landing_clean(self, to, cells):
         m = self.rubble(to, LAND_CLEAN_R)
         return None if m is None else ~m[cells[:, 0], cells[:, 1]]
@@ -244,10 +261,18 @@ class GzSearchEnv(SearchEnv):
             s["real_robot_check"] = self.tmon.evaluate(self.seed, self.true_trail)
         if self.real is not None:
             s["real_robot_physics"] = self.real.stats()
+            from v16_replay import barrier_check       # test sites: each mode change vs the designed barriers
+            bc = barrier_check(s["real_robot_physics"].get("transitions", []), load_truth(self.seed))
+            if bc is not None:
+                s["real_robot_barrier_check"] = bc
+        s["hops"] = [{"t": round(e[1], 1), "x": e[2][0], "y": e[2][1]} for e in self.events if e[0] == "hop_up"]
+        if self.modes is not None:
+            s["mode_layer_cells"] = [{MODE_NAMES[c]: int(self.modes.mask(f, c).sum()) for c in range(len(MODE_NAMES))}
+                                     for f in (0, 1)]
         return s
 
     def _observe(self, yaw):
-        z = self.floor * SLAB + BASE_Z + 0.01
+        z = self.floor * SLAB + BASE_Z + 0.01 + (HOP_ALT if self._hop_air else 0.0)
         if self.matcher is None:
             self.matcher = ScanMatcher(self.x0, self.y0, self.nx * RES, self.ny * RES)
         if self._true is None:                     # where the operator put it down = the map's origin
@@ -257,8 +282,10 @@ class GzSearchEnv(SearchEnv):
         ex, ey = self.x - self._est_prev[0], self.y - self._est_prev[1]
         d = math.hypot(ex, ey)
         flew = self.floor != self._est_prev[2]
-        air = flew or self._air                    # into the opening, or from it to the landing spot: no wheels
+        hover = self._air                              # from the hover in the opening to the landing spot
+        air = flew or hover or self._hop_moved         # into the opening / from it to the landing spot / a hop: no wheels
         self._air = bool(self._flying)
+        self._hop_moved = self._hop_air
         prev_true = self._true.copy()
         dt, self._t_prev = max(self.t - self._t_prev, 0.0), self.t
         n = self.realism
@@ -284,7 +311,8 @@ class GzSearchEnv(SearchEnv):
         if not self._flying:                       # hover scans are in the air, not on the path
             self.true_trail.append((self.floor, true_pose[0], true_pose[1], self.t))
         if self.smooth:
-            self._from_hover = air and not flew        # hover in the opening -> landing spot: still flying
+            self._from_hover = hover and not flew      # hover in the opening -> landing spot: still flying (a hop
+                                                       # over a low obstacle is drawn as "HOP", not as a floor flight)
             self._animate(z, yaw, (true_pose[0] - self.x, true_pose[1] - self.y, self._hdg))
         obs = self.client.observe(true_pose)
         self._cmd = tuple(true_pose)
@@ -302,7 +330,8 @@ class GzSearchEnv(SearchEnv):
             obs["bottom"] = lidar_noise(obs["bottom"], (0.0, 0.0, -LIDAR_Z), self._lrng, self._lsig)
         # --- where the robot thinks it is: odometry, corrected by scan matching against its own wall map
         est = (self.x, self.y, yaw)
-        if self.slam and (d > 0.02 or flew or self.matcher.maps[self.floor].n_scans == 0):
+        # (in the air over an obstacle: odometry + IMU only; the scan is 0.6 m higher than the wall map's band)
+        if self.slam and not self._hop_air and (d > 0.02 or flew or self.matcher.maps[self.floor].n_scans == 0):
             cloud = np.concatenate([obs["top"], obs["bottom"]])
             est, info = self.matcher.match(self.floor, cloud, est, wide=air)
             self.n_match[0] += bool(info.get("used"))
@@ -329,7 +358,7 @@ class GzSearchEnv(SearchEnv):
         x0, y0, z0, yaw0 = self._cmd
         floor_of = lambda zz: int(round((zz - BASE_Z) / SLAB))  # noqa: E731
         wps, prev_f = [], floor_of(z0)
-        for f, x, y, _ in self.trail[self._anim_from:]:
+        for ti, (f, x, y, _) in enumerate(self.trail[self._anim_from:], start=self._anim_from):
             zf = f * SLAB + BASE_Z + 0.01
             if f != prev_f and not self.fly_anim:      # world with gravity: jump straight to the landing spot
                 wps.append((x, y, zf, "JUMP"))
@@ -344,13 +373,16 @@ class GzSearchEnv(SearchEnv):
                 wps.append((x, y, zf, "FLY"))
             elif getattr(self, "_from_hover", False):  # from the hover in the opening to the landing spot: in the air
                 wps.append((x, y, zf + 0.5, "FLY"))
+            elif ti in self.trail_air:                 # hopping a low obstacle (modes.py FLY cells)
+                wps.append((x, y, zf + (HOP_ALT if self.fly_anim else 0.0), "HOP"))
             else:
                 k = self.known[f][self.cell_of(x, y)] if self.in_grid(*self.cell_of(x, y)) else -1
                 wps.append((x, y, zf, "CROUCH" if k == CROUCH else "DRIVE"))
             prev_f = f
         if self._flying:            # into the opening: over / under it first, then straight up or down
             wps.append((self.x, self.y, wps[-1][2] if wps else z0, "FLY"))
-        wps.append((self.x, self.y, z, "FLY" if self._flying or getattr(self, "_from_hover", False) else "DRIVE"))
+        wps.append((self.x, self.y, z if self.fly_anim or not self._hop_air else z - HOP_ALT,
+                    "FLY" if self._flying or getattr(self, "_from_hover", False) else "HOP" if self._hop_air else "DRIVE"))
         # the trail is in the robot's own (estimated) frame; Gazebo shows where it really goes
         wps = [(x + off[0], y + off[1], zz, m) for x, y, zz, m in wps]
         yaw = yaw + off[2]
@@ -382,7 +414,7 @@ class GzSearchEnv(SearchEnv):
             for k in range(1, n + 1):                    # small heading changes: steered while driving
                 poses.append((cx + (x - cx) * k / n, cy + (y - cy) * k / n, cz + dz * k / n, cyaw + dh * k / n, mode))
             cx, cy, cz, cyaw = x, y, zz, _wrap(cyaw + dh)
-        turn(yaw, "FLY" if self._flying else "360 SCAN" if self._spinning else "TURN")   # hovering: still in the air
+        turn(yaw, "FLY" if self._flying else "HOP" if self._hop_air else "360 SCAN" if self._spinning else "TURN")
         if getattr(self, "v16_trace", None) is not None:      # inputs of the real-robot overlay, for offline replay
             self.v16_trace.append({"t": self.t, "floor": self.floor, "poses": poses, "off": tuple(off),
                                    "events": [dict(e, _id=id(e)) for e in (self.tmon.events if self.tmon else [])],
@@ -431,7 +463,7 @@ class GzSearchEnv(SearchEnv):
                 continue
             if k == 0:
                 self._map_update(obs)            # 360 deg LiDAR: one scan per stop is enough
-                if self.tmon is not None and not self._flying:
+                if self.tmon is not None and not self._flying and not self._hop_air:
                     self.tmon.update(self, obs, getattr(self, "cur_path", []))
             self._camera(obs, yw)
         self._spinning = False
@@ -451,11 +483,16 @@ class GzSearchEnv(SearchEnv):
         overhead = True
         if self.site and f == 0:
             # outside, the facades' returns would be read as ceiling / openings: the ceiling map is fed only under
-            # a structure (returns 2-6.5 m up within 0.6 m of the sensor) [A]
+            # a structure: returns 2-6.5 m up 0.3-1.0 m away in all four directions [A] (in a doorway the wall above
+            # the lintel is on one line only: since 16/12, when a lintel at 2.2 m was read as the ceiling and the
+            # real ceiling as openings)
             if self.outdoor is None:
                 self.outdoor, self.doorfinder = OutdoorMapper(self), DoorFinder(self)
-            rr = np.hypot(top_w[:, 0] - sensor[0], top_w[:, 1] - sensor[1])
-            overhead = int(((rr < 0.6) & (top_w[:, 2] > 2.0) & (top_w[:, 2] < 6.5)).sum()) >= 10
+            dx, dy = top_w[:, 0] - sensor[0], top_w[:, 1] - sensor[1]
+            rr = np.hypot(dx, dy)
+            up = (rr > 0.3) & (rr < 1.0) & (top_w[:, 2] > 2.0) & (top_w[:, 2] < 6.5)
+            sector = ((np.arctan2(dy[up], dx[up]) + np.pi / 4) // (np.pi / 2)).astype(int) % 4
+            overhead = bool((np.bincount(sector, minlength=4) >= 3).all())
         if overhead:
             _, _, hc = ceiling_obs_from_cloud(top_w, sensor, f * SLAB)        # this scan's ceiling height
             if hc is not None:
@@ -464,32 +501,64 @@ class GzSearchEnv(SearchEnv):
             xy, kind, _ = ceiling_obs_from_cloud(top_w, sensor, f * SLAB, self.cmap.height[f])
             self.cmap.add(f, xy, kind)
         self.update_structure()
-        X = bev_features(np.concatenate([obs["top"], obs["bottom"]]), obs["bottom"])
-        logits = self.trav.run(None, {"bev": X[None]})[0][0]
-        pred = logits.argmax(0).astype(np.int8)
-        ev = evidence(X)
-        x, y, _, yaw = obs["pose"]
-        c, s = math.cos(yaw), math.sin(yaw)
-        wx = x + c * CELL_X - s * CELL_Y
-        wy = y + s * CELL_X + c * CELL_Y
-        i = ((wx - self.x0) / RES).astype(int)
-        j = ((wy - self.y0) / RES).astype(int)
-        ok = ev & self.in_grid(i, j)
-        if self.allowed is not None:
-            ok &= self.allowed[np.clip(i, 0, self.nx - 1), np.clip(j, 0, self.ny - 1)]
-        self.known[self.floor][i[ok], j[ok]] = pred[ok]
-        # rubble map (see ROUGH_K): a cell is rubble when >= 30 % of the scans that saw it found >= 1 return in it
-        if getattr(self, "_rough_hit", None) is None:
-            self._rough_hit = np.zeros(self.known.shape, np.int16)
-            self._rough_obs = np.zeros(self.known.shape, np.int16)
-        cnt2 = np.expm1(X[2])
-        okr = ok & (RANGE < 4.0) & ((np.expm1(X[1]) + cnt2) > 0)
-        self._rough_obs[self.floor][i[okr], j[okr]] += 1
-        hit = okr & (cnt2 >= 0.5)
-        self._rough_hit[self.floor][i[hit], j[hit]] += 1
+        # the real robot's v3.1 rules on every cell near the robot (modes.py), from both clouds
+        bot_w = base_to_world(obs["bottom"], obs["pose"])
+        s_bot = base_to_world(np.array([[0.0, 0.0, -LIDAR_Z]]), obs["pose"])[0]
+        if self.modes is None:
+            self.modes = ModeLayer(self.known.shape)
+        self.modes.update(self, f, np.concatenate([top_w, bot_w]), s_bot[2] - f * SLAB, sensor[2] - f * SLAB,
+                          obs["pose"][:2])
+        if not self._hop_air:
+            X = bev_features(np.concatenate([obs["top"], obs["bottom"]]), obs["bottom"])
+            logits = self.trav.run(None, {"bev": X[None]})[0][0]
+            pred = logits.argmax(0).astype(np.int8)
+            ev = evidence(X)
+            x, y, _, yaw = obs["pose"]
+            c, s = math.cos(yaw), math.sin(yaw)
+            wx = x + c * CELL_X - s * CELL_Y
+            wy = y + s * CELL_X + c * CELL_Y
+            i = ((wx - self.x0) / RES).astype(int)
+            j = ((wy - self.y0) / RES).astype(int)
+            ok = ev & self.in_grid(i, j)
+            if self.allowed is not None:
+                ok &= self.allowed[np.clip(i, 0, self.nx - 1), np.clip(j, 0, self.ny - 1)]
+            if f == 0 and self.openings:
+                # under a slab opening TravNet calls floor G a drop (the ceiling is missing over it: never in its
+                # training views from below); floor G has nothing under it [A] (16/12, s3139: boxed in after landing)
+                under = np.zeros(self.known.shape[1:], bool)
+                for o in self.openings:
+                    under |= o["mask"]
+                under = ndimage.binary_dilation(under, np.ones((13, 13), bool))     # + 0.6 m
+                ok &= ~((pred == DROP) & under[np.clip(i, 0, self.nx - 1), np.clip(j, 0, self.ny - 1)])
+            if self._air_map is not None:
+                # cells mapped from the air (behind a low obstacle): from the ground their floor is in the blind
+                # band again, so TravNet's view of them is not used until the robot is close (1.5 m [A])
+                ok &= ~(self._air_map[f][np.clip(i, 0, self.nx - 1), np.clip(j, 0, self.ny - 1)] & (RANGE > 1.5))
+            self.known[self.floor][i[ok], j[ok]] = pred[ok]
+            # rubble map (see ROUGH_K): a cell is rubble when >= 30 % of the scans that saw it found >= 1 return in it
+            if getattr(self, "_rough_hit", None) is None:
+                self._rough_hit = np.zeros(self.known.shape, np.int16)
+                self._rough_obs = np.zeros(self.known.shape, np.int16)
+            cnt2 = np.expm1(X[2])
+            okr = ok & (RANGE < 4.0) & ((np.expm1(X[1]) + cnt2) > 0)
+            self._rough_obs[self.floor][i[okr], j[okr]] += 1
+            hit = okr & (cnt2 >= 0.5)
+            self._rough_hit[self.floor][i[hit], j[hit]] += 1
+        else:
+            # in the air over a low obstacle: TravNet was trained on views from the ground, so what is now seen
+            # behind the obstacle (never seen from the ground: blind band) is mapped by the v3.1 column rule
+            # (cells still unknown, and cells whose floor is seen now for the first time: TravNet's view of those
+            # from the ground had no floor in it)
+            pred = None
+            _, ii, jj, cls, first = self.modes.last
+            m = (cls >= 0) & ((self.known[f][ii, jj] == UNKNOWN) | first[ii, jj])
+            if self.allowed is not None:
+                m &= self.allowed[ii, jj]
+            self.known[f][ii[m], jj[m]] = MAP_LUT[cls[m]]
+            if self._air_map is None:
+                self._air_map = np.zeros(self.known.shape, bool)
+            self._air_map[f][ii[m], jj[m]] = True
         if self.site and f == 0:                 # the yard: geometric rule, entrances (site_mission.py)
-            bot_w = base_to_world(obs["bottom"], obs["pose"])
-            s_bot = base_to_world(np.array([[0.0, 0.0, -LIDAR_Z]]), obs["pose"])[0]
             self.outdoor.update(self, [(top_w, sensor), (bot_w, s_bot)])
             self.doorfinder.update(self, top_w, sensor)
         self.trust_driven()
@@ -497,13 +566,16 @@ class GzSearchEnv(SearchEnv):
         self.t_infer += time.perf_counter() - t0
         if self.ui is not None:
             pts = np.concatenate([obs["top"], obs["bottom"]])
-            self.last_trav = (pred, ev)
+            if pred is not None:
+                self.last_trav = (pred, ev)
             self.last_pts = pts[:: max(1, len(pts) // 5000)]
 
     def _camera(self, obs, yaw):
         t0 = time.perf_counter()
         yaw = obs["pose"][3]                       # the robot's own heading estimate
         self.frames.append((self.floor, self.x, self.y, yaw))
+        if self._hop_air:
+            self.air_frames.add(len(self.frames) - 1)
         boxes, scores = self.det.detect(obs["rgb"])
         keep = scores >= self.gate
         dets = []
@@ -527,6 +599,9 @@ class GzSearchEnv(SearchEnv):
         for ev in self.events[len(getattr(self, "_logged", [])):]:
             if ev[0] == "confirmed":
                 self.log(f"  t={ev[1]:5.0f}s SURVIVOR CONFIRMED at ({ev[2].pos[0]:.1f}, {ev[2].pos[1]:.1f}) floor {ev[2].floor}")
+            elif ev[0] in ("hop_up", "hop_down"):
+                self.log(f"  t={ev[1]:5.0f}s " + ("HOP: up over a low obstacle (v3.1 fly-over rule, LiDAR)" if ev[0] == "hop_up"
+                                                   else "HOP: landed") + f" at ({ev[2][0]:.1f}, {ev[2][1]:.1f})")
         self._logged = list(self.events)
         if self.ui is not None:
             self.last_rgb, self.last_dets = obs["rgb"], dets
@@ -699,6 +774,11 @@ def main():
         import pickle
         with open(out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}_v16trace.pkl", "wb") as fh:
             pickle.dump({"seed": a.seed, "speed": a.speed, "calls": env.v16_trace}, fh)
+        if env.modes is not None:                    # the maps at the end, for checking the mode layer offline
+            np.savez_compressed(out / f"gz_mission_s{a.seed}_{a.policy}{a.tag}_v16trace_maps.npz",
+                                known=env.known, indoor=env.indoor, area=np.stack([env.search_area(g) for g in (0, 1)]),
+                                v=env.modes.v, n=env.modes.n, floor=env.modes.floor, tall=env.modes.tall,
+                                driven=env.driven, x0=env.x0, y0=env.y0)
     plot([s], [a.policy], {a.policy: env}, tag)
     if ui is not None:
         ui.final(env, s)

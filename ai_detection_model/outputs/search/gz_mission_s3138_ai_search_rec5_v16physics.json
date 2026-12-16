@@ -1,0 +1,202 @@
+{
+ "frames": 4486,
+ "collision_frames": 0,
+ "over_opening_frames": 0,
+ "max_depth_m": 0.0,
+ "hops_live": 2,
+ "hops_contact": 0,
+ "crawls_live": 0,
+ "crawls_contact": 0,
+ "crouches_live": 3,
+ "crouches_contact": 0,
+ "floor_flights": 2,
+ "rule_frames": 0,
+ "turns_skipped": 0,
+ "hold_calls": 15,
+ "tight_hops": 0,
+ "shortcuts": 0,
+ "flight_from_here": 0,
+ "backed_off": 1,
+ "takeoff_moved": 0,
+ "landing_moved": 1,
+ "landing_ahead": 0,
+ "landing_drive_back": 2,
+ "replants": 0,
+ "long_hops": 0,
+ "unresolved": 0,
+ "hops_planned": 2,
+ "looks_skipped": 1,
+ "looks_flown": 0,
+ "crouches_overhang": 2,
+ "contacts_driven_round": 1,
+ "contacts": {},
+ "incidents": [],
+ "transitions": [
+  {
+   "kind": "CROUCH",
+   "why": "LiDAR RULE: OVERHANG AHEAD",
+   "x": 5.17,
+   "y": 4.9,
+   "floor": 0
+  },
+  {
+   "kind": "CROUCH",
+   "why": "LiDAR RULE: OVERHANG AHEAD",
+   "x": 3.15,
+   "y": -0.07,
+   "floor": 0
+  },
+  {
+   "kind": "CROUCH",
+   "why": "LiDAR RULE",
+   "x": 2.42,
+   "y": -2.09,
+   "floor": 0,
+   "gap": 0.502
+  },
+  {
+   "kind": "CROUCH",
+   "why": "LiDAR RULE",
+   "x": 2.82,
+   "y": -2.29,
+   "floor": 0,
+   "gap": 0.563
+  },
+  {
+   "kind": "FLY OVER",
+   "why": "LiDAR RULE: LOW OBSTACLE",
+   "x": 7.85,
+   "y": -1.07,
+   "floor": 0,
+   "to": [
+    9.84,
+    0.65
+   ],
+   "obstacle": [
+    9.32,
+    -0.39
+   ]
+  },
+  {
+   "kind": "FLOOR FLIGHT",
+   "why": "up",
+   "x": 13.03,
+   "y": 0.21,
+   "floor": 0
+  },
+  {
+   "kind": "FLOOR FLIGHT",
+   "why": "down",
+   "x": 14.84,
+   "y": 0.98,
+   "floor": 1
+  },
+  {
+   "kind": "FLY OVER",
+   "why": "LiDAR RULE: LOW OBSTACLE",
+   "x": 9.9,
+   "y": 1.65,
+   "floor": 0,
+   "to": [
+    8.03,
+    2.4
+   ],
+   "obstacle": [
+    8.51,
+    2.08
+   ]
+  },
+  {
+   "kind": "CROUCH",
+   "why": "LiDAR RULE",
+   "x": 5.3,
+   "y": 3.79,
+   "floor": 0,
+   "gap": 0.507
+  }
+ ],
+ "barrier_check": {
+  "transitions": [
+   {
+    "kind": "CROUCH",
+    "why": "LiDAR RULE: OVERHANG AHEAD",
+    "x": 5.17,
+    "y": 4.9,
+    "floor": 0,
+    "at": "fallen lintel in front of north door A"
+   },
+   {
+    "kind": "CROUCH",
+    "why": "LiDAR RULE: OVERHANG AHEAD",
+    "x": 3.15,
+    "y": -0.07,
+    "floor": 0,
+    "at": "beam across the west room"
+   },
+   {
+    "kind": "CROUCH",
+    "why": "LiDAR RULE",
+    "x": 2.42,
+    "y": -2.09,
+    "floor": 0,
+    "at": "beam across the west room"
+   },
+   {
+    "kind": "CROUCH",
+    "why": "LiDAR RULE",
+    "x": 2.82,
+    "y": -2.29,
+    "floor": 0,
+    "at": "beam across the west room"
+   },
+   {
+    "kind": "FLY OVER",
+    "why": "LiDAR RULE: LOW OBSTACLE",
+    "x": 7.85,
+    "y": -1.07,
+    "floor": 0,
+    "at": "debris ridge across the east room"
+   },
+   {
+    "kind": "FLOOR FLIGHT",
+    "why": "up",
+    "x": 13.03,
+    "y": 0.21,
+    "floor": 0,
+    "at": "slab opening"
+   },
+   {
+    "kind": "FLOOR FLIGHT",
+    "why": "down",
+    "x": 14.84,
+    "y": 0.98,
+    "floor": 1,
+    "at": "slab opening"
+   },
+   {
+    "kind": "FLY OVER",
+    "why": "LiDAR RULE: LOW OBSTACLE",
+    "x": 9.9,
+    "y": 1.65,
+    "floor": 0,
+    "at": "debris ridge across the east room"
+   },
+   {
+    "kind": "CROUCH",
+    "why": "LiDAR RULE",
+    "x": 5.3,
+    "y": 3.79,
+    "floor": 0,
+    "at": "fallen lintel in front of north door A"
+   }
+  ],
+  "not_at_a_barrier": 0,
+  "barriers_used": [
+   "beam across the west room",
+   "debris ridge across the east room",
+   "fallen lintel in front of north door A",
+   "slab opening"
+  ],
+  "barriers_not_used": []
+ }
+}

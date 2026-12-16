@@ -32,6 +32,8 @@ A missing building is generated automatically the first time.
 | any other number | a new random building | yes |
 | **1137** | **scenario**: building 137 + a 14-15 cm ridge of rubble across floor 0 at x = 5.1 m (no way round it): the real robot must fly over it on the same floor (`tools/make_world.py`, `SCENARIOS`) | demo of the same-floor flight |
 | **2137** | **test site**: building 137 in a yard. The robot starts on the team's base pad 6.5 m west of it (tent, generator, vehicle, barriers). 3 entrances: the west door buried by a 0.5-1 m heap of masonry, south doors A (x 2.2) and B (x 9.0, small rubble in front). The robot finds the entrances itself, goes in, searches and returns to the base (`tools/make_world.py`, `SITES`; `ai/site_mission.py`) | demo of entry choice and return to base |
+| **3138** | **test site with designed barriers**: building 138 (tidied: rubble 0.6-1.4 cm chips, its debris pile a solid 1.2-1.6 m heap, no tilted slab), base 5 m NORTH. Way in: north door A, whose lintel has fallen 0.6 m in front of it onto two debris blocks (underside 0.50 m): **crouch** under it to enter. North door B and the west door are buried (1.3-1.7 m). Inside: the building's own beam (0.50 m: **crouch**) and a debris ridge 0.36-0.42 m high wall to wall across the east room at x = 8.9 m: **fly over** it to reach the east room and the slab opening | demo: crouch in, fly over inside |
+| **3139** | **test site with designed barriers**: building 139 (tidied the same way), base 5 m EAST. Way in: a new east door behind a U of debris 0.40-0.45 m high, 2.4 m out from the facade and closed to it: **fly over** to enter. The west door and a new south door are buried. Inside: a beam fallen across the partition doorway onto two debris blocks (underside 0.50 m): **crouch** to reach the west room | demo: fly over to get in, crouch inside |
 
 The final recordings (14/12) use **137** (floor change through the slab opening) and **1137** (137 + the ridge:
 same-floor flight over rubble), the buildings the real-robot executor was tuned and checked on. Another seed may show
@@ -99,6 +101,22 @@ entrances (green open, red blocked, grey not seen well enough); the report has a
 status, the one used) and a RETURN line (back at base or not, the way out, how long the way back took).
 Assumptions [A]: the building's walls are straight and axis-aligned in the robot's map (it is put down facing the
 building), and the building is the only structure at the site taller than 2.35 m.
+
+### Test sites 3138 / 3139: designed barriers (crouch under, fly over)
+
+```powershell
+Start-Process wsl -ArgumentList "-d Ubuntu-24.04 -u root -- bash $W/sim_gz/run_mission_sim.sh 3138 --demo"
+python sim_gz/ai/gz_mission.py --seed 3138 --smooth --no-anim --v16-trace --tag _t      # quick test, 2-4 min
+python sim_gz/ai/v16_replay.py outputs/search/gz_mission_s3138_ai_search_t_v16trace.pkl   # real robot, offline
+python sim_gz/ai/gz_mission.py --seed 3138 --smooth --video --v16-trace --tag _rec      # recording, ~16 min
+```
+
+(3139 the same way; restart the simulator before each recording.) The worlds' JSON lists the designed barriers
+(`site.barriers`: name, CROUCH / FLY OVER, where). `v16_replay.py` and a live recording's JSON
+(`real_robot_barrier_check`) match every mode change of the real robot to them: a floor flight belongs to the slab
+opening, anything else is "NOT AT A BARRIER" (the check for "no random transitions"). If you change
+`make_world.py`, delete `data/sim_gz/trav_cache/labels_s<seed>.npz`: the truth map used for scoring is cached.
+Final takes (16/12): `gz_mission_s3138_ai_search_rec5.*` and `gz_mission_s3139_ai_search_rec.*`.
 
 ## 4. Stop
 

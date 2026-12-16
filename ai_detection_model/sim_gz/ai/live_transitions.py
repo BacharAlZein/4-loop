@@ -113,7 +113,10 @@ class TransitionMonitor:
                     break
             top, above, stack = 0.0, math.inf, []
             if not floor_seen:
-                if not len(z) or z[0] >= H_DRIVE + MARGIN:  # only the ceiling: nothing known about the floor
+                # only returns above the lower dome's height and no floor: an overhang (a beam right ahead, the floor
+                # under it hidden by the robot's own body), not something standing on the floor, whose lower part
+                # the lower dome would see [A] (since 16/12: a 0.50 m beam read as a 50 cm obstacle -> FLY OVER)
+                if not len(z) or z[0] >= H_DRIVE + MARGIN or z[0] > BAND_LO + 0.06:
                     rows.append((dist, None, None, None, False))
                     continue
                 top, stack = float(z[0]), [float(z[0])]     # floor hidden: the lowest return stands on it

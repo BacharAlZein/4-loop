@@ -38,16 +38,59 @@ def replay(trace, limit=None, verbose=False):
     return rr, frames
 
 
+KIND_OK = {"CROUCH": ("CROUCH",), "FLY OVER": ("FLY OVER",), "FLY UP TO LOOK": ("FLY OVER",)}
+NEAR = 1.0          # [A] m: a mode change this close to a designed barrier (its box) is that barrier's
+
+
+def barrier_check(trans, truth):
+    """Test sites (make_world.py SITES with 'barriers'): which designed barrier each of the real robot's mode
+    changes belongs to. Floor flights belong to the slab opening; anything else is 'NOT AT A BARRIER'."""
+    site = truth.get("site") or {}
+    bars = site.get("barriers")
+    if not bars:
+        return None
+    h = truth["hole"]
+    rows = []
+    for t in trans:
+        x, y, f = t["x"], t["y"], t.get("floor", 0)
+        bx, by = t.get("obstacle") or (x, y)        # a flight over something: where that is, not the take-off
+        at = None
+        if t["kind"] == "FLOOR FLIGHT":
+            if h["x0"] - 2.0 <= x <= h["x1"] + 2.0 and h["y0"] - 2.0 <= y <= h["y1"] + 2.0:
+                at = "slab opening"
+        else:
+            for b in bars:
+                if b["floor"] == f and b["kind"] in KIND_OK.get(t["kind"], ()) and \
+                        b["x0"] - NEAR <= bx <= b["x1"] + NEAR and b["y0"] - NEAR <= by <= b["y1"] + NEAR:
+                    at = b["name"]
+                    break
+        rows.append({"kind": t["kind"], "why": t["why"], "x": x, "y": y, "floor": f, "at": at or "NOT AT A BARRIER"})
+    stray = [r for r in rows if r["at"] == "NOT AT A BARRIER"]
+    used = sorted({r["at"] for r in rows} - {"NOT AT A BARRIER"})
+    return {"transitions": rows, "not_at_a_barrier": len(stray),
+            "barriers_used": used, "barriers_not_used": [b["name"] for b in bars if b["name"] not in used]}
+
+
 def main():
     p = Path(sys.argv[1])
     trace = pickle.loads(p.read_bytes())
     rr, frames = replay(trace, verbose=True)
     s = rr.stats()
+    from common import load_truth
+    bc = barrier_check(s.get("transitions", []), load_truth(trace["seed"]))
+    if bc is not None:
+        s["barrier_check"] = bc
     out = p.with_name(p.stem.replace("_v16trace", "") + "_v16physics.json")
     out.write_text(json.dumps(s, indent=1, default=float))
     print(json.dumps({k: v for k, v in s.items() if k != "incidents"}, indent=1, default=float))
     for i in s["incidents"][:25]:
         print("  ", i)
+    if bc is not None:
+        print(f"mode changes vs the designed barriers: {len(bc['transitions'])} changes, "
+              f"{bc['not_at_a_barrier']} not at a barrier; barriers used: {bc['barriers_used']}; "
+              f"not used: {bc['barriers_not_used']}")
+        for r in bc["transitions"]:
+            print(f"   {r['kind']:<15} {r['why']:<28} ({r['x']:.1f}, {r['y']:.1f}) floor {r['floor']}: {r['at']}")
     try:
         import matplotlib
         matplotlib.use("Agg")

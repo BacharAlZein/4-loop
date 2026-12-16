@@ -31,4 +31,5 @@ outputs/pipeline_logs/
 outputs/sim_v3_ai/video_tmp/
 outputs/sim_v3_ai/*_shots/
 outputs/search/*_v16trace.pkl
+outputs/search/*_v16trace_maps.npz
 outputs/transitions/transitions_300-399.json

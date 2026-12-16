@@ -112,6 +112,7 @@ works out everything else from its own sensors:
 | safety under position uncertainty | paths keep 0.15 m extra from hazards where they can (a cost, not a hard limit: doorways stay passable) | |
 | the yard outside (test site, from 15/12) | `site_mission.OutdoorMapper`: a LiDAR height rule [A] instead of TravNet (trained only indoors: it calls the street a drop): blocked = returns 0.16-0.55 m high, free = cells a beam crossed below 16 cm on the way to the ground, rubble = returns 5-16 cm; the ceiling map is fed only under a structure (returns 2-6.5 m up within 0.6 m) | site 2137: 0 unsafe moves |
 | the entrances and whether it fits through | `site_mission.DoorFinder`: facades = straight lines of returns 2.35-3.0 m high (the wall above the lintels), outward = where the robot stood when it first saw them; an opening = >= 0.7 m of facade that beams cross 1.2-2.0 m high with no return there; open = a lane >= 0.75 m wide in the 0.25-1.8 m in front, blocked = that area seen without one [A] | site 2137: west door blocked by debris, south door A open (every live run) |
+| where the REAL robot drives, crouches, flies over or must not go (from 16/12) | `modes.py`: the v3.1 decision tree (as `live_transitions.py`) on every 10 cm cell within 3.5 m, from both Airy clouds at every scan, with votes (>= 2 scans, >= 30 %): DRIVE / CROUCH (overhang 0.473-0.565 m) / CRAWL (5-12 cm) / FLY (taller, >= 0.8 m free above) / NOGO (rubble under a beam, overhang < 0.473 m) / WALL (anything 1-2 m up). The planner may cross FLY cells in the air (slowly: x 12 the driving time, + 5 s up and 5 s down), takes off within 0.30 m of them and lands >= 0.60 m past them; from the air (0.6 m up) the lower Airy sees the floor behind the obstacle (blind band from the ground) and maps it by the same rule. Never over a possible survivor (1 m) | sites 3138 / 3139: the real robot's mode changes all at the designed barriers |
 | when to go back, and which way | `site_mission.SiteMission`: back to base when the search is complete or when the time left only just covers the way back (driving time along the planned path x 1.25 + 45 s, a flight down included); the quickest known way, through any door | 100 buildings: 100 % back at the start, search results unchanged |
 
 Fusion fix: a LiDAR cluster more than 1 m beyond where the box's bottom edge meets the floor is the wall *behind* a
@@ -184,6 +185,27 @@ the reserve sends it back from floor 1 at 158 s, it flies down and is on the pad
 [83-94], 96 % found, 0 false, 0 unsafe), 100 % [96-100] back at the start within the budget, way back 48 s on
 average (longest 126 s), 4 returns forced by the reserve (all 4 had found everyone). `_site.*` is an earlier take
 of the same mission (map view cut off at the yard): not for the presentation.
+
+Test sites 3138 / 3139 (16/12/2026, designed barriers, `make_world.py` `SITES`): two buildings in a yard whose
+barriers make the real robot crouch or fly, outside to get in and inside to go on. Buildings 138 / 139 are tidied
+(rubble chips 0.6-1.4 cm, the debris pile a solid 1.2-1.6 m heap, no tilted slab), so that no mode change happens
+anywhere else. 3138: base north; door A behind a lintel fallen 0.6 m in front of it (underside 0.50 m: crouch), door B
+and the west door buried; inside the beam (crouch) and a 0.36-0.42 m debris ridge wall to wall across the east room
+(fly over). 3139: base east; the east door behind a U of 0.40-0.45 m debris 2.4 m deep (fly over to get in), the
+south and west doors buried; inside a beam fallen across the partition doorway (crouch). `v16_replay.py` matches
+every mode change of the real robot to the barriers in the world's JSON (`site.barriers`; a floor flight to the slab
+opening) and prints any other as NOT AT A BARRIER. `gz_mission_s3138_ai_search_rec5.*`: 2/2, 0 false, 0 unsafe, in
+at T+0.4 min under the lintel, V1 at T+0.5 min, over the ridge once, V2 at T+1.9 min, floor 1 searched, back over the
+ridge and out under the lintel, on the pad at 440 s (way back 35 s), 139 m, position error 27 / 56 cm; real robot: 9
+mode changes, all at a barrier (lintel 2, beam 3, ridge 2, slab opening 2), all by the LiDAR rule, 4,486 frames, 0
+collisions, 0 contact hops or crawls, 0 unresolved. Earlier takes of 3138 (`_rec` to `_rec4`, kept local) are not
+for the presentation: 1 m flights beside the ridge after a look, two contact crawls (a doorway turn, a turn between
+the lintel and the facade), a buried survivor not confirmed (1/2), a 0.6 m "held up" flight; all fixed since (see
+`docs/SESSION_HISTORY_2026-12-13.md`, 16/12). `gz_mission_s3139_ai_search_rec.*`: 2/2, 0 false, 0 unsafe; it finds the east
+door behind the U, flies up over the debris to look and lands inside the U, in at T+0.8 min; V1 at T+0.8 min, V2 at
+T+1.2 min (crouching under the fallen beam into the west room), floor 1 searched, back on the pad at 470 s (out over
+the U, way back 68 s), 157 m, position error 15 / 27 cm; real robot: 8 mode changes, all at a barrier (U 2, beam 4,
+slab opening 2), all by the LiDAR rule, 4,610 frames, 0 collisions, 0 contact hops or crawls, 0 unresolved.
 
 Natural-motion settings (`AISearchPolicy` defaults since 13/12/2026, chosen for the presentation video): a stop costs
 6 s and a half turn before setting off 4 s, no 0.1-1 m shuffles, 2 second looks per detection, a 360 deg scan only

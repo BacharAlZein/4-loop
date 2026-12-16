@@ -135,9 +135,11 @@ class AISearchPolicy:
         self.belief = np.ones((2, env.nx, env.ny))
         self.pd_mean = lambda d: p_detect(env.model, d, False) * (0.6 + 0.4 * env.model["buried_factor"])
 
-    def _rays(self, env, f, x, y, angles, rmax):
+    def _rays(self, env, f, x, y, angles, rmax, air=None):
         """Cells along each ray through the robot's map (unknown = transparent), up to 0.3 m past the first
-        known obstacle (the visible surface of a body is a few cells deep). Returns i, j, dist, ray id."""
+        known obstacle (the visible surface of a body is a few cells deep). Returns i, j, dist, ray id.
+        air: per viewpoint (or one bool), in the air over a low obstacle (live mode layer): it sees over the
+        obstacles it may fly over."""
         d = np.arange(0.05, rmax, 0.05)
         px = x[..., None, None] + np.cos(angles)[..., :, None] * d if np.ndim(x) else x + np.cos(angles)[:, None] * d
         py = y[..., None, None] + np.sin(angles)[..., :, None] * d if np.ndim(y) else y + np.sin(angles)[:, None] * d
@@ -145,7 +147,12 @@ class AISearchPolicy:
         j = ((py - env.y0) / RES).astype(int)
         ok = env.in_grid(i, j)
         ic, jc = np.clip(i, 0, env.nx - 1), np.clip(j, 0, env.ny - 1)
-        blocked = (env.known[f][ic, jc] == BLOCKED) | ~ok
+        blocked = env.known[f][ic, jc] == BLOCKED
+        fly = env.fly_cells(f) if air is not None else None
+        if fly is not None and np.any(air):
+            a = np.asarray(air, bool)
+            blocked &= ~(fly[ic, jc] & (a[..., None, None] if a.ndim else a))
+        blocked |= ~ok
         first = np.where(blocked.any(-1), blocked.argmax(-1), blocked.shape[-1] - 1)
         k = np.arange(len(d))
         vis = (k <= first[..., None] + int(0.3 / 0.05)) & ok
@@ -160,13 +167,14 @@ class AISearchPolicy:
                 self._cleared.add(id(tr))
                 gx, gy = env.cell_xy(np.arange(env.nx)[:, None], np.arange(env.ny)[None, :])
                 self.belief[tr.floor][np.hypot(gx - tr.pos[0], gy - tr.pos[1]) < SAME_PERSON_M] = 0.0
-        for f, x, y, yaw in env.frames[self.seen_frames:]:
-            key = self._view_key(f, x, y, yaw)
+        for n, (f, x, y, yaw) in enumerate(env.frames[self.seen_frames:], start=self.seen_frames):
+            air = n in env.air_frames
+            key = self._view_key(f, x, y, yaw) + (("air",) if air else ())
             if key in self.used_views:
                 continue
             self.used_views.add(key)
             ang = yaw + np.linspace(-HFOV / 2, HFOV / 2, 24)
-            i, j, d, vis = self._rays(env, f, x, y, ang, CAM_R)
+            i, j, d, vis = self._rays(env, f, x, y, ang, CAM_R, air=air if air else None)
             ii, jj, dd = i[vis], j[vis], d[vis]
             # each cell once per frame, with its nearest distance
             key = ii * env.ny + jj
@@ -202,12 +210,20 @@ class AISearchPolicy:
         cand = np.argwhere(reach)
         cx, cy = env.cell_xy(cand[:, 0], cand[:, 1])
         options = []
+        # test site (a yard round the building): a sighting outside the building's search area (the base's tent,
+        # vehicle...) is not a survivor to verify; going back out for it turned the robot round in a doorway
+        # (16/12, s3138) [A] survivors are inside
+        area = env.search_area(f) if getattr(env, "site", None) else None
         for tr in env.tracks:
             vmax = self.verify_max
             if self.verify_strong and tr.hits >= self.verify_strong[0]:
                 vmax = max(vmax, self.verify_strong[1])
             if tr.floor != f or tr.confirmed or self.verify_tries.get(id(tr), 0) >= vmax:
                 continue
+            if area is not None:
+                ti, tj = env.cell_of(tr.pos[0], tr.pos[1])
+                if not (env.in_grid(ti, tj) and area[ti, tj]):
+                    continue
             r = np.hypot(cx - tr.pos[0], cy - tr.pos[1])
             seen_from = np.array(tr.views[-1])
             a_prev = math.atan2(seen_from[1] - tr.pos[1], seen_from[0] - tr.pos[0])
@@ -242,7 +258,10 @@ class AISearchPolicy:
             C = np.unique(np.concatenate([cand[pick], fr]), axis=0) if len(fr) else cand[pick]
             cx, cy = env.cell_xy(C[:, 0], C[:, 1])
             ang = np.linspace(-math.pi, math.pi, self.n_rays, endpoint=False)
-            i, j, d, vis = self._rays(env, f, cx, cy, np.broadcast_to(ang, (len(C), self.n_rays)), max(CAM_R, 6.0))
+            L = env.layer(f)
+            air = L["air"][C[:, 0], C[:, 1]] if L is not None else None
+            i, j, d, vis = self._rays(env, f, cx, cy, np.broadcast_to(ang, (len(C), self.n_rays)), max(CAM_R, 6.0),
+                                      air=air)
             pdv = np.interp(d, [0, 2, 4, 6, 8], [self.pd_mean(1), self.pd_mean(1), self.pd_mean(3), self.pd_mean(5), self.pd_mean(7)])
             dom = env.indoor[f]
             gain_ray = (self.belief[f][i, j] * dom[i, j] * pdv * vis).sum(-1)              # [C, rays]
@@ -258,9 +277,10 @@ class AISearchPolicy:
             # no expected gain from a viewpoint already used (see used_views)
             for k in range(len(C)):
                 face_k = ang[(h[k] + w // 2) % self.n_rays]
-                if self._view_key(f, cx[k], cy[k], face_k) in self.used_views:
+                tag = ("air",) if air is not None and air[k] else ()
+                if self._view_key(f, cx[k], cy[k], face_k) + tag in self.used_views:
                     g_single[k] = 0.0
-                n_used = sum(self._view_key(f, cx[k], cy[k], a) in self.used_views for a in ang[::self.n_rays // 12])
+                n_used = sum(self._view_key(f, cx[k], cy[k], a) + tag in self.used_views for a in ang[::self.n_rays // 12])
                 g_spin[k] *= 1.0 - n_used / 12.0
             explore = self.explore_w * unk_ray.sum(1)
             t = T[C[:, 0], C[:, 1]] + self.stop_s

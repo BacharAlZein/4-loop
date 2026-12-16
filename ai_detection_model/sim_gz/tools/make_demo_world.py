@@ -14,8 +14,10 @@ Differences from the normal world, and why they do not change the experiment:
         world and building   default flags      seen by every camera / LiDAR
         Gazebo robot body    flags 0x1          seen by its own camera + LiDARs (as in training), NOT by the chase camera
         real robot (v1.6)    flags 0x2          seen ONLY by the chase camera
-    so the AI's camera and both Airy clouds are exactly what they were. It casts no shadows either (a shadow
-    would show in the robot's camera). --no-v16 leaves it out.
+    so the AI's camera and both Airy clouds are exactly what they were, except for the robot's own shadow: the
+    real robot casts it, the hidden Gazebo robot body does not (since 16/12: under the sun outside, the box's
+    shadow beside a real robot without one made it look as if it floated). The robot's camera therefore sees the
+    real robot's shadow, as it would on the real robot. --no-v16 leaves it out.
 """
 
 from __future__ import annotations
@@ -59,8 +61,10 @@ def demo_model(v16: bool) -> str:
     sdf = sdf.replace('<model name="morphobot_airy">', '<model name="morphobot_airy_demo">')
     chase = CHASE.replace("VISMASK_CHASE", f"<visibility_mask>{ALL & ~ROBOT_FLAGS}</visibility_mask>" if v16 else "")
     if v16:
-        # the Gazebo robot's own body: seen by its sensors (unchanged data), hidden from the chase camera
-        sdf = re.sub(r"(<visual name=\"[^\"]*\">)", rf"\1<visibility_flags>{ROBOT_FLAGS}</visibility_flags>", sdf)
+        # the Gazebo robot's own body: seen by its sensors (unchanged data), hidden from the chase camera, no
+        # shadow (the real robot casts it)
+        sdf = re.sub(r"(<visual name=\"[^\"]*\">)", rf"\1<visibility_flags>{ROBOT_FLAGS}</visibility_flags>"
+                     r"<cast_shadows>0</cast_shadows>", sdf)
         # its sensors never see the real-robot model
         mask = f"<visibility_mask>{ALL & ~V16_FLAGS}</visibility_mask>"
         sdf = sdf.replace("<camera>", "<camera>" + mask).replace("<lidar>", "<lidar>" + mask)
@@ -85,7 +89,7 @@ def v16_models() -> str:
         for j, m in enumerate(meshes):
             c = m["color"]
             r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))
-            vis.append(f'<visual name="v{j}"><visibility_flags>{V16_FLAGS}</visibility_flags><cast_shadows>0</cast_shadows>'
+            vis.append(f'<visual name="v{j}"><visibility_flags>{V16_FLAGS}</visibility_flags><cast_shadows>1</cast_shadows>'
                        f'<geometry><mesh><uri>model://morphobot_v16/meshes/{m["mesh"]}</uri></mesh></geometry>'
                        f'<material><ambient>{r:.3f} {g:.3f} {b:.3f} 1</ambient><diffuse>{r:.3f} {g:.3f} {b:.3f} 1</diffuse>'
                        f'<specular>0.2 0.2 0.2 1</specular></material></visual>')
