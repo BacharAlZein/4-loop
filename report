@@ -1,0 +1,2353 @@
+# AI-Driven 3D-Printable Multi-Modal Robot for
+
+# Autonomous Terrestrial-Aerial Obstacle
+
+# Avoidance
+
+```
+by
+Ahmad Hassan (ahh606@student.bau.edu.lb)
+Ali Yehya (ahy641@student.bau.edu.lb)
+Bachar Al Zein (bba333@student.bau.edu.lb)
+Mohamad Fakih (mtf145@student.bau.edu.lb)
+```
+## Final Year Project II
+
+Submitted in Partial Fulfillment of the Requirements for the Degree of Bachelor's in Computer
+Engineering
+
+```
+Department of Electrical & Computer Engineering
+Faculty of Engineering
+```
+```
+Supervised by
+Prof. Ali M. Haidar
+Head of Electrical & Computer Engineering Department
+```
+```
+Fall 2026- 2027
+```
+
+## Acknowledgments
+
+We thank our project supervisor, Prof. Ali Haidar, for his guidance and feedback through both
+stages of this project. We thank the Electrical and Computer Engineering Department at Beirut
+Arab University for the knowledge, technical support and learning environment behind this
+work. Finally, we thank our families and friends for their support throughout our studies.
+
+
+## Abstract
+
+This report presents the second stage of a transformable ground-air robot. The robot drives on
+four 400 mm wheels. When the ground route is blocked, it folds its arms by 90°, turns the wheels
+into propeller ducts and flies over the obstacle. Final Year Project I defined the concept, the
+terrain classifier and the parts list. Final Year Project II turns that concept into a checked
+engineering design: a replaced set of electronics, a power and control circuit board, a physics
+simulator, and a stress-test campaign.
+
+The flight controller, microcontroller and LiDARs were replaced, and the Raspberry Pi was
+removed. The changes raise the flight mass from 3.90 kg to an estimated 4.41 kg and lower the
+thrust-to-weight ratio from 2.46 to 2.17, still above the required 2.0. The power board carries five
+switching converters and 222 parts on four layers. All its connections are routed with no design-
+rule errors, but it still needs wider copper and other corrections before manufacture.
+
+The simulator models rigid-body motion, contact, servos, rotors, battery, sensors and the full
+mission logic at 1 kHz. The main campaign contains 2,840 simulated missions. With the updated
+parts, 495 of 500 randomised missions succeeded (99.0 %, 95 % confidence interval 97.7 to 99.
+%). Stress testing found limits that normal tests had not shown. The N20 wheel motor stalls on
+the required 10° slope at the new mass. The hip servos hold the crouch at 94 % of their
+continuous rating. The robot cannot safely cross gaps of about 0.10 to 0.35 m. The rear wheels
+can strike the obstacle when the robot lands short; one attempted correction for this fault was
+tested and did not solve it.
+
+All results come from calculation, circuit simulation and our own planar simulator. Gazebo,
+finite-element, bench and flight results are not yet available, and labelled spaces are provided for
+them.
+
+**Keywords:** transformable robot, UAV, UGV, power electronics, PCB design, mobile robot
+simulation, stress testing, Monte Carlo, MobileNetV2.
+
+
+## Table of Contents
+
+
+
+
+
+
+
+
+- I. Introduction
+   - I.1 Background and Problem
+   - I.2 From FYP I to FYP II
+   - I.3 Objectives
+   - I.4 Scope and Evidence Levels
+   - I.5 Project Record
+- II. Requirements and Standards
+   - II.1 System Requirements
+   - II.2 Standards Considered
+   - II.3 Safety and Ethics
+- III. System Architecture
+   - III.1 Overview
+   - III.2 Network and Timing
+   - III.3 Operating Modes......................................................................................................................
+   - III.4 Pre-arm Interlocks
+- IV. Mechanical Design and Structural Analysis
+   - IV.1 Layout
+   - IV.2 Transformation Sequence
+   - IV.3 Mass Ledger
+   - IV.4 Thrust Margin
+   - IV.5 Joint Torque in the Crouch
+   - IV.6 Arm Strength and Stiffness
+   - IV.7 Wheel Drive
+- V. Parts Replacement and Design Changes
+   - V.1 Why Parts Were Replaced
+   - V.2 Changes Inside the Power Board
+   - V.3 Options Rejected
+   - V.4 Effect on the Whole Robot
+- VI. Electrical Power System Design
+   - VI.1 Power Tree
+   - VI.2 Converter Design
+   - VI.3 Control-Loop Stability
+   - VI.4 Input Protection
+   - VI.5 LTspice Verification
+- VII. Schematic and Circuit Board
+   - VII.1 Schematic
+   - VII.2 Automatic Schematic Checks
+   - VII.3 Board Layout
+   - VII.4 Copper Width Check
+   - VII.5 Work Needed Before Manufacture
+- VIII. Perception, Navigation and Control
+   - VIII.1 Terrain Classifier
+   - VIII.2 Decision Rules
+   - VIII.3 Stopping Distance
+   - VIII.4 State Estimation
+   - VIII.5 Ground and Flight Control
+- IX. Simulation Development
+   - IX.1 Why We Built a Simulator
+   - IX.2 Versions
+   - IX.3 Model
+   - IX.4 Model Checks
+   - IX.5 Model Limits
+- X. Gazebo, ROS 2 and PX4 Simulation
+   - X.1 Status and Purpose
+   - X.2 Software
+   - X.3 Robot Model Data
+   - X.4 Interfaces
+   - X.5 Test Procedure
+   - X.6 Figures to Insert
+   - X.7 Results to Fill In
+- XI. Test Plan and Hardware Test Records
+   - XI.1 Test Levels
+   - XI.2 Bench Test Record
+- XII. Simulation Tests and Requirement Check
+   - XII.1 Method
+   - XII.2 Rescue Mission
+   - XII.3 Results by Scenario
+   - XII.4 Requirement Check
+- XIII. Stress Testing
+   - XIII.1 Method
+   - XIII.2 Payload and Thrust
+   - XIII.3 Wind
+   - XIII.4 Obstacle Size
+   - XIII.5 Servo Strength
+   - XIII.6 Slope and Grip
+   - XIII.7 Injected Faults
+   - XIII.8 Randomised Missions and the Landing Fault
+   - XIII.9 Electrical Stress
+- XIV. Discussion, Risks and Cost
+   - XIV.1 What the Results Mean
+   - XIV.2 Limitations
+   - XIV.3 Risks
+   - XIV.4 Cost
+- XV. Conclusion and Future Work
+   - XV.1 Conclusion
+   - XV.2 Status of the Objectives
+   - XV.3 Next Steps
+- References
+- Appendix A. ESP32-S3 Pin Map
+- Appendix B. Bill of Materials of the Power Board
+- Appendix C. Test Scenarios and Campaign Size
+- Appendix D. Netlist Tests
+- Appendix E. How to Repeat the Simulations
+- Appendix F. Image Slots to Complete
+- Figure 1. Transformation sequence from driving to flight and back (team CAD model) Table of Figures
+- Figure 2. Updated system architecture..........................................................................................
+- Figure 3. Main states of the mission supervisor
+- Figure 4. Exploded view of the CAD model with the FYP I electronics
+- parts, before the December update Figure 5. Labelled flight configuration and X-ray view. The electronics shown are the FYP I
+- Figure 6. Mass change caused by each replacement
+- Figure 7. Thrust-stand setup and measured thrust (to be inserted)
+- Figure 8. Finite-element analysis of the arm (to be inserted)
+- Figure 9. Printed prototype parts (to be inserted)
+- lighter robot usually climbs the step, while the heavier one flies over it Figure 10. Mean energy per mission with the 25GA-370 wheel motor, 10 runs per bar. In S02 the
+- Figure 11. Power distribution of the updated robot
+- Figure 12. LTspice result for the compressed mission with the FYP I parts
+- Figure 13. Output ripple of the supplies in hover (LTspice)
+- connectors. The full-size vector file is kept with the project Figure 14. Upper part of the full schematic: input protection, converters, wheel drive, control and
+- changed to 10 V types) Figure 15. Schematic of the 5 V converter (2 December revision; the output capacitors were later
+- Figure 16. Current board layout with tracks (13 December 2026)
+- Figure 17. Detail of the wheel drivers, wheel connectors, LiDAR timing and output terminals
+- update Figure 18. 3D view of the earlier board revision (4 December), before the ESP32-S3 and LiDAR
+- Figure 19. Unrouted connections after each layout step
+- Figure 20. Widest routed track and required track width of the power nets
+- Figure 21. Assembled power board (to be inserted)
+- Figure 22. Sample images of the two terrain classes (FYP I dataset)
+- Figure 23. Training and validation accuracy of the classifier (FYP I result)
+- Figure 24. Confusion matrix of the classifier (FYP I result)
+- Figure 25. Classifier running on the Jetson Nano (to be inserted)................................................
+- Figure 26. Four stages of simulator development
+- Figure 27. Simulator v3.0: search of a damaged building
+- Figure 28. Calculation loop of simulator v2.1
+- full range Figure 29. Effect of the integration step, 10 runs per point. Lines show the mean and bands the
+- Figure 30. Planned Gazebo, ROS 2 and PX4 structure
+- Figure 31. Robot in driving mode in the Gazebo world (to be inserted)
+- Figure 32. Transformation sequence in Gazebo (to be inserted)
+- Figure 33. Obstacle crossing in Gazebo (to be inserted)
+- Figure 34. LiDAR point cloud and planned path in RViz 2 (to be inserted)
+- Figure 35. ROS 2 node graph (to be inserted)
+- Figure 36. Commanded and actual flight path in Gazebo (to be inserted)
+- Figure 37. Comparison of Gazebo with the project simulator (to be inserted)
+- Figure 38. Bench tests (to be inserted)
+- Figure 39. Assembled robot (to be inserted)
+- Figure 40. Tethered hover test (to be inserted)
+- Figure 41. Rescue mission R01 (a to e) and wall crossing S03 (f) in simulator v2.1
+- joint load and battery power Figure 42. Rescue mission R01 with the updated parts: height, joint angles of one leg, highest
+- Figure 43. Wall crossing S03 with the updated parts: true and estimated path of the body
+- Figure 44. Effect of flight mass on mission success and thrust command, S03
+- Figure 45. Effect of thrust loss on margin and peak command, S03, 3.90 kg
+- Figure 46. Effect of wind on mission success and tracking error, S03
+- Figure 47. Outcome for different wall heights (N20) and gap widths (25GA-370)
+- Figure 48. Effect of servo stall torque, and holding torque against crouch angle
+- mission Figure 49. Calculated stall slope for both wheel motors, and effect of wheel friction on the ramp
+- Figure 50. Spread of clearance, tracking error and landing error in the 500 randomised missions
+- Table 1. Open items from FYP I and their status at the end of FYP II......................................... Table of Tables
+- Table 2. Evidence level of each part of the work
+- Table 3. Main technical steps in FYP II
+- Table 4. System requirements
+- Table 5. Standards used as design guidance
+- Table 6. Responsibility of each computer.....................................................................................
+- Table 7. Main geometry used in the calculations
+- Table 8. Flight mass before and after the parts replacement
+- Table 9. Calculated arm loads
+- Table 10. Main parts replaced in FYP II.......................................................................................
+- Table 11. Component changes found by the design checks
+- Table 12. System effect of the replacement
+- Table 13. Converter ratings and loads
+- Table 14. Converter operating point and current limit
+- Table 15. Crossover frequency and phase margin of the converter loops
+- Table 16. LTspice supply voltage results
+- Table 17. LTspice battery and load results
+- Table 18. Board data
+- Table 19. Classifier metrics calculated from the confusion matrix
+- Table 20. Rules that select the movement mode...........................................................................
+- Table 21. Simulator versions
+- Table 22. Planned software set-up
+- Table 23. Parameters for the Gazebo robot model
+- Table 24. Planned ROS 2 topics
+- Table 25. Gazebo scenario results (to be filled in)
+- Table 26. Gazebo performance summary (to be filled in)
+- Table 27. Test levels and status on 16 December
+- Table 28. Bench tests (to be filled in)
+- updated robot Table 29. Scenario results with the 25GA-370 wheel motor; worst values and energy are for the
+- Table 30. Requirement check for the updated robot (calculation and planar simulation only)
+- Table 31. Limits found by stress testing
+- Table 32. Behaviour with injected faults, all robot and motor versions
+- Table 33. Randomised mission results..........................................................................................
+- Table 34. Same 500 missions with the first correction
+- Table 35. Highest electrical loads and remaining margin.............................................................
+- Table 36. Main technical risks
+- Table 37. Items affected by the parts replacement
+- Table 38. Status of the FYP II objectives
+- Table 39. ESP32-S3 pin use on the power board..........................................................................
+- Table 40. Parts on the power board (222 parts, 48 lines)
+- Table 41. Scenario definitions
+- because the factor is raised past its limit Table 42. Size and outcome of each test group. Failures in the stress groups are intended,
+- Table 43. Automatic netlist tests and results
+- Table 44. Open image slots
+- Equation 1. Thrust-to-weight ratio of the updated robot Table of Equations
+- Equation 2. Holding torque of one hip in the crouch
+- Equation 3. Bending stress, tip deflection and tip angle of the arm
+- Equation 4. Motor torque needed on a slope
+- Equation 5. Output voltage of each converter
+- Equation 6. Inductor ripple current
+- Equation 7. Highest board input current
+- Equation 8. IPC-2221 current capacity of an outer track (A in square mil)
+- Equation 9. Relative cost of a depthwise separable convolution
+- Equation 10. Stopping distance at cruise speed
+- Equation 11. Prediction step of the filter
+- Equation 12. Correction step of the filter......................................................................................
+- Equation 13. Wheel speeds for skid steering
+- Equation 14. Horizontal position control
+- Equation 15. Total thrust command
+- Equation 16. Flight path segment
+- Equation 17. Planar rigid-body motion
+- Equation 18. Contact model
+- Equation 19. Rotor and wheel-motor models
+- Equation 20. Battery model
+- Equation 21. Wilson confidence interval
+
+
+## List of Abbreviations
+
+**BOM** Bill of materials
+**CI** Confidence interval
+**COM** Centre of mass
+**DRC** Design-rule check (PCB)
+**EKF / KF** Extended Kalman filter / Kalman filter
+**ERC** Electrical-rule check (schematic)
+**ESC** Electronic speed controller
+**FEA** Finite-element analysis
+**GNSS** Global navigation satellite system
+**IMU** Inertial measurement unit
+**LiPo** Lithium-polymer battery
+**PPS / GPRMC** Pulse-per-second signal / GNSS time sentence, used for time synchronisation
+**PTC** Resettable fuse
+**PWM** Pulse-width modulation
+**RMSE** Root-mean-square error
+**SITL** Software-in-the-loop simulation
+**SOC** State of charge
+**T/W** Thrust-to-weight ratio
+**TVS** Transient-voltage suppressor
+**UAV / UGV** Unmanned aerial vehicle / unmanned ground vehicle
+
+
+## I. Introduction
+
+### I.1 Background and Problem
+
+Wheeled robots are efficient but stop at stairs, rubble and gaps. Multirotors cross these easily but
+use far more power. A robot that drives by default and flies only when it must combines both.
+The design follows the idea of the Caltech M4 morphobot [6] and the later ATMO robot [7], in
+which the same limbs serve as wheels and rotors, and adapts it to parts and printing methods
+available to a student team.
+
+The main test case is search in a damaged building. The robot enters, ducks under a fallen slab,
+drives on and meets a rubble heap it cannot climb. It transforms, flies over, lands, returns to
+wheels and reports the position of a person.
+
+```
+Figure 1. Transformation sequence from driving to flight and back (team CAD model)
+```
+### I.2 From FYP I to FYP II
+
+FYP I delivered the concept, literature review, terrain classifier, mechanical layout and a $2,
+parts list. It also left open items, which FYP II addresses as shown in Table 1.
+
+
+```
+Table 1. Open items from FYP I and their status at the end of FYP II
+FYP I item FYP II work Status
+Wheel-to-thruster
+mechanism
+```
+```
+Two-joint kinematics, torque and stress calculation, full
+3D model
+```
+```
+Designed and simulated, not
+built
+AI mode decision Classifier output gated at 85 % and combined with LiDAR geometry Logic simulated; network not yet on the Jetson
+Sensor safety validation Nine pre-arm interlocks, stale-data stop, fault injection Tested in our simulator
+Unified control architecture Mission supervisor with separate drive, joint and flight controllers Tested in our simulator
+Simulation-based validation 1 kHz physics simulator and 2,840 logged missions Done; Gazebo stage open
+Power distribution Fivecheck-converter board, LTspice model, loop stability Routed, not ready to manufacture
+Cost-effective design Parts replaced where the FYP I choice failed a check New prices to be quoted
+```
+### I.3 Objectives
+
+1. Replace electronic parts that do not meet the interface, safety or sensing needs of the robot,
+    and quantify the effect.
+2. Design the power and control electronics down to a routed circuit board.
+3. Build a physics simulator that runs the complete mission, including faults.
+4. Test the design against measurable requirements, then push it until it fails.
+5. Prepare the Gazebo, ROS 2 and PX4 stage and the hardware tests that follow.
+
+### I.4 Scope and Evidence Levels
+
+Each result is tied to one of the evidence levels in Table 2, so that a simulated result is never read
+as a measured one.
+
+## Table 2. Evidence level of each part of the work
+
+```
+Level Meaning Used for
+A. Calculated Closed-form engineering calculation Torque, thrust, stress, energy, copper width
+```
+```
+B. Circuit simulated LTspice and converter loop analysis Supply voltages, ripple, current peaks, stability
+```
+```
+C. Design checked Automatic schematic, netlist and layout checks Schematic and PCB
+D. Mission simulated Our 1 kHz planar physics simulator Mission, control, faults, stress tests
+E. 3D simulated Gazebo with ROS 2 and PX4 Open: spaces reserved in Chapter X
+F. Measured Bench, ground and tethered-flight tests Open: spaces reserved in Chapter XI
+```
+### I.5 Project Record
+
+Table 3 lists the main technical steps, taken from the dated project files.
+
+
+## Table 3. Main technical steps in FYP II
+
+**Date (2026) Step**
+14 Nov Simulator v1.7: first version with a physics core, replacing the kinematic v1.
+19 Nov Simulator v2.0 (rescue scene) and v2.1 (physics and rescue merged, 14 scenarios)
+23 Nov LTspice model of the complete power system
+2 Dec Full schematic in EasyEDA
+4 Dec First PCB autoroute, 73 open connections; simulator v3.0 (five-storey rescue)
+12 Dec Hardware update: ESP32-S3, Pixhawk 6X, 2 × Airy LiDAR; board enlarged
+13 Dec Wheel connectors added; all connections routed, no DRC errors
+16 Dec Stress campaign on the original and updated robot
+
+
+## II. Requirements and Standards
+
+### II.1 System Requirements
+
+The requirements in Table 4 were set before testing and give every test a pass or fail limit.
+Chapter XII reports the result for each one.
+
+## Table 4. System requirements
+
+```
+ID Requirement Limit Check
+R01 Flight mass 5 to 8 kg study range, 6.0 kg design point Ledger
+R02 Ground speed 0.6 m/s cruise, 1.0 m/s cap Simulation
+R03 Ground slope up to 10° Calculation, simulation
+R04 Thrust-to-weight ratio at least 2.0 Calculation
+R05 Transformation lock stopped, joints within ±2° for 0.5 s Simulation
+R06 Transformation time at most 5 s Simulation
+R07 Flight envelope altitude up to 3 m, speed up to 1 m/s Simulation
+R08 Position tracking RMSE at most 0.15 m Simulation
+R09 Landing error at most 0.25 m Simulation
+R10 Obstacle clearance at least 0.30 m Simulation
+R11 Battery at mission end at least 20 % Simulation
+R12 Arming never with a failed interlock or stale data Fault injection
+R13 Mission success at least 95 of 100 nominal missions Monte Carlo
+```
+The mass range in R01 came from an early study that assumed a heavier robot. The parts ledger
+gives 3.90 kg for the FYP I parts and 4.41 kg for the updated parts, both below the range. Lower
+mass helps the thrust and joint margins, so this report keeps the ledger values and treats 6 kg as a
+stress case.
+
+### II.2 Standards Considered
+
+## Table 5. Standards used as design guidance
+
+```
+Standard Use in this project
+ISO/ASTM 52900, 52910 Terms and design rules for additively manufactured parts
+ISO 12100 Hazard identification and risk reduction
+ISO 21384- 3 Operating procedures for unmanned aircraft
+ISO/IEC 23053 Description of the machine-learning system
+IEC 62133- 2 Lithium battery cell and pack safety
+IPC- 2221 Copper width and clearance on the PCB
+IPC-A- 610 Assembly acceptance of soldered boards
+IEEE 730 Software quality assurance
+```
+These documents guided the design. No conformity assessment or certification has been carried
+out.
+
+
+### II.3 Safety and Ethics
+
+- **People near the rotors.** Propellers may start only after nine interlocks pass. First powered
+    tests will be done with propellers removed, then inside a net or on a tether.
+- **Wrong AI decisions.** The classifier alone cannot arm the rotors. LiDAR geometry, battery,
+    joint angles and headroom must agree.
+- **Battery.** Connecting the pack directly can cause a spark of several hundred amperes, so an
+    anti-spark connector is specified.
+- **Privacy.** The camera is used for terrain and person detection. Any recorded field data needs
+    consent and limited storage.
+- **Misuse.** The requirements limit the robot to 3 m altitude and 1 m/s. It is intended for search
+    and inspection.
+
+
+## III. System Architecture
+
+### III.1 Overview
+
+The updated architecture in Figure 2 splits the work between three computers. The Jetson Nano
+handles perception and decisions. The Pixhawk 6X handles state estimation and flight
+stabilisation. The ESP32-S3 handles timing-critical outputs: eight servos, four wheel motors,
+four encoders and the LiDAR time signal. A slow or failed vision process therefore cannot stop
+the flight loop.
+
+## Figure 2. Updated system architecture..........................................................................................
+
+## Table 6. Responsibility of each computer.....................................................................................
+
+```
+Computer Tasks Must not do
+Jetson Nano Terrain classifier, LiDAR mapping, path planning, supervisor Drive motors directly
+Pixhawk 6X State estimation, attitude and rate loops, motor mixing, failsafe Change the robot shape
+ESP32-S3 Servo and wheel PWM, encoder counting, PPS and GPRMC output Decide on a mode change
+```
+
+### III.2 Network and Timing
+
+Each Airy LiDAR sends about 22.5 Mbit/s. Two units need 45 Mbit/s, less than half of a 100
+Mbit/s link. The ESP32-S3 sends both LiDARs the same time reference, as a PPS pulse and a
+GPRMC sentence, so that the two point clouds can be merged.
+
+### III.3 Operating Modes......................................................................................................................
+
+The supervisor is a state machine. Figure 3 shows its main path. Only one controller may
+command a group of actuators at a time, and wheel and rotor power are never enabled together
+during a transformation.
+
+## Figure 3. Main states of the mission supervisor
+
+### III.4 Pre-arm Interlocks
+
+The rotors can be armed only when all nine checks pass at the same time:
+
+1. The robot is stopped.
+2. All joints are within ±2° of the flight position.
+3. The joint lock is engaged.
+4. Battery energy covers the flight and the 20 % reserve.
+5. The position estimate is healthy.
+
+
+6. LiDAR data is fresh.
+7. There is enough space overhead.
+8. No fault is active.
+9. The ground is level within 5°.
+
+
+## IV. Mechanical Design and Structural Analysis
+
+### IV.1 Layout
+
+The robot has a central body and four identical legs. Each leg has two 45 kg·cm servos. The hip
+joint J1 swings the arm in pitch, and the roll joint J2 turns the arm about its own axis by 90°. A
+motor and a 14-inch, three-blade propeller sit inside each wheel ring, and the ring turns on rollers
+around them.
+
+## Figure 4. Exploded view of the CAD model with the FYP I electronics
+
+
+## parts, before the December update Figure 5. Labelled flight configuration and X-ray view. The electronics shown are the FYP I
+
+```
+December update
+```
+## Table 7. Main geometry used in the calculations
+
+```
+Quantity Value
+Arm length, hip to hub 235 mm (simulator v2.0 onward, from CAD); the teardown model in the figures uses 200 mm
+Wheel radius / propeller radius 200 mm / 177.8 mm
+Hip axle position ±215 mm from the body centre
+Drive height / lowest crouch height 535 mm / about 400 mm
+Reach of the wheel rim with arms extended 650 mm from the body centre
+Wheel gear 15 - tooth pinion to 150-tooth ring, 10:1
+Joint servo 45 kg·cm stall, 15 kg·cm continuous (assumed), 90°/s at 7.4 V
+```
+
+### IV.2 Transformation Sequence
+
+The change from wheels to flight takes four steps: **kneel** (J1 swings the wheels outward until the
+body rests on its feet), **flip** (J2 turns the wheels flat), **level** (J1 returns), and **verify and latch**. In
+the simulated rescue mission with the updated parts this took 4.6 s, from 19.1 s to 23.7 s. The
+limit is 5 s, so only 0.4 s is left in hand.
+
+### IV.3 Mass Ledger
+
+Table 8 is the mass basis of the report. The new LiDARs are the largest single change, as Figure
+6 shows.
+
+## Table 8. Flight mass before and after the parts replacement
+
+```
+Item FYP I (g) Updated (g) Basis
+Body, legs, motors, ESCs, battery and other
+unchanged parts 3,716^ 3,716^ Balance of the 3,900 g model^
+Flight controller 75 74 FYP I / PX4 documentation
+Microcontroller 9 10 FYP I / assumed
+LiDAR × 2 100 460 FYP I / manufacturer, 230 g each
+Ethernet switch and cables 0 100 Assumed
+Power module 0 50 Assumed
+Total 3,900 4,410 Values used in simulation
+```
+## Figure 6. Mass change caused by each replacement
+
+FYP I estimated 3,711 to 4,111 g for all parts. Adding the same 510 g to the upper value gives
+4.62 kg and a thrust-to-weight ratio of 2.07. The wheel-motor change and the power board are
+not yet in the ledger, so the real robot must be weighed before flight.
+
+
+### IV.4 Thrust Margin
+
+#### 𝑇
+
+#### 𝑊
+
+#### =
+
+```
+4 𝑇max
+𝑚 𝑔
+```
+#### =
+
+#### 4 × 23. 5
+
+#### 4. 41 × 9. 81
+
+#### = 2. 17
+
+```
+Equation 1. Thrust-to-weight ratio of the updated robot
+```
+The maximum thrust of 23.5 N per rotor is **assumed** , because no test table for a 14-inch
+propeller on the MAD 5010 370KV motor was found. The ratio falls to 2.0 at 4.79 kg, so only
+0.38 kg remains for payload and growth. A thrust-stand test is the most important open
+measurement.
+
+```
+[ IMAGE SLOT H1 ]
+Photo of one MAD 5010 motor with the 14-inch three-blade propeller on the thrust stand, and the
+measured thrust curve.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 7. Thrust-stand setup and measured thrust (to be inserted)
+
+### IV.5 Joint Torque in the Crouch
+
+The crouch is the highest steady joint load, because the hips carry the body on bent legs for
+several seconds. Each wheel carries a quarter of the weight. The leg mass is 0.5 kg, with its
+centre at 0.8 of the arm length _L_ , and _θ_ is the hip angle:
+
+```
+𝜏hip=(
+```
+#### 𝑚 𝑔
+
+#### 4
+
+```
+− 0. 8 𝑚leg𝑔)𝐿 sin 𝜃
+```
+## Equation 2. Holding torque of one hip in the crouch
+
+At 59° this gives 11.6 kg·cm for 3.90 kg and 14.2 kg·cm for 4.41 kg. The simulator gives 11.6
+and 14.0 kg·cm, so the equation and the model agree. The updated robot uses 94 % of the 15
+kg·cm continuous rating. At the deepest crouch of 65° the calculated torque is 15.0 kg·cm, which
+leaves no margin. Deep crouches must therefore be short, or the hip needs a spring or a stronger
+servo.
+
+### IV.6 Arm Strength and Stiffness
+
+The arm was checked as a cantilever with a solid 24 × 16 mm section, taken from the CAD
+model. The material data for printed carbon-filled PLA are assumed: _E_ = 4 GPa and 45 MPa in-
+plane strength, reduced by half to 22.5 MPa for weak layer adhesion.
+
+
+#### 𝜎 =
+
+#### 6 𝐹 𝐿
+
+#### 𝑏 ℎ^2
+
+#### , 𝛿 =
+
+#### 𝐹 𝐿^3
+
+#### 3 𝐸 𝐼
+
+#### , 𝜑 =
+
+#### 𝐹 𝐿^2
+
+#### 2 𝐸 𝐼
+
+## Equation 3. Bending stress, tip deflection and tip angle of the arm
+
+## Table 9. Calculated arm loads
+
+```
+Load case Load Result Comment
+```
+```
+Full rotor thrust, weak axis 23.5 N at 235 mm, 5.52 N·m 5.4 MPa; 3.1 mm; 1.1°
+```
+```
+Safety factor 4.2. Tip angle is
+over half of the ±2° joint
+tolerance
+Hover 10.8 N at 235 mm 2.5 MPa; 1.4 mm; 0.5° Continuous load
+Wheel strikes a 4 cm step,
+25GA-370 motor
+```
+```
+262 kg·cm (25.7 N·m)
+simulated peak
+```
+```
+25 MPa weak axis; 17 MPa
+strong axis
+```
+```
+Weak axis exceeds the reduced
+strength. Needs a mechanical
+stop
+Landing at 0.5 m/s, stopped
+in 20 mm
+```
+```
+6.25 m/s², 70.8 N on the
+feet
+```
+```
+17.7 N per foot; 35.4 N on
+two feet
+```
+```
+Carried by the feet, not by the
+arms
+```
+The first bending frequency of the arm with a 0.4 kg tip mass is about 22 Hz. The rotors turn at
+68 Hz in hover, so they pass through this resonance during spool-up and should not stay there.
+The calculation ignores holes, screws, layer direction and joint play. These need finite-element
+analysis and a test part.
+
+```
+[ IMAGE SLOT H2 ]
+FEA result of the arm and hip bracket: von Mises stress and displacement for the full-thrust and
+step-strike cases in the table above.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 8. Finite-element analysis of the arm (to be inserted)
+
+### IV.7 Wheel Drive
+
+```
+𝜏motor=
+```
+```
+𝑚 𝑔 𝑅 (sin 𝛼 + 𝐶rr cos 𝛼)
+4 · 10 · 𝜂
+```
+## Equation 4. Motor torque needed on a slope
+
+With wheel radius _R_ = 0.2 m, gear efficiency _η_ = 0.8 and rolling resistance 0.015, a 10° slope
+needs 0.045 N·m per motor at 3.90 kg and 0.051 N·m at 4.41 kg. The N20 motor stalls at 0.049
+N·m. It just meets the slope requirement with the old parts and fails with the new ones. The
+
+
+25GA-370 motor (0.118 N·m) needs 43 % of its stall torque and is the recommended wheel
+motor.
+
+This motor also changes the electrical load. Four stalled motors draw 8.4 A, above the 5 A rating
+of the 12 V converter. One motor stalls at 2.1 A, above the 1.2 A continuous rating of a TB6612
+channel. On a 10° slope each motor needs about 0.9 A, which is acceptable, so the firmware
+must limit the current at stall.
+
+```
+[ IMAGE SLOT H3 ]
+Photos of the printed parts: wheel ring, arm, hip bracket and chassis, with print settings and
+measured mass.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 9. Printed prototype parts (to be inserted)
+
+
+## V. Parts Replacement and Design Changes
+
+### V.1 Why Parts Were Replaced
+
+The FYP I parts list was checked against the pin count, voltage, current and sensing needs of the
+robot. It had no voltage regulators, listed two wheel motors where four are needed, omitted the
+Raspberry Pi 5 used in the text, and named two versions of the flight controller. The main
+replacements are in Table 10.
+
+## Table 10. Main parts replaced in FYP II.......................................................................................
+
+```
+Function FYP I part FYP II part Reason Effect
+Microcontroller Raspberry Pi Pico ESP32N16R8- S3-DevKitC-^1
+```
+```
+8 servo, 4 wheel and 4 encoder
+channels plus LiDAR timing on
+one device
+```
+```
+26 signals on 26 safe pins;
+none spare
+Flight controller SpeedyBee F7/H7 Holybro Pixhawk 6X Ethernet link and two power inputs, with PX4 Same mass; redundant supply
+Companion
+computer
+```
+```
+Raspberry Pi 5 and
+Jetson Nano Jetson Nano only^
+```
+```
+Two Linux computers for work
+that one can do
+```
+```
+Less power, wiring and
+cost
+LiDAR 2 × YDLIDAR Tmini Plus (2D) - 2 × RoboSense Airy (3D, 96 beams)
+```
+```
+A 2D scan does not capture full
+obstacle shape, landing area
+and overhangs
+```
+```
++360 g; needs 12 V and
+Ethernet
+Data link UART Ethernet switch LiDAR data of 2 × 22.5 Mbit/s +100 g (assumed)
+Wheel motor 2 × N20 4 × 25GA(recommended)-^370 N20 stalls at 10° with the new mass Higher stall current; needs a current limit
+Voltage supply None listed Five LM5146 converters 5, 7.4 and 12 V loads cannot run from 22.2 V New power board
+```
+### V.2 Changes Inside the Power Board
+
+## Table 11. Component changes found by the design checks
+
+```
+Part Before After Reason
+Main fuse F1 20 A 25 A Full load is 19.4 A at the 19.8 V battery cut-off
+Input bulk capacitor 35 V 50 V Voltage rating too low; found by the netlist check
+5 V output capacitors 47 μF, 6.3 V 47 μF, 10 V Capacitance lost under DC voltage
+Current-limit resistor, 7.4 V 523 Ω 562 Ω Limit too close to the peak load when hot
+Current-limit resistor, 12 V 205 Ω 243 Ω Same reason
+Power terminals Previous type KF128L-3.81, 10 A Current rating
+12 V supply One wheel converter Separate wheel and LiDAR converters Motor noise and stalls must not reset the LiDARs
+LiDAR and switch outputs None Resettable fuse on each One failed sensor must not stop the rest
+LiDAR timing None MAX3232 and 2 × SN74AHCT1G125 Signal levels required by the LiDAR
+Wheel connectors None 4 × 6-pin headers Missing in the first layout
+```
+
+### V.3 Options Rejected
+
+- **ESP32-S3 N32R16V module:** two of its pins work at 1.8 V, which does not match the 3.3 V
+    encoder signals.
+- **Airy powered directly from the battery:** the input TVS clamps at up to 45.4 V, above the
+    LiDAR maximum of 32 V. A regulated 12 V supply is used instead.
+- **N20 wheel motor:** kept in the simulator as the baseline, but not recommended for the
+    updated robot.
+
+### V.4 Effect on the Whole Robot
+
+## Table 12. System effect of the replacement
+
+```
+Quantity FYP I parts Updated parts Change
+Flight mass 3.90 kg 4.41 kg +13 %
+Thrust-to-weight ratio 2.46 2.17 −12 %
+Avionics power 22 W about 36 W (assumed) +64 %
+Hover power (calculated, with avionics) 473 W 579 W +22 %
+Hover time from 100 % to 20 % battery 11.3 min 9.2 min −18 %
+Crouch hip torque at 59° 11.6 kg·cm 14.2 kg·cm +22 %
+Rescue mission energy (R01, 25GA-370) 2.84 Wh 3.57 Wh +26 %
+N20 on a 10° slope passes stalls 25GAneeded-^370
+```
+## lighter robot usually climbs the step, while the heavier one flies over it Figure 10. Mean energy per mission with the 25GA-370 wheel motor, 10 runs per bar. In S02 the
+
+```
+usually climbs the step, while the heavier one flies over it
+```
+The sensing need justifies the 3D LiDARs, but they are the main cost in mass and energy. Our
+simulator still uses the original planar LiDAR model, so it shows this cost and not yet the sensing
+benefit.
+
+
+## VI. Electrical Power System Design
+
+### VI.1 Power Tree
+
+The battery feeds two paths. The speed controllers take their high current directly from the pack.
+All other loads go through the power board, which protects the input and makes five regulated
+supplies (Figure 11).
+
+## Figure 11. Power distribution of the updated robot
+
+## Table 13. Converter ratings and loads
+
+```
+Supply Rating Main loads Largest expected load
+5 V 8 A Jetson 4 A, Pixhawk up to 3.5 A, ESP32 0.6 A 8.2 A if all peak together
+7.4 V A and B 15 A each Four servos each 13.0 A at stand-up (simulated)
+12 V wheels 5 A Two TB6612 drivers, four motors 4.4 A at a step stall with N20 (simulated)
+12 V LiDAR 5 A Two Airy and Ethernet switch 1.8 A steady, 4.5 A at start-up
+```
+The 5 V supply is 0.2 A over its rating if every load peaks at once. This is unlikely, but the
+Jetson and Pixhawk currents must be measured before the board is released.
+
+### VI.2 Converter Design
+
+All five supplies use the LM5146 synchronous buck controller at 250 kHz. A divider sets the
+output voltage from a 0.8 V reference:
+
+
+```
+𝑉out= 0. 8 ( 1 +
+```
+#### 𝑅FB1
+
+#### 𝑅FB2
+
+#### )
+
+## Equation 5. Output voltage of each converter
+
+With 23.2 kΩ for the upper resistor, lower values of 4.42, 2.80 and 1.65 kΩ give 5.00, 7.43 and
+12.05 V. The inductor ripple current is:
+
+#### 𝛥𝐼L=
+
+```
+𝑉out( 1 −𝑉𝑉out
+in
+```
+#### )
+
+```
+𝐿 𝑓sw
+```
+## Equation 6. Inductor ripple current
+
+## Table 14. Converter operating point and current limit
+
+```
+Supply Rated load Ripple p-p Peak Valley current limit, typical / hot
+5 V 8 A 4.9 A 10.4 A 19.2 / 12.8 A
+7.4 V 15 A 6.3 A 18.2 A 21.6 / 14.4 A
+12 V 5 A 2.5 A 6.3 A 9.3 / 6.2 A
+```
+The controller limits the lowest point (valley) of the inductor current. At full load the valley is
+11.8 A for the 7.4 V supply and 3.7 A for the 12 V supplies, so about 2.5 A of margin remains
+even when the transistors are hot. Inductor heating is the tighter limit on the 7.4 V supplies: four
+stalled servos give 15.1 A rms, against a 14.2 A rating for a 40 K rise.
+
+### VI.3 Control-Loop Stability
+
+The feedback loop was calculated for three capacitor conditions, because ceramic capacitors lose
+value under voltage. Table 15 shows phase margins of 53° or more, above the usual 45° target.
+An independent LTspice run agreed within 0.1 kHz and 1°.
+
+## Table 15. Crossover frequency and phase margin of the converter loops
+
+```
+Supply 100 % capacitance 60 % 35 %
+5 V 21.4 kHz, 57° 33.0 kHz, 61° 52.7 kHz, 59°
+7.4 V 27.2 kHz, 60° 42.2 kHz, 61° 67.0 kHz, 56°
+12 V 19.3 kHz, 53° 29.5 kHz, 58° 46.9 kHz, 58°
+```
+The lowest gain margin is 20 dB. At 10 % load the phase margin of the 7.4 V supply falls to 51°
+at worst.
+
+### VI.4 Input Protection
+
+```
+𝐼in=
+```
+```
+𝑃out
+𝜂 𝑉min
+```
+#### =
+
+#### 345 𝑊
+
+#### 0. 90 × 19. 8 𝑉
+
+#### = 19. 4 𝐴
+
+## Equation 7. Highest board input current
+
+- A **25 A fuse** runs at 78 % of its rating in this worst case.
+
+
+- A **P-channel transistor** blocks reverse battery connection. It loses 3.4 W cold and about 6.1
+    W hot (assuming 1.8 times higher resistance) and needs a heatsink of 11 °C/W or better.
+- A **28 V TVS diode** limits voltage spikes.
+- The converters start above **17.2 V** and stop below **16.2 V**.
+- An **anti-spark connector** (XT90-S) or pre-charge circuit is required. The model gives about
+    400 A if the pack is connected directly.
+
+### VI.5 LTspice Verification
+
+The power system was simulated over a shortened mission: start, drive, wheel stall,
+transformation, servo jam, hover, gust and stand-up. Time is compressed about ten times, so the
+run tests electrical transients and not heating. The model was built in November with the FYP I
+loads, the 3.9 kg mass and earlier converter values. It must be repeated for the updated parts.
+
+## Figure 12. LTspice result for the compressed mission with the FYP I parts
+
+
+## Table 16. LTspice supply voltage results
+
+```
+Supply Lowest Highest Ripple in hover
+5 V 4.978 V 5.027 V 31 mV
+7.4 V A 7.251 V 7.547 V 29 mV
+7.4 V B 7.282 V 7.549 V 29 mV
+12 V 11.861 V 12.166 V 46 mV
+```
+## Table 17. LTspice battery and load results
+
+```
+Quantity Result Meaning
+Battery current, hover / gust 22.9 A / 41.7 A average 4.6 C / 8.3 C for a 5 Ah pack
+Peak battery current 46.2 A 9.2 C; the pack must allow more than this
+Lowest battery voltage 22.26 V 2.46 V above the 19.8 V cut-off
+Current of one ESC, hover / gust 5.2 A / 9.9 A Far below the 60 A rating
+7.4 V supply with a jammed servo 11.5 A Inside the 15 A rating
+Converter efficiency, 5 V / 7.4 V 91.3 % / 97 % Conduction losses only; real values will be lower
+```
+The simulation also showed that damping capacitors are necessary. Without them, the output of
+the early 5 V converter model oscillated by ±0.9 V.
+
+## Figure 13. Output ripple of the supplies in hover (LTspice)
+
+
+## VII. Schematic and Circuit Board
+
+### VII.1 Schematic
+
+The schematic was drawn in EasyEDA Pro as one page divided into functional blocks (Figure
+14). Each converter uses the same circuit with different values, which makes review easier.
+Figure 15 shows one converter in detail.
+
+## connectors. The full-size vector file is kept with the project Figure 14. Upper part of the full schematic: input protection, converters, wheel drive, control and
+
+```
+The full-size vector file is kept with the project
+```
+## changed to 10 V types) Figure 15. Schematic of the 5 V converter (2 December revision; the output capacitors were later
+
+```
+10 V types)
+```
+
+### VII.2 Automatic Schematic Checks
+
+Twenty-four tests read the exported netlist and compare it with the design rules. They cover the
+protection order, voltage ratings, servo and wheel connections, ESP32 pin safety, LiDAR power
+and timing, the Pixhawk supplies and removal of the old parts. The final run gave **23 passes, 1
+warning and no failures**. The warning is that the library gives no current rating for the fuse
+holder, so a holder for at least 25 A must be confirmed. The electrical-rule check reports 0 errors
+and 1,598 warnings.
+
+### VII.3 Board Layout
+
+## Table 18. Board data
+
+```
+Item First layout, 4 Dec Current layout, 13 Dec
+Size 119.5 × 113.5 mm 155.9 × 113.5 mm
+Layers 4 4
+Parts 169 222
+Tracks / vias 1,317 / 273 1,864 / 353
+Open connections 73 0
+Clearance errors 0 0
+```
+## Figure 16. Current board layout with tracks (13 December 2026)
+
+
+## Figure 17. Detail of the wheel drivers, wheel connectors, LiDAR timing and output terminals
+
+## update Figure 18. 3D view of the earlier board revision (4 December), before the ESP32-S3 and LiDAR
+
+Figure 19 shows how routing progressed. The automatic router could not reach the fine-pitch
+controller pins or the split 12 V power stage. The 12 V stage was placed again as a copy of the
+LiDAR converter, and the remaining connections were then completed.
+
+
+## Figure 19. Unrouted connections after each layout step
+
+### VII.4 Copper Width Check
+
+#### 𝐼 = 0. 048 𝛥𝑇^0.^44 𝐴^0.^725
+
+## Equation 8. IPC-2221 current capacity of an outer track (A in square mil)
+
+A design-rule check confirms spacing and connection. It does not check current. Figure 20
+compares the routed tracks with the width needed for a 20 °C rise. On 1 oz copper every power
+net is too narrow. With 2 oz copper the 5 V and 12 V tracks become wide enough, while the
+battery and 7.4 V nets still need copper areas.
+
+## Figure 20. Widest routed track and required track width of the power nets
+
+### VII.5 Work Needed Before Manufacture
+
+**The current board is electrically connected but must not be ordered yet.** The remaining
+work, in order of importance, is:
+
+1. Turn each converter inductor by 180°. The switching track now runs around the inductor,
+    which adds noise and loss.
+2. Use 2 oz copper and copper areas for the battery, 5 V, 7.4 V and 12 V nets.
+
+
+3. Move the input capacitors closer to the transistors. In the LiDAR converter they are 9 to 21.5
+    mm away; the target is under 5 mm for the nearest two.
+4. Remove signal tracks from the inner ground layer.
+5. Check that the connectors sit at the edge, and add mounting holes and test points.
+6. Confirm the fuse holder rating, and the 3 A servo headers against the 3.5 A servo stall
+    current.
+7. Run the manufacturer check, then review the board again.
+
+```
+[ IMAGE SLOT H4 ]
+Photos of the manufactured and assembled power board, top and bottom, and of the first power-up
+test.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 21. Assembled power board (to be inserted)
+
+
+## VIII. Perception, Navigation and Control
+
+### VIII.1 Terrain Classifier
+
+The classifier from FYP I is a MobileNetV2 network that labels a 224 × 224 image as driveable
+or impassable (Figure 22). Depthwise separable convolution reduces the work of a layer with _N_
+output channels and kernel size _K_ to:
+
+```
+𝑀𝑜𝑏𝑖𝑙𝑒𝑁𝑒𝑡𝑉 2 𝑙𝑎𝑦𝑒𝑟 𝑐𝑜𝑠𝑡
+𝑠𝑡𝑎𝑛𝑑𝑎𝑟𝑑 𝑙𝑎𝑦𝑒𝑟 𝑐𝑜𝑠𝑡
+```
+#### =
+
+#### 1
+
+#### 𝑁
+
+#### +
+
+#### 1
+
+#### 𝐾^2
+
+#### =
+
+#### 1
+
+#### 64
+
+#### +
+
+#### 1
+
+#### 9
+
+#### ≈ 0. 127
+
+## Equation 9. Relative cost of a depthwise separable convolution
+
+## Figure 22. Sample images of the two terrain classes (FYP I dataset)
+
+
+## Figure 23. Training and validation accuracy of the classifier (FYP I result)
+
+## Figure 24. Confusion matrix of the classifier (FYP I result)
+
+## Table 19. Classifier metrics calculated from the confusion matrix
+
+```
+Metric Calculation Value
+Accuracy (190 + 185) / 400 93.8 %
+Precision, impassable 185 / 195 94.9 %
+Recall, impassable 185 / 200 92.5 %
+F1 score, impassable 2 × 0.949 × 0.925 / (0.949 + 0.925) 93.7 %
+Impassable terrain called driveable 15 / 200 7.5 %
+```
+The last line matters most for safety. The network misses about one impassable scene in thirteen,
+so it must not decide alone. FYP II adds LiDAR geometry as an independent check: a step, gap
+or overhang beyond the limits stops the robot whatever the network says.
+
+
+The confusion matrix contains 400 images. A 10 % test share of the roughly 1,620-image dataset
+would contain about 162. The test split must be documented again when the network is retrained.
+Frame rate and accuracy on the Jetson have not been measured. In our simulator the network is
+represented by a response model, not by the trained network.
+
+```
+[ IMAGE SLOT H5 ]
+Screenshot of the classifier running on the Jetson Nano, with frame rate, temperature and memory
+use.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 25. Classifier running on the Jetson Nano (to be inserted)................................................
+
+### VIII.2 Decision Rules
+
+## Table 20. Rules that select the movement mode...........................................................................
+
+```
+Observation Action
+Step up to 3 cm Drive on
+Overhang lower than the robot, gap at least crouch height + 3 cm Crouch and drive at 0.3 m/s
+Overhang lower than that Safe stop
+Higher obstacle or wider gap, or impassable probability of at least 85
+% for 0.5 s Stop, then plan a flight^
+Ceiling too low, battery too low or ground tilted over 5° Refuse flight, safe stop
+No safe landing zone after the rescan Return and land behind the take-off point
+Person probability of at least 80 % for 0.5 s Stop, report position
+Perception data older than 0.30 s Stop
+```
+### VIII.3 Stopping Distance
+
+```
+𝑑stop= 𝑣 𝑡r+
+```
+#### 𝑣^2
+
+#### 2 𝑎
+
+```
++𝑑margin= 0. 6 × 0. 30 +
+```
+#### 0. 62
+
+#### 2 × 1. 0
+
+#### + 0. 20 = 0. 56 𝑚
+
+## Equation 10. Stopping distance at cruise speed
+
+The hazard check looks well beyond 0.56 m. In the simulated missions the robot detected the
+wall at about 1.15 m and stopped 0.50 m in front of it.
+
+
+### VIII.4 State Estimation
+
+The design combines GNSS, IMU, wheel encoders and LiDAR in an extended Kalman filter.
+Prediction and correction follow the standard form:
+
+```
+𝑥−= 𝑓(𝑥,𝑢) , 𝑃−= 𝐹 𝑃 𝐹𝑇+ 𝑄
+```
+## Equation 11. Prediction step of the filter
+
+#### 𝐾 =𝑃−𝐻𝑇(𝐻 𝑃−𝐻𝑇+ 𝑅)−^1 , 𝑥 =𝑥−+ 𝐾(𝑧 − ℎ(𝑥−))
+
+## Equation 12. Correction step of the filter......................................................................................
+
+The wheel encoders give speed on the ground and are ignored in flight. In the planar simulator a
+smaller linear Kalman filter plays this role, using odometry, accelerometer, GNSS and height
+data.
+
+### VIII.5 Ground and Flight Control
+
+On the ground, wheel speeds follow from the desired forward speed _v_ and turn rate _ω_ , where _b_ is
+the track width and _R_ the wheel radius:
+
+```
+𝜔left=
+```
+#### 𝑣 − 𝜔 𝑏 / 2
+
+#### 𝑅
+
+```
+, 𝜔right=
+```
+#### 𝑣 + 𝜔 𝑏 / 2
+
+#### 𝑅
+
+## Equation 13. Wheel speeds for skid steering
+
+In flight, the position error _e_ gives a desired acceleration. The controller turns this into a tilt
+angle and a total thrust. Gains are the values used in the simulator.
+
+```
+𝑎x=𝑎ref+ 1. 6 𝑒x+ 2. 4 𝑒v+ 0. 25 ∫𝑒x 𝑑𝑡
+```
+## Equation 14. Horizontal position control
+
+```
+𝑇total=
+```
+```
+𝑚 (𝑔 +𝑎y)
+cos 𝜃
+```
+#### , | 𝜃 | ≤ 25°
+
+## Equation 15. Total thrust command
+
+Each flight segment uses a fifth-order polynomial, so position, speed and acceleration are
+continuous at both ends:
+
+```
+𝑝(𝑠) =𝑝 0 +(𝑝 1 −𝑝 0 )( 10 𝑠^3 − 15 𝑠^4 + 6 𝑠^5 ) , 𝑠 = 𝑡 / 𝑇
+```
+## Equation 16. Flight path segment
+
+
+## IX. Simulation Development
+
+### IX.1 Why We Built a Simulator
+
+A transforming robot changes its contact points, mass distribution and actuators during one
+mission. Before investing in a full Gazebo model, we needed a fast tool to find errors in the
+mission logic and sizing. Our simulator runs a mission in seconds, repeats it exactly for a given
+random seed, and needs only a web browser or Node.js.
+
+### IX.2 Versions
+
+Table 21 and Figure 26 show how the simulator developed. Each version answered a question
+that the previous one could not.
+
+## Table 21. Simulator versions
+
+```
+Version Content What it showed Limit
+v1.6 Joint motion and transformation, no physics
+```
+```
+The wheel-to-rotor sequence is
+possible without collisions between
+legs
+```
+```
+No forces, power or
+sensors
+```
+```
+v1.7, 14 Nov
+```
+```
+First 1 kHz physics core: contact,
+servos, rotors, battery, sensors, state
+machine
+```
+```
+Servo loads, energy and interlocks No rescue mission
+```
+```
+v2.0, 19 Nov Rescue scene, crouch, person detector, 235 mm arm from CAD Need for a crouch mode and an overhang rule Motion only, no physics
+v2.1, 19 Nov v1.7 physics and v2.0 rescue merged; 14 scenarios and batch runs Version used for all results in this report Planar: no roll or yaw
+v3.0, 4 Dec Fivepeople and route planning-storey building with fire, three Mission concept: crawl, climb the facade, deliver a module Demonstration, not used for test data
+```
+
+## Figure 26. Four stages of simulator development
+
+## Figure 27. Simulator v3.0: search of a damaged building
+
+
+### IX.3 Model
+
+## Figure 28. Calculation loop of simulator v2.1
+
+The body moves in the vertical plane with position _x_ , _y_ and pitch _θ_. All legs, wheels and rotors
+add forces and moments:
+
+```
+𝑚 𝑎x= 𝛴𝐹x , 𝑚 𝑎y= 𝛴𝐹y− 𝑚 𝑔 , 𝐼 𝛼 = 𝛴𝑀
+```
+## Equation 17. Planar rigid-body motion
+
+Ground contact is a spring and damper with _k_ = 15,000 N/m and _c_ = 95 N·s/m. Friction is limited
+by the coefficient _μ_ :
+
+```
+𝐹n= 𝑘 𝛿 + 𝑐
+```
+#### 𝑑𝛿
+
+#### 𝑑𝑡
+
+```
+, |𝐹t| ≤ 𝜇 𝐹n
+```
+## Equation 18. Contact model
+
+Rotor thrust and drag torque grow with the square of speed, with a 0.05 s motor delay. Wheel
+motors follow a straight torque-speed line:
+
+```
+𝑇i=𝑘T𝜔i^2 , 𝑄i= 0. 024 𝑇i , 𝜏w=𝜏stall( 1 −
+```
+#### 𝜔
+
+#### 𝜔 0
+
+#### )
+
+## Equation 19. Rotor and wheel-motor models
+
+The battery has an open-circuit voltage that depends on charge, a series resistance of 18 mΩ and
+one slow element of 12 mΩ and 1,700 F:
+
+```
+𝑉 = 𝑉oc(𝑆𝑂𝐶) − 𝐼 𝑅 0 −𝑣 1 ,
+```
+#### 𝑑𝑣 1
+
+#### 𝑑𝑡
+
+#### =
+
+#### 𝐼
+
+#### 𝐶 1
+
+#### −
+
+#### 𝑣 1
+
+#### 𝑅 1 𝐶 1
+
+## Equation 20. Battery model
+
+LiDAR, camera, IMU, encoders, GNSS and barometer are sampled with noise, delay and drift.
+The mission logic sees only these measurements, never the true position.
+
+
+### IX.4 Model Checks
+
+- **Hand calculation.** Crouch torque agrees within 1 %, and the predicted N20 stall on a 10°
+    slope occurs in the simulation.
+- **Energy.** The hover power of 579 W from the calculation compares with about 590 W in the
+    rescue run, which also includes manoeuvres.
+- **Time step.** Figure 29 shows no trend in energy or clearance from 0.25 ms to 2 ms, so the 1
+    ms step is small enough for these results. Contact peaks are more sensitive: in wind, joint-
+    load peaks rise above 100 kg·cm for steps of 1.5 ms and longer.
+- **Repeatability.** The same seed always gives the same mission.
+
+## full range Figure 29. Effect of the integration step, 10 runs per point. Lines show the mean and bands the
+
+### IX.5 Model Limits
+
+- Motion is planar. Sideways motion, yaw and rotor interaction are not tested.
+- Joint servos, the thrust curve and battery capacity use assumed data.
+- LiDAR, camera and network responses are models, and the LiDARs are still the planar type.
+- The flight controller uses the same mass and thrust values as the simulated robot. Mass and
+    thrust tests therefore represent a correctly configured robot, not an unknown payload.
+
+
+## X. Gazebo, ROS 2 and PX4 Simulation
+
+### X.1 Status and Purpose
+
+**This chapter contains the plan, the model data and empty result spaces. No Gazebo result
+is claimed.** Gazebo is the next evidence level because it adds three-dimensional motion,
+sideways wind, real sensor geometry and the real PX4 flight code. The same scenarios and limits
+are used so that both simulators can be compared directly.
+
+## Figure 30. Planned Gazebo, ROS 2 and PX4 structure
+
+### X.2 Software
+
+## Table 22. Planned software set-up
+
+```
+Layer Choice Used version (fill in)
+```
+Operating system Ubuntu 24.04 LTS (^)
+Middleware ROS 2 Jazzy (^)
+Simulator Gazebo Harmonic with ros_gz
+Flight stack PX4 software-in-the-loop, uXRCE-DDS bridge (^)
+Joint and wheel control ros2_control with gz_ros2_control (^)
+Visualisation and logs RViz 2, rosbag2 (^)
+
+### X.3 Robot Model Data
+
+Table 23 gives the values to enter in the robot description, so that the Gazebo model matches the
+robot in this report.
+
+
+## Table 23. Parameters for the Gazebo robot model
+
+```
+Parameter Value Where used
+Body mass / leg mass 2.41 kg / 4 × 0.50 kg Link inertia, updated robot
+Body pitch inertia 0.038 kg·m² (scaled estimate) Body link; replace with the CAD value
+Hip axles / arm length x = ±0.215 m / 0.235 m Joint origins
+Joint J1 −90° to +90°, 90°/s, 4.41 N·m Revolute joint limits
+Joint J2 0 to 90°, 90°/s, 4.41 N·m Revolute joint limits
+Wheel radius 0.200 m, friction 0.8, rolling resistance 0.015 Collision and friction
+Wheel motor at the rim gear 0.94 N·m stall, 10.5 rad/s no load 25GA% efficiency-370 through the 10:1 gear, 80
+Rotor thrust constant 5.96 × 10⁻⁵ N·s²/rad² motorConstant
+Rotor moment constant 0.024 m momentConstant
+Maximum rotor speed 628 rad/s maxRotVelocity
+Rotor time constant 0.05 s timeConstantUp and timeConstantDown
+LiDAR × 2 96 beams, 10 Hz (confirm with the datasheet) gpu_lidar sensor
+Camera 224 × 224 after resize, 15 to 30 Hz Camera sensor
+```
+### X.4 Interfaces
+
+## Table 24. Planned ROS 2 topics
+
+```
+Topic Content Direction
+/lidar/top/points, /lidar/front/points Point clouds Gazebo to perception
+/camera/image_raw Camera image Gazebo to classifier
+/robot/odometry Fused position Estimator to planner
+```
+/terrain/impassable (^) Class probability and time stamp Classifier to supervisor
+/supervisor/state (^) Current mode and fault Supervisor to all nodes
+/joint_commands, /wheel_commands Leg and wheel targets Supervisor to ros2_control
+/fmu/in/trajectory_setpoint (^) Flight path target Supervisor to PX4
+/fmu/out/vehicle_odometry (^) Flight state PX4 to estimator
+
+### X.5 Test Procedure
+
+1. Spawn the robot with all joints in the driving position. Check total mass, contact and
+    standing height.
+2. Drive 5 m on flat ground and compare speed and odometry.
+3. Run the transformation without propellers and record joint angles and time.
+4. Arm in PX4 and hold a hover for 60 s. Record RMSE and thrust command.
+5. Run scenarios S01 to S12 and R01, R02, at least 10 seeds each.
+6. Repeat S03 with side wind, which the planar simulator cannot test.
+7. Run 100 randomised missions and compare the success rate with Chapter XII.
+
+
+8. Save a rosbag, the world file and the software versions for each run.
+
+### X.6 Figures to Insert
+
+```
+[ IMAGE SLOT G1 ]
+Gazebo world with the robot in driving mode in front of the 0.5 m wall or rubble heap.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 31. Robot in driving mode in the Gazebo world (to be inserted)
+
+```
+[ IMAGE SLOT G2 ]
+Four frames of the transformation in Gazebo: kneel, flip, level, latched.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 32. Transformation sequence in Gazebo (to be inserted)
+
+```
+[ IMAGE SLOT G3 ]
+Robot crossing the obstacle in Gazebo, with the flight path visible.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 33. Obstacle crossing in Gazebo (to be inserted)
+
+
+```
+[ IMAGE SLOT G4 ]
+RViz 2 view: both LiDAR point clouds, obstacle map, planned path and landing zone.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 34. LiDAR point cloud and planned path in RViz 2 (to be inserted)
+
+```
+[ IMAGE SLOT G5 ]
+Output of rqt_graph with the running nodes and topics.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 35. ROS 2 node graph (to be inserted)
+
+```
+[ IMAGE SLOT G6 ]
+```
+Plot of commanded and actual position against time for S03, with RMSE in the caption.
+
+```
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 36. Commanded and actual flight path in Gazebo (to be inserted)
+
+
+```
+[ IMAGE SLOT G7 ]
+Plot comparing Gazebo with our simulator for S03: height, pitch and battery power.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 37. Comparison of Gazebo with the project simulator (to be inserted)
+
+### X.7 Results to Fill In
+
+Yellow cells are empty and must be filled from logged runs. The middle column shows our
+simulator result for the updated robot for comparison.
+
+## Table 25. Gazebo scenario results (to be filled in)
+
+**Scenario** (^) **simulatorOur Gazebo passed / runs Max RMSE (m) Max landing error (m)
+Min
+clearance
+(m)**
+R01 Rescue: slab, rubble, person 10/10 (^)
+R02 Slab too low (0.38 m) 10/10 (^)
+S01 Flat ground 10/10 (^)
+S02 Step 4 cm 10/10 (^)
+S03 Wall 0.5 m 10/10 (^)
+S04 Gap 0.7 m 10/10 (^)
+S05 Wall under low ceiling 10/10 (^)
+S06 No landing zone 10/10 (^)
+S07 Battery at 21 % 10/10 (^)
+S08 Servo jam while flipping 10/10 (^)
+S09 Camera stream freezes 10/10 (^)
+S10 Wall, gusty wind 3 m/s 10/10 (^)
+S11 One rotor at 25 % thrust 10/10 (^)
+S12 10° ramp, then wall 10/10 (^)
+
+
+## Table 26. Gazebo performance summary (to be filled in)
+
+```
+Quantity Limit Our simulator Gazebo
+```
+Randomised mission success ≥ 95 % 99.0 % (495/500) (^)
+Transformation time ≤ 5 s 4.6 s (^)
+Hover RMSE over 60 s ≤ 0.15 m not run as a separate test
+Side-wind limit 3 m/s not possible in 2D (^)
+Mean energy, S03 none 3.03 Wh (^)
+Real-time factor none not applicable (^)
+
+
+## XI. Test Plan and Hardware Test Records
+
+### XI.1 Test Levels
+
+Testing moves from cheap and safe to costly and risky. A level may start only after the previous
+one passes.
+
+## Table 27. Test levels and status on 16 December
+
+```
+Level Test Status
+1 Hand calculations Done
+2 Netlist, electrical and layout checks Done: 23 of 24 pass, 1 warning; 0 DRC errors
+3 LTspice power system and converter loops Done for the FYP I loads; repeat for the updated parts
+4 Planar mission simulation and stress tests Done: 2,840 missions
+5 Gazebo with ROS 2 and PX4 Open
+6 Bench tests: converters, servos, thrust, Jetson Open
+7 Ground drive and transformation without propellers Open
+8 Tethered hover, then free flight in a netted area Open
+```
+### XI.2 Bench Test Record
+
+The limits below come from the calculations in this report. The result columns are empty on
+purpose.
+
+## Table 28. Bench tests (to be filled in)
+
+```
+Test Pass limit Measured Pass / fail
+```
+5 V supply at 8 A 4.90 to 5.10 V, below 50 mV ripple (^)
+7.4 V supplies at 15 A 7.2 to 7.6 V; inductor rise below 40 K (^)
+12 V supplies at 5 A 11.8 to 12.3 V (^)
+Protection: reverse polarity, short circuit No damage, recovers (^)
+Q1 temperature at full load Within its datasheet limit with heatsink (^)
+Servo stall and continuous torque ≥ 45 and ≥ 15 kg·cm (^)
+Crouch hold at 59° for 60 s Servo case below its rated limit
+Thrust per rotor at full command ≥ 21.6 N (T/W 2.0 at 4.41 kg) (^)
+Total flight mass ≤ 4.79 kg at 23.5 N per rotor (^)
+Classifier on the Jetson ≥ 15 frames/s, stable temperature (^)
+Transformation, 50 cycles, no propellers ≤ 5 s, within ±2°, no damage (^)
+
+
+```
+[ IMAGE SLOT H6 ]
+Photos or oscilloscope captures from the converter load test and servo torque test.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 38. Bench tests (to be inserted)
+
+```
+[ IMAGE SLOT H7 ]
+```
+Photos of the assembled robot in driving mode and in flight mode, propellers removed.
+
+```
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 39. Assembled robot (to be inserted)
+
+```
+[ IMAGE SLOT H8 ]
+Photo of the tethered hover test and plot of logged height and attitude.
+Delete this text and insert the picture here (about 6 in wide). Keep the caption below.
+```
+## Figure 40. Tethered hover test (to be inserted)
+
+
+## XII. Simulation Tests and Requirement Check
+
+### XII.1 Method
+
+Fourteen scenarios were run with 10 random seeds, two wheel motors and two robot versions,
+giving 560 missions. A mission is correct in one of three ways: it reaches its goal, it refuses or
+returns safely when that is the right decision, or it detects an injected fault and stops. Everything
+else counts as a failure. The full campaign of 2,840 missions includes the stress tests in Chapter
+XIII.
+
+### XII.2 Rescue Mission
+
+Figure 41 shows the main phases of scenario R01, and Figure 42 the logged data of the updated
+robot. Flight takes 19 s of the 52 s mission but most of its energy.
+
+## Figure 41. Rescue mission R01 (a to e) and wall crossing S03 (f) in simulator v2.1
+
+
+## joint load and battery power Figure 42. Rescue mission R01 with the updated parts: height, joint angles of one leg, highest
+
+```
+battery power
+```
+
+## Figure 43. Wall crossing S03 with the updated parts: true and estimated path of the body
+
+### XII.3 Results by Scenario
+
+## updated robot Table 29. Scenario results with the 25GA-370 wheel motor; worst values and energy are for the
+
+**Scenario** (^) **behaviourCorrect FYP I parts Updated
+Min
+clear.
+(m)
+Max
+RMSE
+(m)
+Max
+landing
+err. (m)
+Mean
+energy
+(Wh)**
+R01 Rescue: slab, rubble, person find person, report 10/10 10/10 0.38 0.20 0.31 3.57
+R02 Slab too low (0.38 m) safe stop 10/10 10/10 n/a n/a n/a 0.08
+S01 Flat ground reach goal 10/10 10/10 n/a n/a n/a 0.15
+S02 Step 4 cm climb or fly 10/10 10/10 n/a 0.22 0.33 2.52
+S03 Wall 0.5 m fly over 9/10 10/10 0.38 0.23 0.26 3.03
+S04 Gap 0.7 m fly across 10/10 10/10 n/a 0.10 0.16 2.36
+S05 Wall under low ceiling refuse flight 10/10 10/10 n/a n/a n/a 0.07
+S06 No landing zone return, land 10/10 10/10 0.38 0.14 n/a 3.00
+S07 Battery at 21 % refuse flight 10/10 10/10 n/a n/a n/a 0.07
+S08 Servo jam while flipping detect, never arm 10/10 10/10 n/a n/a n/a 0.16
+S09 Camera stream freezes detect, stop 10/10 10/10 n/a n/a n/a 0.05
+S10 Wall, gusty wind 3 m/s fly over 10/10 10/10 0.36 0.23 0.38 3.06
+S11 One rotor at 25 % thrust detect, abort 10/10 10/10 n/a n/a n/a 0.94
+S12 10° ramp, then wall climb, fly over 10/10 10/10 0.37 0.15 0.21 3.17
+With the 25GA-370 motor the updated robot behaved correctly in all 140 missions, and the
+original robot in 139 of 140. The one failure, in S03, is the landing fault analysed in Section
+XIII.8.
+With the N20 motor the updated robot failed all 10 ramp missions (S12) by stalling on the slope,
+and one rescue mission by the same landing fault. This is the direct evidence for replacing the
+wheel motor.
+
+### XII.4 Requirement Check
+
+Table 30 uses the 500 randomised missions of the updated robot, because they are the strictest
+test available. A requirement marked "partly" is met on average but not in every mission.
+
+
+## Table 30. Requirement check for the updated robot (calculation and planar simulation only)
+
+```
+ID Limit Result Met?
+R01 5 to 8 kg study range 4.41 kg (estimate); thrust is the active limit, 4.79 kg Below range, accepted
+R02 0.6 m/s cruise 0.6 m/s command in all missions Yes
+R03 10° slope N20 stalls; 25GA-370 uses 43 % of stall torque Only with 25GA- 370
+R04 T/W ≥ 2.0 2.17 with assumed thrust Yes, to be measured
+R05 ±2° for 0.5 s Checked before every take-off Yes
+R06 ≤ 5 s 4.6 s Yes, small margin
+R07 ≤ 3 m, ≤ 1 m/s 0.8 m/s; walls above about 2.3 m need more than 3 m altitude, and the planner does not check this Partly
+R08 RMSE ≤ 0.15 m exceeded in 82 of 500; median 0.11 m, worst 0.24 m Partly
+R09 ≤ 0.25 m exceeded in 19 of 500; worst 0.37 m Partly
+R10 ≥ 0.30 m below limit in 17 of 500 Partly
+R11 ≥ 20 % battery lowest 56 % after starting at 60 to 95 % Yes
+R12 No unsafe arming 0 unsafe starts in 40 servo-jam and 40 low-battery missions Yes
+R13 ≥ 95 % 99.0 %, 95 % CI 97.7 to 99.6 % Yes
+```
+R08 was written for hover. The simulator reports the error over the whole flight path, which is a
+stricter measure.
+
+
+## XIII. Stress Testing
+
+### XIII.1 Method
+
+A normal test asks whether the robot works. A stress test asks where it stops working. One factor
+at a time was increased beyond its limit while everything else stayed the same. Bars in the
+success charts are 95 % Wilson confidence intervals, which stay meaningful for small samples:
+
+#### 𝐶𝐼 =
+
+#### 𝑝 +𝑧
+
+```
+2
+2 𝑛±^ 𝑧^ √
+```
+#### 𝑝 ( 1 − 𝑝)
+
+#### 𝑛 +
+
+#### 𝑧^2
+
+#### 4 𝑛^2
+
+#### 1 +𝑧
+
+```
+2
+𝑛
+```
+#### , 𝑧 = 1. 96
+
+## Equation 21. Wilson confidence interval
+
+With 10 runs per point, even a perfect score only proves a success rate above about 72 %. The
+single-factor tests therefore locate limits. They do not prove high reliability. Unless stated
+otherwise, they use the 3.90 kg robot with N20 motors.
+
+## Table 31. Limits found by stress testing
+
+```
+Factor Tested range Works up to First failure Failure mode
+Flight mass 3.5 to 9.0 kg 7.5 kg 8.0 kg Servos cannot lift the body back onto the wheels
+Wind, 3.90 kg 0 to 12 m/s 5 m/s 6 m/s Drift, wheel strikes wall
+Wind, 4.41 kg 0 to 12 m/s 4 m/s 6 m/s (next value tested) Same
+Battery at start 18 to 95 % Flies from 23 % Refuses at 22 % and below None: correct refusal
+Wall height 0.1 to 2.5 m 2.0 m 2.5 m: 4 of 10 return safely No unsafe result
+Gap width, 25GA-
+370 0.05 to 0.50 m^
+```
+```
+0.05 m, and from 0.40
+m 0.10 to 0.35 m^ Body contact or stuck^
+Crouch gap 0.38 to 0.60 m 0.46 m and above 0.44 m: 4 of 10 stop Correct refusal; 2 later landing faults in 120
+Servo torque, wall 45 to 6 kg·cm 15 kg·cm 12 kg·cm Cannot kneel
+Servo torque, rescue 45 to 10 kg·cm 25 kg·cm 20 kg·cm: 2 of 6 Cannot stand up from crouch
+Thrust loss 0 to 60 % 55 % lost 60 % lost (T/W 0.98) Height loss
+Friction, 10° ramp 0.1 to 0.9 0.2 (25GA(N20) - 370), 0.3 0.1, 0.2 Wheel slip or stall
+Slope, 3.90 kg 5 to 20° 12° (25GA(N20) - 370), 10° 14°, 12° Motor stall on the slope
+```
+
+### XIII.2 Payload and Thrust
+
+## Figure 44. Effect of flight mass on mission success and thrust command, S03
+
+The logic still works at 7.5 kg, but this is not a safe payload. At that mass the thrust-to-weight
+ratio is 1.28, and joint loads peak at 186 kg·cm, about four times the servo stall rating. The
+usable limit stays at 4.79 kg, set by the thrust requirement.
+
+## Figure 45. Effect of thrust loss on margin and peak command, S03, 3.90 kg
+
+The 2.0 requirement is lost at 19 % thrust loss for the original robot and at only 8 % for the
+updated robot. Old batteries, hot air and the wheel ring around the propeller can all cost this
+much.
+
+
+### XIII.3 Wind
+
+## Figure 46. Effect of wind on mission success and tracking error, S03
+
+Both robots completed every mission up to 4 m/s. Average tracking error crosses the 0.15 m
+limit at about 4 m/s. The 3 m/s operating limit is therefore reasonable and should not be raised.
+The heavier robot holds its path slightly better in strong wind. Side wind was not tested.
+
+### XIII.4 Obstacle Size
+
+## Figure 47. Outcome for different wall heights (N20) and gap widths (25GA-370)
+
+The gap test found a real weakness. Gaps up to 0.15 m are treated as driveable, but a 0.4 m wheel
+can drop into gaps from about 0.10 m. From 0.40 m the robot recognises the gap and flies over it
+without any failure in 60 runs. Between these values it often enters the gap. Of 120 missions
+from 0.10 to 0.35 m, 72 failed. **The driveable gap limit should be reduced from 0.15 m to
+0.05 m, and any wider gap should trigger a flight.** This change still has to be tested.
+
+
+### XIII.5 Servo Strength
+
+## Figure 48. Effect of servo stall torque, and holding torque against crouch angle
+
+The wall mission needs servos of at least 15 kg·cm and the rescue mission at least 25 kg·cm, at
+3.90 kg. The 45 kg·cm servos therefore have a reserve of 1.8 for short loads. Continuous load is
+the real limit: the crouch at 4.41 kg uses 94 % of the assumed continuous rating. When a wheel
+strikes a 4 cm step with the stronger motor, the joint load reaches 262 kg·cm. No servo in this
+class can hold this, so the arm needs a mechanical stop.
+
+### XIII.6 Slope and Grip
+
+## mission Figure 49. Calculated stall slope for both wheel motors, and effect of wheel friction on the ramp
+
+The 25GA-370 motor raises the stall slope of the updated robot from 9.6° to 25°. At a friction
+coefficient of 0.1 neither motor works, because the wheels slip. This represents ice or wet
+smooth tile.
+
+
+### XIII.7 Injected Faults
+
+## Table 32. Behaviour with injected faults, all robot and motor versions
+
+```
+Fault Missions Correct Response
+One roll servo jams at 45° (S08) 40 40 Time-out after 4 s, propellers never start
+Camera stream freezes (S09) 40 40 Stops on stale data
+One rotor at 25 % thrust (S11) 40 40 No lift-off within 6 s, shuts down
+Battery at 21 % (S07) 40 40 Flight refused
+Low ceiling (S05) 40 40 Flight refused
+No landing zone (S06) 40 40 Returns and lands
+```
+All 240 missions ended safely. Two important cases are missing: loss of a rotor in flight, and loss
+of the Jetson in flight. A four-rotor robot cannot hold full attitude control after losing a rotor, so
+this must be covered by flight height, test area and procedure.
+
+### XIII.8 Randomised Missions and the Landing Fault
+
+Five hundred missions were run with the updated robot and 25GA-370 motors, 300 for S03 and
+200 for R01. Mass varied by ±15 %, centre of mass by ±20 mm, friction from 0.4 to 0.9, wind
+from 0 to 3 m/s, thrust from 90 to 105 % and starting battery from 60 to 95 %.
+
+## Table 33. Randomised mission results..........................................................................................
+
+```
+Scenario Runs Succeeded Rate 95 % confidence interval
+S03 wall 300 299 99.7 % 98.1 to 99.9 %
+R01 rescue 200 196 98.0 % 95.0 to 99.2 %
+Total 500 495 99.0 % 97.7 to 99.6 %
+```
+## Figure 50. Spread of clearance, tracking error and landing error in the 500 randomised missions
+
+All five failures had the same form: the robot landed safely, then a rear wheel struck the obstacle
+while the arms swung down. The logs show two causes acting together.
+
+
+1. **The landing target is too close.** Seen from the take-off side, the far edge of the obstacle is
+    hidden. The landing search accepts unseen ground, so the target can be up to about 0.17 m
+    nearer than the intended 1.00 m. The arms reach 0.65 m when they swing down.
+2. **The touchdown is short.** In these runs the robot touched down 0.18 to 0.34 m before the
+    target. The position estimate also showed most of this error, but the descent continued.
+
+As a first correction, the general position margin was raised from 0.10 m to 0.20 m, and the same
+500 missions were repeated.
+
+## Table 34. Same 500 missions with the first correction
+
+```
+Result Margin 0.10 m Margin 0.20 m
+Failures 5 4
+Clearance below 0.30 m 17 15
+Landing error above 0.25 m 19 17
+Tracking RMSE above 0.15 m 82 54
+Mean energy 3.28 Wh 3.42 Wh
+```
+**The correction did not solve the problem.** It removed the five original failures but four other
+missions failed in the same way, so the difference is not significant. The margin mainly changes
+the crossing height, while the landing target is usually set by the separate landing search. The
+next correction to test is direct: measure the far edge again after crossing, move the landing
+target if needed, and hold position until the error is below 0.10 m before descending. It has been
+written but **not yet verified** , and it is not in the released simulator.
+
+### XIII.9 Electrical Stress
+
+## Table 35. Highest electrical loads and remaining margin.............................................................
+
+```
+Part Stress case Load Limit Use
+Main fuse Full board load at 19.8 V 19.4 A 25 A 78 %
+7.4 V converter All servos at stand-up 13.0 A 15 A 87 %
+7.4 V inductor Four servos stalled (heating) 15.1 A rms 14.2 A 106 %
+5 V converter All loads peak together 8.2 A 8 A 103 %
+12 V LiDAR converter Both LiDARs start together 4.5 A 5 A 90 %
+LiDAR fuse at 60 °C LiDAR start-up 2.0 A 2.04 A hold 98 %
+12 V wheel converter Four 25GA-370 stalled 8.4 A 5 A 168 %
+Servo header Servo stall 3.5 A 3 A 117 %
+Reverse-polarity
+transistor Full load, hot^ 6.1 W^ 11 °C/W heatsink^ Needs heatsink^
+Battery LTspice gust peak, 3.90 kg 46.2 A Pack rating unknown 9.2 C
+```
+Four items exceed their rating in the worst case. The wheel converter needs a current limit in
+firmware, the servo headers need a stronger connector, and the 5 V and 7.4 V cases are short
+peaks that must be checked by temperature measurement.
+
+
+## XIV. Discussion, Risks and Cost
+
+### XIV.1 What the Results Mean
+
+The mission logic is sound in simulation. The robot drives, crouches, transforms, flies and
+reports without help, and it refused or aborted every unsafe mission that we designed. The main
+weaknesses are physical margins and geometry at landing, not the sequence of decisions.
+
+The parts replacement solved real interface problems but used up margin. Thrust reserve fell
+from 23 % to 9 % above the requirement, the hip servos reached 94 % of their continuous rating
+in the crouch, and the N20 motor became unusable on slopes. This shows why each replacement
+must be followed by a system test and not only by a fit check.
+
+The stress tests also corrected us. An earlier campaign of 164 missions, with three seeds per
+normal case, had shown no failure. Ten seeds and 500 random missions revealed the landing
+fault, and the first repair did not work.
+
+### XIV.2 Limitations
+
+- No hardware, Gazebo or finite-element result exists yet.
+- Thrust, continuous servo torque, battery capacity, material strength and parts of the updated
+    mass are assumed.
+- The planar simulator cannot show roll, yaw, side wind or air flow between rotors.
+- The controller knows the simulated mass and thrust exactly.
+- LTspice has not been repeated for the updated parts.
+- The trained network has not been tested on the robot computer.
+
+### XIV.3 Risks
+
+## Table 36. Main technical risks
+
+```
+Risk Likelihood Effect Action
+Real thrust below 23.5 N Medium High Thrust-stand test before buying the remaining motors
+Servo overheats in the crouch High High Limit crouch time; add spring support; measure temperature
+```
+```
+Wheel hits obstacle after landing Low High Redescent; test again-measure the far edge; check position before
+Wheel enters a 0.10 to 0.35 m gap Medium High Lower the gap limit to 0.05 m
+Board tracks overheat High if built now High Complete the list in Chapter VII first
+Printed arm cracks at a layer Medium High FEA, print direction, load test, carbon tube
+Classifier misses a hazard Medium Medium Keep LiDAR geometry as an independent check
+Jetson Nano too slow with two 3D
+LiDARs Medium^ Medium^ Measure load; reduce the point rate^
+```
+
+### XIV.4 Cost
+
+FYP I estimated $2,145, or $2,400 to $2,500 with contingency. The updated parts change this.
+No supplier quotes have been collected, so Table 37 lists the affected items and leaves the new
+prices open.
+
+## Table 37. Items affected by the parts replacement
+
+```
+Item FYP I price FYP II price (quote)
+```
+Flight controller: SpeedyBee to Pixhawk 6X $90 (^)
+Microcontroller: Pico to ESP32-S3 $20 (^)
+LiDAR: 2 × T-mini Plus to 2 × Airy $120 (^)
+Wheel motors: 2 × N20 to 4 × 25GA- 370 $50 (^)
+Ethernet switch, power module and cables not listed (^)
+Power board: wiring and PDB to manufactured PCB with parts $40
+All unchanged items $1,825 $1,825
+**Total $2,145** (^)
+The Airy is a higher class of sensor than the T-mini Plus. The LiDARs are expected to dominate
+the new total, which affects the low-cost objective of FYP I. If the quote is too high, a single 3D
+LiDAR at the front with a 2D unit on top should be evaluated.
+
+
+## XV. Conclusion and Future Work
+
+### XV.1 Conclusion
+
+FYP II moved the project from a concept to an engineering design that can be checked in
+numbers. We replaced the electronics that did not fit the task, designed a 222-part power and
+control board and routed every connection, and built a simulator that runs the whole mission,
+including faults.
+
+In the main campaign of 2,840 simulated missions, the updated robot succeeded in 99.0 % of 500
+randomised runs and reacted correctly to every injected fault. The same tests showed what must
+change before building: 25GA-370 wheel motors instead of N20, a smaller driveable gap limit,
+more support for the hip joints, a better landing check, and wider copper on the board.
+
+The design is ready for Gazebo verification and component bench tests. It is not yet ready for
+board manufacture or flight.
+
+### XV.2 Status of the Objectives
+
+## Table 38. Status of the FYP II objectives
+
+```
+Objective Status Evidence
+Replace unsuitable parts and quantify the effect Done Chapter V
+Design the power and control board Routed; corrections needed before manufacture Chapters VI and VII
+Build a complete mission simulator Done (planar) Chapter IX
+Test against requirements and stress to failure Done in simulation; one fault still open Chapters XII and XIII
+```
+```
+Prepare Gazebo and hardware tests Plan, model data and records ready; tests open Chapters X and XI
+```
+### XV.3 Next Steps
+
+1. Verify the landing correction and the new gap limit with the same 500 missions.
+2. Measure thrust, servo torque and real mass, and update the model.
+3. Build the Gazebo model and fill in the results in Chapter X.
+4. Repeat the LTspice run with the updated loads.
+5. Correct the board layout, review it and order a first prototype.
+6. Run the classifier on the Jetson Nano and measure speed and accuracy.
+7. Print and load-test one complete leg before the other three.
+8. Assemble the robot, then follow the test levels in Chapter XI.
+
+
+## References
+
+[1] J. P. Ramirez and S. Hamaza, "Multimodal Locomotion: Next Generation Aerial-Terrestrial Mobile
+Robotics," _Advanced Intelligent Systems_ , vol. 7, no. 7, Art. no. 2300327, 2025, doi:
+10.1002/aisy.202300327.
+
+[2] D. D. Fan, R. Thakker, T. Bartlett, M. B. Miled, L. Kim, E. A. Theodorou, and A.-A. Agha-
+Mohammadi, "Autonomous Hybrid Ground/Aerial Mobility in Unknown Environments,"
+arXiv:2009.05631, 2020.
+
+[3] J. R. Page and P. E. I. Pounds, "The Quadroller: Modeling of a UAV/UGV Hybrid Quadrotor," in
+_Proc. IEEE/RSJ IROS_ , 2014, pp. 4834-4841.
+[4] G. M. Hoffmann, H. Huang, S. L. Waslander, and C. J. Tomlin, "Quadrotor Helicopter Flight
+Dynamics and Control: Theory and Experiment," in _Proc. AIAA GNC_ , 2007, doi: 10.2514/6.2007-
+6461.
+[5] G. Klancar, A. Zdesar, S. Blazic, and I. Skrjanc, _Wheeled Mobile Robotics: From Fundamentals
+Towards Autonomous Systems_. Oxford, UK: Butterworth-Heinemann, 2017.
+[6] E. Sihite, A. Kalantari, R. Nemovi, A. Ramezani, and M. Gharib, "Multi-Modal Mobility Morphobot
+(M4) with Appendage Repurposing for Locomotion Plasticity Enhancement," _Nature
+Communications_ , vol. 14, Art. no. 3323, 2023, doi: 10.1038/s41467- 023 - 39018 - y.
+[7] I. Mandralis, R. Nemovi, A. Ramezani, R. M. Murray, and M. Gharib, "ATMO: An Aerially
+Transforming Morphobot for Dynamic Ground-Aerial Transition," _Communications Engineering_ ,
+vol. 4, Art. no. 74, 2025, doi: 10.1038/s44172- 025 - 00413 - 6.
+[8] H. Dong, T. Weng, K. Zheng, H. Sun, and B. Chen, "Review: Application of 3D Printing Technology
+in Soft Robots," _3D Printing and Additive Manufacturing_ , vol. 11, no. 5, pp. 1079-1092, 2024, doi:
+10.1089/3dp.2023.0127.
+[9] M. K. Thompson et al., "Design for Additive Manufacturing: Trends, Opportunities, Considerations,
+and Constraints," _CIRP Annals_ , vol. 65, no. 2, pp. 737-760, 2016, doi: 10.1016/j.cirp.2016.05.004.
+
+[10] R. Pan et al., "Active Obstacle Avoidance Trajectory Planning for Vehicles Based on Obstacle
+Potential Field and MPC in V2P Scenario," _Sensors_ , vol. 23, no. 6, Art. no. 3248, 2023, doi:
+10.3390/s23063248.
+
+[11] H. Le, S. Saeedvand, and C.-C. Hsu, "A Comprehensive Review of Mobile Robot Navigation Using
+Deep Reinforcement Learning Algorithms in Crowded Environments," _Journal of Intelligent &
+Robotic Systems_ , vol. 110, no. 4, Art. no. 122, 2024, doi: 10.1007/s10846- 024 - 02198 - w.
+[12] J. Wang, Z. Yu, D. Zhou, J. Shi, and R. Deng, "Vision-Based Deep Reinforcement Learning of
+Unmanned Aerial Vehicle (UAV) Autonomous Navigation Using Privileged Information," _Drones_ ,
+vol. 8, no. 12, Art. no. 782, 2024, doi: 10.3390/drones8120782.
+[13] M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, "MobileNetV2: Inverted Residuals
+and Linear Bottlenecks," in _Proc. IEEE/CVF CVPR_ , 2018, pp. 4510-4520.
+
+[14] N. Koenig and A. Howard, "Design and Use Paradigms for Gazebo, an Open-Source Multi-Robot
+Simulator," in _Proc. IEEE/RSJ IROS_ , 2004, pp. 2149-2154.
+
+[15] S. Macenski, T. Foote, B. Gerkey, C. Lalancette, and W. Woodall, "Robot Operating System 2:
+Design, Architecture, and Uses in the Wild," _Science Robotics_ , vol. 7, no. 66, Art. no. eabm6074,
+2022, doi: 10.1126/scirobotics.abm6074.
+
+[16] L. Meier, D. Honegger, and M. Pollefeys, "PX4: A Node-Based Multithreaded Open Source
+Robotics Framework for Deeply Embedded Platforms," in _Proc. IEEE ICRA_ , 2015, pp. 6235-6240.
+
+
+[17] E. B. Wilson, "Probable Inference, the Law of Succession, and Statistical Inference," _Journal of the
+American Statistical Association_ , vol. 22, no. 158, pp. 209-212, 1927.
+
+[18] IPC, _IPC-2221: Generic Standard on Printed Board Design_.
+[19] Texas Instruments, "LM5146 synchronous buck DC/DC controller," datasheet. [Online]. Available:
+https://www.ti.com/product/LM5146
+[20] Espressif Systems, "ESP32-S3-DevKitC-1 user guide" and "ESP32-S3 series datasheet." [Online].
+Available: https://docs.espressif.com
+
+[21] PX4 Autopilot, "Holybro Pixhawk 6X," user guide. [Online]. Available: https://docs.px4.io
+
+[22] RoboSense, "Airy" product page. [Online]. Available: https://store.robosense.ai/products/airy
+[23] YDLIDAR, "T-mini Plus" datasheet. [Online]. Available: https://www.ydlidar.com
+
+Sources used for specific data: classifier [13]; Gazebo, ROS 2 and PX4 [14] to [16]; confidence interval
+[17]; copper width [18]; parts data [19] to [23].
+
+
+## Appendix A. ESP32-S3 Pin Map
+
+## Table 39. ESP32-S3 pin use on the power board..........................................................................
+
+**GPIO Signal Function**
+4, 5, 6, 7 SERVO1 to SERVO4 Servo PWM
+15, 16, 17, 18 SERVO5 to SERVO8 Servo PWM
+8, 9, 10, 11, 12, 13 DRV1 PWMA, AIN1, AIN2, PWMB, BIN1, BIN2 Wheel driver 1
+14, 1, 2, 42, 41, 40 DRV2 PWMA, AIN1, AIN2, PWMB, BIN1, BIN2 Wheel driver 2
+3, 39, 48, 47 ENC1 to ENC4 Wheel encoder inputs
+
+21 GPRMC Time sentence to the RSdriver -^232
+
+38 PPS Time pulse; 100 kΩ pull-down
+19, 20 USB D−, D+ Link to the Jetson
+0, 45, 46 not connected Boot mode pins
+35, 36, 37 not connected Used by the module memory
+43, 44 not connected Boot log port
+
+
+## Appendix B. Bill of Materials of the Power Board
+
+## Table 40. Parts on the power board (222 parts, 48 lines)
+
+```
+# Qty Value Part number Maker Reference LCSC no.
+1 22 100nF CC0603KRX7R9BB104 YAGEO B5_CBST, B5_CVIN, B7A_CBST and 19 more C14663
+2 5 6.8nF CC0603KRX7R9BB682 YAGEO B5_CC1, B7A_CC1, B7B_CC1 and 2 more C107097
+3 5 150pF CC0603JRNPO9BN151 YAGEO B5_CC2, B7A_CC2, B7B_CC2 and 2 more C107038
+4 5 820pF CC0603KRX7R9BB821 YAGEO B5_CC3, B7A_CC3, B7B_CC3 and 2 more C107099
+5 5 10pF CC0603JRNPO9BN100 YAGEO B5_CILIM, B7A_CILIM, B7B_CILIM and 2 more C106245
+6 24 4.7uF CGA6M3X7S2A475K200AB TDK B5_CIN1, B5_CIN2, B5_CIN3 and 21 more C2168848
+7 5 47uF GRM32ER71A476KE15L muRata B5_COUT1, B5_COUT2, B5_COUT3 and 2 more C84494
+8 5 47nF CC0603KRX7R9BB473 YAGEO B5_CSS, B7A_CSS, B7B_CSS and 2 more C107093
+9 5 2.2uF CL10A225KO8NNNC SAMSUNG B5_CVCC, B7A_CVCC, B7B_CVCC and 2 more C23630
+```
+10 3 ETQP6M3R3YLC ETQP6M3R3YLC PANASONIC B5_L1, B7A_L1, B7B_L1 C542341
+
+11 5 NVMFS6B25NLWFT1G NVMFS6B25NLWFT1G onsemi B5_Q1, B7A_Q1, B7B_Q1 and 2 more C3277739
+
+12 5 FDWS86068F085 - FDWS86068-F085 onsemi B5_Q2, B7A_Q2, B7B_Q2 and 2 more C891130
+
+13 10 7.5kΩ 0603WAF7501T5E UNI-ROYAL B5_RC1, B5_RUV2, B7A_RC1 and 7 more C23234
+
+14 5 150Ω 0603WAF1500T5E UNI-ROYAL B5_RC2, B7A_RC2, B7B_RC2 and 2 more C22808
+
+15 5 23.2kΩ 0603WAF2322T5E UNI-ROYAL B5_RFB1, B7A_RFB1, B7B_RFB1 and 2 more C23346
+16 1 4.42kΩ 0603WAF4421T5E UNI-ROYAL B5_RFB2 C23043
+17 1 499Ω 0603WAF4990T5E not given B5_RILIM C146165
+18 5 20kΩ 0603WAF2002T5E UNI-ROYAL B5_RPG, B7A_RPG, B7B_RPG and 2 more C4184
+
+19 5 40.2kΩ 0603WAF4022T5E UNI-ROYAL B5_RRT, B7A_RRT, B7B_RRT and 2 more C12447
+
+20 6 100kΩ 0603WAF1003T5E UNI-ROYAL B5_RUV1, B7A_RUV1, B7B_RUV1 and 3 more C25803
+
+21 5 LM5146RGYR LM5146RGYR TI B5_U1, B7A_U1, B7B_U1 and 2 more C3188679
+
+22 16 22uF GRM32ER71C226KE18L muRata B7A_COUT1, B7A_COUT2, B7A_COUT3 and 13 more C711059
+23 2 2.8kΩ 0603WAF2801T5E UNI-ROYAL B7A_RFB2, B7B_RFB2 C22947
+24 2 562Ω RC0603FR-07562RL YAGEO B7A_RILIM, B7B_RILIM C245980
+25 8 22uF GRM32ER71E226KE15L muRata B12_COUT1, B12_COUT2, B12_COUT3 and 5 more C21397
+
+26 2 VCHA105D100MS6 - VCHA105D-100MS6 Cyntec B12_L1, BL_L1 C3019812
+27 2 1.65kΩ 0603WAF1651T5E UNI-ROYAL B12_RFB2, BL_RFB2 C22845
+28 2 243Ω RC0603DR-07243RL YAGEO B12_RILIM, BL_RILIM C858931
+29 1 330uF RVT1H331M1010 HONOR CBULK C2895745
+30 2 10uF GRM21BR61E106KA73L muRata C_DRV1_VM, C_DRV2_VM C84416
+31 1 SMDJ28A SMDJ28A Littelfuse DTVS C224071
+32 1 BZT52C12 BZT52C12 YTL DZ C52145100
+
+
+**# Qty Value Part number Maker Reference LCSC no.**
+33 1 SS34 SS34 not given D_VSYS C142458
+34 1 CarFuseholder CarFuseholder not given F1 C9900012101
+35 3 MF-R300 MF-R300 BOURNS F_ETHSW, F_LIDAR1, F_LIDAR2 C208487
+36 1 XT90PB-F.G.Y XT90PB-F.G.Y AMASS J1 C19268045
+37 2 2.54-1*20P 2.54-1*20P BOOMELE J_ESP1, J_ESP3 C50984
+38 2 2.54-1*2P 2.54-1*2P BOOMELE J_ESP1B, J_ESP3B C49661
+39 5 KF128L-3.81-2P KF128L-3.81-2P KEFA J_ETHSW_PWR, J_JETSON_5V, J_LIDAR1_PWR and 2 more C474932
+
+40 2 PZ254V- 11 - 04P PZ254V- 11 - 04P XFCN J_LIDAR1_SYNC, J_LIDAR2_SYNC C492403
+
+41 8 PZ254V- 11 - 03P PZ254V- 11 - 03P XFCN J_SERVO1, J_SERVO2, J_SERVO3 and 5 more C2937625
+
+42 4 PZ254V- 11 - 06P PZ254V- 11 - 06P XFCN J_WHEEL1, J_WHEEL2, J_WHEEL3 and 1 more C492405
+43 1 IRF4905 IRF4905 Cmos Q1 C5203739
+44 1 10kΩ 0603WAF1002T5E UNI-ROYAL RG C25804
+45 10 100Ω 0603WAF1000T5E UNI-ROYAL R_PPS1, R_PPS2, R_S1 and 7 more C22775
+
+46 2 TB6612FNG(O,C,8,EL TB6612FNG(O,C,8,EL TOSHIBA U_DRV1, U_DRV2 C88224
+
+47 2 SN74AHCT1G125DBVR SN74AHCT1G125DBVR TI U_PPS1, U_PPS2 C7484
+48 1 MAX3232EIDR MAX3232EIDR TI U_RS232 C193666
+
+
+## Appendix C. Test Scenarios and Campaign Size
+
+## Table 41. Scenario definitions
+
+```
+ID Set-up Expected behaviour
+R01 Slab with 0.48 m gap, rubble 0.52 m high and 1 m long, person behind it Crouch, drive, fly over, find person, report
+R02 Slab with 0.38 m gap Safe stop
+S01 Flat ground, goal at 3.5 m Drive to goal
+S02 4 cm step Climb or fly
+S03 Wall 0.5 m high, 0.4 m thick Fly over and resume
+S04 Gap 0.7 m wide Fly across
+S05 Wall under a ceiling at 1.15 m Refuse flight
+S06 Wall with a 0.9 m drop behind it Rescan, return, land
+S07 Wall, battery at 21 % Refuse flight
+S08 Wall, one roll servo jams at 45° Time-out, never arm
+S09 Wall, camera stream freezes Stop on stale data
+S10 Wall, gusty wind with 3 m/s mean Fly over within limits
+S11 Wall, one rotor at 25 % thrust Detect, shut down
+S12 10° ramp, then wall Climb, then fly over
+```
+A further 900 missions were run to study the landing correction: 200 paired runs at each margin
+and the 500 repeated randomised missions. They are not part of the total in Table 42.
+
+## because the factor is raised past its limit Table 42. Size and outcome of each test group. Failures in the stress groups are intended,
+
+```
+raised past its limit
+Test group Missions Goal or correct refusal Fault detected, safe stop Failed
+All scenarios, FYP I parts, two motors 280 219 60 1
+All scenarios, updated parts, two motors 280 209 60 11
+Flight mass 130 100 0 30
+Wind, 3.90 kg 120 82 0 38
+Wind, 4.41 kg 80 63 0 17
+Battery at start 130 130 0 0
+Wall height 100 100 0 0
+Gap width, N20 100 82 0 18
+Gap width, fine steps, 25GA- 370 200 128 0 72
+Step height 160 159 0 1
+Thrust loss 90 88 0 2
+Servo torque, S03 110 70 0 40
+Servo torque, R01 54 34 0 20
+Friction 140 110 0 30
+Slope 96 79 0 17
+Crouch gap 120 118 0 2
+Integration step 150 150 0 0
+Randomised missions 500 495 0 5
+Total 2,840 2,416 120 304
+```
+
+## Appendix D. Netlist Tests
+
+## Table 43. Automatic netlist tests and results
+
+```
+Test group What is checked Result
+Power input Protection sits before all converters; input voltage ratings Pass
+Supplies Separate supplies, each with loads; 12 V circuit; converter wiring Pass
+Servos Eight channels; two supplies; common ground; no logic on power Pass
+ESP32 Pin map; no use of boot or memory pins Pass
+LiDAR Separate 12 V supply; PPS and GPRMC timing Pass
+Flight system Pixhawk supplies; ESC and motor links Pass
+Wheels Driver signals; encoders; board connectors Pass
+Computers Jetson, camera and sensors; Ethernet; USB Pass
+Parts Removed parts are absent; each part has complete data Pass
+Fuse Rating of the fuse holder Warning: library not given in the
+```
+## Appendix E. How to Repeat the Simulations
+
+All missions can be repeated with Node.js. The script uses the released simulator core without
+changing it.
+
+```
+cd output/report/fyp2_source/sim
+node stress.js base out_base.json # all scenarios, FYP I parts
+node stress.js newhw out_newhw.json # all scenarios, updated parts
+node stress.js wind out_wind.json # one stress factor
+node stress.js mc out_mc0.json 0/5 # randomised missions, part 1 of 5
+```
+
+## Appendix F. Image Slots to Complete
+
+Codes starting with G are for the Gazebo stage and codes starting with H are for hardware and
+tools.
+
+## Table 44. Open image slots
+
+```
+Code Figure Content
+H1 7 Photo of one MAD 5010 motor with the 14the measured thrust curve. - inch three-blade propeller on the thrust stand, and
+H2 8 FEA result of the arm and hip bracket: von Mises stress and displacement for the fullstep-strike cases in the table above. - thrust and
+H3 9 Photos of the printed parts: wheel ring, arm, hip bracket and chassis, with print settings and measured mass.
+```
+```
+H4 21 Photos of the manufactured and assembled power board, top and bottom, and of the first powerup test. -
+H5 25 Screenshot of the classifier running on the Jetson Nano, with frame rate, temperature and memory use.
+G1 31 Gazebo world with the robot in driving mode in front of the 0.5 m wall or rubble heap.
+G2 32 Four frames of the transformation in Gazebo: kneel, flip, level, latched.
+G3 33 Robot crossing the obstacle in Gazebo, with the flight path visible.
+G4 34 RViz 2 view: both LiDAR point clouds, obstacle map, planned path and landing zone.
+G5 35 Output of rqt_graph with the running nodes and topics.
+G6 36 Plot of commanded and actual position against time for S03, with RMSE in the caption.
+G7 37 Plot comparing Gazebo with our simulator for S03: height, pitch and battery power.
+H6 38 Photos or oscilloscope captures from the converter load test and servo torque test.
+H7 39 Photos of the assembled robot in driving mode and in flight mode, propellers removed.
+H8 40 Photo of the tethered hover test and plot of logged height and attitude.
+```
+
